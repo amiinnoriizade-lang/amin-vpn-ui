@@ -1,0 +1,125 @@
+/* AMIN-UI unified visual language.
+   Extends the subscription page's teal/blue/violet gradient, rounded cards,
+   soft elevation and responsive spacing to every authenticated panel screen.
+   Login keeps its network-map identity while sharing the same palette.
+   Subscription page is deliberately excluded: it owns its complete layout. */
+
+:root {
+  --amin-gradient:linear-gradient(110deg,#0f9f9a 0%,#3978d6 52%,#8556d8 100%);
+  --amin-page-light:radial-gradient(ellipse at 8% 4%,rgba(35,205,190,.16),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(139,92,246,.17),transparent 36%),#eef4fb;
+  --amin-page-dark:radial-gradient(ellipse at 8% 4%,rgba(35,205,190,.15),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(139,92,246,.18),transparent 36%),linear-gradient(145deg,#101c35 0%,#172443 48%,#211b42 100%);
+}
+body { transition:background .2s ease; }
+body:not(.dark) { background:#eef4fb; }
+body.dark { background:#101c35; }
+
+#app:not(.subscription-page):not(.login-app) {
+  background:var(--amin-page-light);
+  color:var(--text,#1b2430);
+}
+body.dark #app:not(.subscription-page):not(.login-app) {
+  background:var(--amin-page-dark);
+  color:var(--text,rgba(255,255,255,.88));
+}
+
+/* Legacy Ant Design pages and the new shell share the same card language. */
+#app:not(.subscription-page):not(.login-app) .ant-card {
+  overflow:hidden;
+  border:1px solid rgba(119,153,194,.22);
+  border-radius:18px;
+  background:var(--surface,#fff);
+  box-shadow:0 10px 28px rgba(24,55,100,.08);
+}
+body.dark #app:not(.subscription-page):not(.login-app) .ant-card {
+  border-color:rgba(150,180,230,.14);
+  background:rgba(21,31,49,.96);
+  box-shadow:0 12px 32px rgba(0,0,0,.18);
+}
+#app:not(.subscription-page):not(.login-app) .ant-card-head {
+  border-bottom:1px solid rgba(119,153,194,.16);
+}
+#app:not(.subscription-page):not(.login-app) .ant-card-head-title {
+  font-weight:800;
+}
+#app:not(.subscription-page):not(.login-app) .ant-btn-primary,
+#app:not(.subscription-page):not(.login-app) .ant-btn-primary:hover,
+#app:not(.subscription-page):not(.login-app) .ant-btn-primary:focus {
+  border-color:transparent;
+  color:#fff;
+  background:var(--amin-gradient);
+  box-shadow:0 5px 14px rgba(57,120,214,.20);
+}
+#app:not(.subscription-page):not(.login-app) .ant-btn {
+  min-height:32px;
+  border-radius:10px;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#app:not(.subscription-page):not(.login-app) .ant-btn:hover { transform:translateY(-1px); }
+#app:not(.subscription-page):not(.login-app) .ant-input,
+#app:not(.subscription-page):not(.login-app) .ant-input-number,
+#app:not(.subscription-page):not(.login-app) .ant-select-selection,
+#app:not(.subscription-page):not(.login-app) .ant-select-selection--single,
+#app:not(.subscription-page):not(.login-app) textarea {
+  border-radius:10px;
+}
+#app:not(.subscription-page):not(.login-app) .ant-table,
+#app:not(.subscription-page):not(.login-app) .ant-table table {
+  border-radius:12px;
+  overflow:hidden;
+}
+#app:not(.subscription-page):not(.login-app) .ant-table-thead>tr>th {
+  font-weight:800;
+  background:linear-gradient(100deg,rgba(15,159,154,.09),rgba(57,120,214,.08),rgba(133,86,216,.08));
+}
+body.dark #app:not(.subscription-page):not(.login-app) .ant-table-thead>tr>th {
+  color:rgba(255,255,255,.88);
+  background:linear-gradient(100deg,rgba(15,159,154,.16),rgba(57,120,214,.15),rgba(133,86,216,.16));
+}
+#app:not(.subscription-page):not(.login-app) .ant-alert {
+  border-radius:12px;
+}
+#app:not(.subscription-page):not(.login-app) .ant-modal-content,
+#app:not(.subscription-page):not(.login-app) .ant-popover-inner,
+#app:not(.subscription-page):not(.login-app) .ant-dropdown-menu {
+  overflow:hidden;
+  border-radius:16px;
+}
+#app:not(.subscription-page):not(.login-app) .ant-modal-header {
+  background:var(--amin-gradient);
+  border-radius:16px 16px 0 0;
+}
+#app:not(.subscription-page):not(.login-app) .ant-modal-title { color:#fff;font-weight:800; }
+#app:not(.subscription-page):not(.login-app) .ant-modal-close { color:#fff; }
+#app:not(.subscription-page):not(.login-app) .ant-tag { border-radius:999px; }
+
+/* Login retains the world-network artwork, with the subscription palette on
+   its ambient glow, card edge and primary action. */
+#app.login-app { background:var(--amin-page-dark); }
+#app.login-app .lgt-ground {
+  background:radial-gradient(ellipse at 8% 4%,rgba(35,205,190,.20),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(139,92,246,.22),transparent 36%),#101c35;
+}
+#app.login-app .lgt-card {
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:24px;
+  box-shadow:0 22px 65px rgba(4,12,30,.30);
+}
+#app.login-app .lgt-card::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:5px;
+  border-radius:24px 24px 0 0;
+  background:var(--amin-gradient);
+}
+#app.login-app .lgt-submit {
+  background:var(--amin-gradient);
+  color:#fff;
+  box-shadow:0 6px 18px rgba(57,120,214,.24);
+}
+@media(max-width:600px) {
+  #app:not(.subscription-page):not(.login-app) .bo-content { padding:10px 12px 18px; }
+  #app:not(.subscription-page):not(.login-app) .ant-card { border-radius:15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body,#app:not(.subscription-page):not(.login-app) .ant-btn { transition:none; }
+}
