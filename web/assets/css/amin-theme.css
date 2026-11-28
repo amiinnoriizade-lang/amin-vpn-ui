@@ -123,3 +123,99 @@ body.dark #app:not(.subscription-page):not(.login-app) .ant-table-thead>tr>th {
 @media(prefers-reduced-motion:reduce) {
   body,#app:not(.subscription-page):not(.login-app) .ant-btn { transition:none; }
 }
+
+
+/* AMIN RGB identity carried through every authenticated page. */
+#app:not(.subscription-page):not(.login-app) {
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 4% 2%,rgba(0,245,255,.15),transparent 30%),
+    radial-gradient(ellipse at 96% 4%,rgba(255,0,229,.13),transparent 32%),
+    radial-gradient(ellipse at 50% 100%,rgba(104,67,255,.14),transparent 42%),
+    linear-gradient(145deg,#070b19 0%,#101a32 52%,#17132f 100%) !important;
+  color:#edf5ff;
+}
+body.dark #app:not(.subscription-page):not(.login-app) { color:#edf5ff; }
+#app:not(.subscription-page):not(.login-app) .ant-card {
+  color:#edf5ff;
+  background:linear-gradient(145deg,rgba(13,23,43,.97),rgba(17,25,48,.96)) !important;
+  border:1px solid rgba(0,225,255,.20) !important;
+  box-shadow:0 12px 34px rgba(0,0,0,.24),0 0 18px rgba(0,225,255,.055) !important;
+}
+#app:not(.subscription-page):not(.login-app) .ant-card-head {
+  color:#f4f8ff;
+  background:linear-gradient(100deg,rgba(0,245,255,.075),rgba(255,0,229,.055));
+  border-bottom-color:rgba(0,225,255,.16);
+}
+#app:not(.subscription-page):not(.login-app) .ant-card-head-title,
+#app:not(.subscription-page):not(.login-app) h1,
+#app:not(.subscription-page):not(.login-app) h2,
+#app:not(.subscription-page):not(.login-app) h3 { color:#f4f8ff; }
+#app:not(.subscription-page):not(.login-app) .ant-btn-primary,
+#app:not(.subscription-page):not(.login-app) .ant-btn-primary:hover,
+#app:not(.subscription-page):not(.login-app) .ant-btn-primary:focus {
+  color:#07101d !important;
+  background:linear-gradient(100deg,#00e5f5 0%,#559cff 48%,#ed55df 100%) !important;
+  border:0 !important;
+  box-shadow:0 0 16px rgba(0,229,245,.18),0 0 22px rgba(237,85,223,.12);
+  font-weight:800;
+}
+#app:not(.subscription-page):not(.login-app) .ant-btn:not(.ant-btn-primary) {
+  color:#dceaff;
+  background:rgba(15,28,52,.9);
+  border-color:rgba(116,164,218,.32);
+}
+#app:not(.subscription-page):not(.login-app) .ant-input,
+#app:not(.subscription-page):not(.login-app) .ant-input-number,
+#app:not(.subscription-page):not(.login-app) .ant-select-selection,
+#app:not(.subscription-page):not(.login-app) .ant-select-selection--single,
+#app:not(.subscription-page):not(.login-app) textarea,
+#app:not(.subscription-page):not(.login-app) select.ant-input {
+  color:#f0f6ff !important;
+  background:#0b152a !important;
+  border-color:rgba(116,164,218,.34) !important;
+}
+#app:not(.subscription-page):not(.login-app) input::placeholder,
+#app:not(.subscription-page):not(.login-app) textarea::placeholder { color:#8194b4 !important; }
+#app:not(.subscription-page):not(.login-app) label,
+#app:not(.subscription-page):not(.login-app) .ant-form-item-label > label,
+#app:not(.subscription-page):not(.login-app) .ant-alert-message,
+#app:not(.subscription-page):not(.login-app) .ant-alert-description,
+#app:not(.subscription-page):not(.login-app) .ant-table,
+#app:not(.subscription-page):not(.login-app) .ant-table-tbody > tr > td,
+#app:not(.subscription-page):not(.login-app) .ant-descriptions-item-content,
+#app:not(.subscription-page):not(.login-app) .ant-descriptions-item-label { color:#dce8fa; }
+#app:not(.subscription-page):not(.login-app) .ant-table,
+#app:not(.subscription-page):not(.login-app) .ant-table table,
+#app:not(.subscription-page):not(.login-app) .ant-table-tbody > tr > td { background:rgba(10,19,37,.9); }
+#app:not(.subscription-page):not(.login-app) .ant-table-tbody > tr:hover > td { background:rgba(0,208,235,.09); }
+#app:not(.subscription-page):not(.login-app) .ant-modal-content {
+  color:#edf5ff;
+  background:linear-gradient(145deg,#101b31,#171d37) !important;
+  border:1px solid rgba(0,225,255,.24);
+  box-shadow:0 0 28px rgba(0,225,255,.10),0 22px 65px rgba(0,0,0,.5);
+}
+#app:not(.subscription-page):not(.login-app) .ant-modal-header {
+  background:linear-gradient(100deg,#073746,#183a67 52%,#482454) !important;
+  border-bottom:1px solid rgba(0,225,255,.2);
+}
+#app:not(.subscription-page):not(.login-app) .ant-modal-body { color:#edf5ff; }
+#app:not(.subscription-page):not(.login-app) .ant-alert-info {
+  background:rgba(22,83,121,.26);
+  border-color:rgba(0,205,245,.32);
+}
+#app:not(.subscription-page):not(.login-app) .ant-alert-warning {
+  background:rgba(111,75,25,.22);
+  border-color:rgba(255,190,75,.3);
+}
+#app:not(.subscription-page):not(.login-app) .ant-table-thead > tr > th {
+  color:#e8f4ff;
+  background:linear-gradient(100deg,rgba(0,245,255,.13),rgba(70,120,255,.12),rgba(255,0,229,.10)) !important;
+}
+#app:not(.subscription-page):not(.login-app) .ant-divider { color:#bcd2ef;border-color:rgba(115,155,210,.22); }
+#app:not(.subscription-page):not(.login-app) .ant-tag { border-color:rgba(0,220,245,.28); }
+@media(max-width:600px) {
+  #app:not(.subscription-page):not(.login-app) .ant-modal { max-width:calc(100vw - 20px); margin:10px auto; }
+  #app:not(.subscription-page):not(.login-app) .ant-modal-body { max-height:72vh; overflow-y:auto; }
+}
