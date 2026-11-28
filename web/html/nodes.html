@@ -250,7 +250,7 @@
         </label>
       </div>
       <label style="display:flex;flex-direction:column;gap:6px;width:100%">کلید خصوصی SSH [[ editing ? '(برای حفظ کلید خالی بگذارید)' : '*' ]]
-        <textarea class="ant-input" v-model="form.sshPrivateKey" rows="6" autocomplete="off" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" style="display:block;width:100%;min-height:130px;font-family:monospace;direction:ltr;text-align:left;white-space:pre;"/>
+        <textarea class="ant-input" v-model="form.sshPrivateKey" rows="6" autocomplete="off" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" style="display:block;width:100%;min-height:130px;font-family:monospace;direction:ltr;text-align:left;white-space:pre;"></textarea>
       </label>
       <a-alert type="warning" show-icon message="API داخلی Xray باید فقط روی 127.0.0.1:10087 فعال باشد؛ این پورت را عمومی نکنید."/>
     </div>
