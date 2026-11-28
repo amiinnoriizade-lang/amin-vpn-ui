@@ -228,6 +228,111 @@ body { background:var(--bg); }
 
 /* Reduced motion. The CSS half only covers transitions; the animation
    loop itself is cancelled in script, it is not merely slowed. */
+
+/* AMIN-UI RGB lightning identity */
+#app.login-app {
+  --amin-rgb-a:#00f5ff;
+  --amin-rgb-b:#ff00e5;
+  --amin-rgb-c:#9dff00;
+  background:#050611;
+}
+#app.login-app .lgt-ground {
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(0,245,255,.18),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(255,0,229,.17),transparent 40%),
+    radial-gradient(ellipse at 50% 100%,rgba(91,40,255,.18),transparent 48%),
+    #050611;
+  overflow:hidden;
+}
+#app.login-app .lgt-ground::before,
+#app.login-app .lgt-ground::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  width:min(30vw,280px);
+  height:min(78vh,650px);
+  opacity:.8;
+  filter:drop-shadow(0 0 8px currentColor) drop-shadow(0 0 22px currentColor);
+  clip-path:polygon(58% 0,39% 34%,63% 34%,20% 100%,39% 51%,14% 51%);
+  animation:amin-lightning 4.8s steps(1,end) infinite;
+}
+#app.login-app .lgt-ground::before {
+  color:#00f5ff;
+  left:4%; top:4%;
+  background:linear-gradient(180deg,rgba(0,245,255,0),#00f5ff 26%,#9dff00 56%,rgba(0,245,255,0));
+}
+#app.login-app .lgt-ground::after {
+  color:#ff00e5;
+  right:3%; top:13%;
+  transform:scaleX(-1) rotate(8deg);
+  background:linear-gradient(180deg,rgba(255,0,229,0),#ff00e5 25%,#7b61ff 65%,rgba(255,0,229,0));
+  animation-delay:2.1s;
+}
+#app.login-app .lgt-card {
+  background:rgba(7,10,25,.94);
+  color:#f2f7ff;
+  border:1px solid rgba(0,245,255,.46);
+  box-shadow:0 0 0 1px rgba(255,0,229,.16),0 0 24px rgba(0,245,255,.18),0 0 62px rgba(112,48,255,.22),0 28px 90px rgba(0,0,0,.62);
+  backdrop-filter:blur(16px);
+}
+#app.login-app .lgt-card::before {
+  height:3px;
+  background:linear-gradient(90deg,#00f5ff,#286bff,#ff00e5,#9dff00,#00f5ff);
+  background-size:250% 100%;
+  animation:amin-rgb 5s linear infinite;
+}
+#app.login-app .lgt-brand {
+  color:#fff;
+  text-shadow:0 0 7px #00f5ff,0 0 18px rgba(0,245,255,.75),2px 0 14px rgba(255,0,229,.75);
+  letter-spacing:.18em;
+}
+#app.login-app .lgt-eyebrow { color:#9eecff; }
+#app.login-app .lgt-title { color:#fff; text-shadow:0 0 18px rgba(0,245,255,.22); }
+#app.login-app .lgt-label { color:#c6d6f2; }
+#app.login-app .lgt-hint { color:#a6b5d1; }
+#app.login-app .lgt-control {
+  background:rgba(14,21,43,.92);
+  border-color:rgba(116,151,207,.35);
+}
+#app.login-app .lgt-control:focus-within {
+  border-color:#00eaff;
+  box-shadow:0 0 0 2px rgba(0,234,255,.16),0 0 18px rgba(0,234,255,.14);
+}
+#app.login-app .lgt-control input { color:#fff; }
+#app.login-app .lgt-control input::placeholder { color:#8292b4; }
+#app.login-app .lgt-submit {
+  color:#050611;
+  background:linear-gradient(100deg,#00f5ff 0%,#55a7ff 36%,#ff4de1 72%,#c4ff42 100%);
+  background-size:220% 100%;
+  box-shadow:0 0 18px rgba(0,245,255,.24),0 0 30px rgba(255,0,229,.16);
+  animation:amin-rgb 6s linear infinite;
+}
+#app.login-app .lgt-gear {
+  color:#b8f7ff;
+  background:rgba(16,26,52,.9);
+  border-color:rgba(0,245,255,.35);
+}
+#app.login-app .lgt-select {
+  color:#fff;background:#101a34;border-color:rgba(0,245,255,.3);
+}
+#app.login-app .lgt-pop {
+  background:#0b1228;border-color:rgba(0,245,255,.3);
+}
+#app.login-app .lgt-pop-title,
+#app.login-app .lgt-pop-group .ant-space-item > span { color:#c5d5f2; }
+@keyframes amin-rgb { to { background-position:220% 0; } }
+@keyframes amin-lightning {
+  0%,8%,10%,48%,50%,100% { opacity:.08; }
+  9%,49% { opacity:.92; }
+  9.2%,49.2% { opacity:.28; }
+}
+@media (max-width:600px) {
+  #app.login-app .lgt-ground::before { left:-18%;width:52vw; }
+  #app.login-app .lgt-ground::after { right:-18%;width:52vw; }
+  #app.login-app .lgt-card { backdrop-filter:blur(12px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #app.login-app *, #app.login-app *::before, #app.login-app *::after {
     transition-duration:.001ms !important;
@@ -276,7 +381,7 @@ body { background:var(--bg); }
       <div class="lgt-card lgt-rise" ref="card">
 
         <div class="lgt-head">
-          <p class="lgt-brand">[VPN-UI]</p>
+          <p class="lgt-brand">[AMIN-UI]</p>
           <div class="lgt-pop-wrap">
             <button type="button" class="lgt-gear" ref="gear" @click.stop="settingsOpen = !settingsOpen"
               :aria-expanded="settingsOpen ? 'true' : 'false'" aria-controls="lgt-pop"
