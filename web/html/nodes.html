@@ -165,9 +165,9 @@
       <strong>نوع نود</strong>
       <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span>سنایی</span>
-        <input type="checkbox" :checked="form.agentMode" :disabled="form.sshMode" @change="toggleNodeType($event.target.checked)"/>
+        <input type="checkbox" :checked="form.agentMode" @change="toggleNodeType($event.target.checked)"/>
         <span>AMIN Agent</span>
-        <input type="checkbox" :checked="form.sshMode" :disabled="form.agentMode" @change="toggleSSHMode($event.target.checked)"/>
+        <input type="checkbox" :checked="form.sshMode" @change="toggleSSHMode($event.target.checked)"/>
         <span>SSH مستقیم Xray</span>
       </span>
     </label>
