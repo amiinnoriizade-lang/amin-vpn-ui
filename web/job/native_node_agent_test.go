@@ -230,3 +230,30 @@ func TestNativeAgentInboundHasClientReadsLiveXraySettings(t *testing.T) {
   t.Fatal("expected missing inbound to be reported")
  }
 }
+
+
+func TestPreserveNodeClientSnapshotKeepsTrafficAndLastOnline(t *testing.T) {
+ previous := map[string]model.NodeClientSnapshot{
+  "amin-user": {
+   Email: "AMIN-USER", Up: 1234, Down: 5678, Total: 6912,
+   Online: true, LastOnline: 1700000000,
+  },
+ }
+ current := []model.NodeClientSnapshot{
+  {Email: "amin-user", Enable: true, ExpiryTime: 1800000000, LastSyncAt: 1800000001},
+  {Email: "new-user", Enable: true, LastSyncAt: 1800000001},
+ }
+ got := preserveNodeClientSnapshot(previous, current)
+ if got[0].Up != 1234 || got[0].Down != 5678 || got[0].Total != 6912 {
+  t.Fatalf("existing traffic counters were reset: %#v", got[0])
+ }
+ if !got[0].Online || got[0].LastOnline != 1700000000 {
+  t.Fatalf("online state/last-online timestamp was reset: %#v", got[0])
+ }
+ if got[0].ExpiryTime != 1800000000 || got[0].LastSyncAt != 1800000001 {
+  t.Fatalf("fresh configuration metadata was not retained: %#v", got[0])
+ }
+ if got[1].Up != 0 || got[1].Online || got[1].LastOnline != 0 {
+  t.Fatalf("new client unexpectedly inherited old snapshot data: %#v", got[1])
+ }
+}
