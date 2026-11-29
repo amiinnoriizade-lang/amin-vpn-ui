@@ -11,6 +11,10 @@ on:
       - "web/job/node*.go"
       - "web/job/ssh*.go"
       - "web/html/nodes.html"
+      - "web/html/clients.html"
+      - "web/html/settings/panel/subscription/subpage.html"
+      - "web/assets/css/amin-theme.css"
+      - "scripts/validate-inline-js.cjs"
       - "node-agent/**"
       - "config/version"
       - ".github/workflows/amin-ui-node-integration.yml"
@@ -36,6 +40,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Syntax-check inline page JavaScript
+        run: node scripts/validate-inline-js.cjs
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
