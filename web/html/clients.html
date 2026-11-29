@@ -507,8 +507,8 @@
     <a-form-model-item label="حجم (GB)" v-if="!selectedManagedNodeIsAgent && !selectedManagedNodeIsSSH"><a-input-number v-model="nodeClientForm.totalGB" :min="0" :max="1000000" style="width:100%"/><small>صفر = نامحدود</small></a-form-model-item>
     <a-form-model-item label="Flow" v-if="!nodeClientEditing && nodeClientForm.mode!=='new' && managedNodeInbounds.find(x=>x.remoteId===nodeClientForm.inboundId && x.protocol==='vless')"><a-select v-model="nodeClientForm.flow" allow-clear placeholder="بدون Flow"><a-select-option value="xtls-rprx-vision">xtls-rprx-vision</a-select-option></a-select></a-form-model-item>
     <a-form-model-item label="اعتبار (روز)" v-if="!nodeClientEditing"><a-input-number v-model="nodeClientForm.days" :min="0" :max="36500" style="width:100%"/><small>صفر = بدون انقضا</small></a-form-model-item>
-    <a-alert v-if="selectedManagedNodeIsAgent" type="info" show-icon message="در نود Agent، تاریخ انقضا پشتیبانی می‌شود؛ سهمیه حجم و فعال/غیرفعال‌سازی مستقل هنوز پشتیبانی نمی‌شود."/>
-     <a-form-model-item label="روز نسبت به امروز" v-else><a-input-number v-model="nodeClientForm.days" :min="-36500" :max="36500" style="width:100%"/><small>منفی = تاریخ انقضای گذشته؛ صفر = بدون انقضا</small></a-form-model-item>
+    <a-alert v-if="selectedManagedNodeIsAgent" type="info" show-icon message="در نود Agent، تاریخ انقضا پشتیبانی می‌شود؛ سهمیه حجم و فعال/غیرفعال‌سازی مستقل هنوز پشتیبانی نمی‌شود. آمار زنده به فعال بودن StatsService در Xray نیاز دارد."/>
+     <a-form-model-item label="روز نسبت به امروز" v-if="nodeClientEditing"><a-input-number v-model="nodeClientForm.days" :min="-36500" :max="36500" style="width:100%"/><small>منفی = تاریخ انقضای گذشته؛ صفر = بدون انقضا</small></a-form-model-item>
     <a-alert v-if="selectedManagedNodeIsSSH" type="info" show-icon message="در نود SSH، ویرایش تاریخ انقضا فعال است؛ سهمیه حجم و تغییر وضعیت کاربر هنوز پیاده‌سازی نشده است."/>
      <a-form-model-item label="وضعیت" v-if="nodeClientEditing && !selectedManagedNodeIsSSH && !selectedManagedNodeIsAgent"><a-switch v-model="nodeClientForm.enable" checked-children="فعال" un-checked-children="خاموش"/></a-form-model-item>
   </a-form-model>
