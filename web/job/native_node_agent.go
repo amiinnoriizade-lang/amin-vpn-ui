@@ -114,6 +114,21 @@ func NativeAgentCreateClient(ctx context.Context, n model.Node, tag string, clie
  return err
 }
 
+ // NativeAgentUpdateClient updates metadata and protocol-specific client fields
+ // without replacing omitted credentials. Xray itself does not enforce expiryTime;
+ // the panel's node sync job enforces this metadata for supported client protocols.
+func NativeAgentUpdateClient(ctx context.Context, n model.Node, tag, email string, updates map[string]any) error {
+ tag = strings.TrimSpace(tag)
+ email = strings.TrimSpace(email)
+ if tag == "" || email == "" { return fmt.Errorf("inbound tag and client email are required") }
+ body, err := json.Marshal(updates)
+ if err != nil { return fmt.Errorf("encode native client update: %w", err) }
+ endpoint := "api/v1/inbounds/" + url.PathEscape(tag) + "/clients?email=" + url.QueryEscape(email)
+ _, err = nodeRequestBody(ctx, n, http.MethodPut, endpoint, body)
+ if err != nil { return fmt.Errorf("AMIN Agent could not update client %s: %w", email, err) }
+ return nil
+}
+
 // NativeAgentInboundHasClient confirms that a client is present in the live Xray
 // configuration, rather than trusting only the mutation endpoint's HTTP response.
 func NativeAgentInboundHasClient(ctx context.Context, n model.Node, tag, email string) (bool, error) {
