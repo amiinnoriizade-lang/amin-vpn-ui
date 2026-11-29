@@ -104,11 +104,18 @@ func probeSSHNode(n model.Node) map[string]any {
  fail:=func(err error) map[string]any { patch["last_error"]=err.Error(); return patch }
  if n.SSHPort==0 { n.SSHPort=22 }
  key,err:=nodetoken.Decrypt(n.SSHPrivateKey); if err!=nil { return fail(fmt.Errorf("decrypt SSH private key: %w",err)) }
+ // Measure the TCP handshake to the SSH listener separately from remote command
+ // execution. The previous metric included Xray version/system inspection time and
+ // was incorrectly presented as network latency.
+ host:=strings.TrimSpace(strings.Trim(n.Address,"[]"))
  started:=time.Now()
+ conn,dialErr:=net.DialTimeout("tcp",net.JoinHostPort(host,strconv.Itoa(n.SSHPort)),nodeHeartbeatTimeout)
+ patch["latency_ms"]=int(time.Since(started).Milliseconds())
+ if dialErr!=nil { return fail(fmt.Errorf("connect to SSH node: %w",dialErr)) }
+ _=conn.Close()
  // Read-only commands only: no service restart, config write, or user mutation.
  const command="printf 'xray_state='; systemctl is-active xray 2>/dev/null || true; printf 'xray_version='; xray version 2>/dev/null | head -n 1 || true; printf 'uptime='; awk '{print $1}' /proc/uptime; printf 'mem='; awk '/MemTotal:/{t=$2}/MemAvailable:/{a=$2}END{if(t>0)printf \"%.2f\\n\",(t-a)*100/t}' /proc/meminfo"
  output,err:=RunSSHNodeCommand(SSHNodeConfig{Address:n.Address,Port:n.SSHPort,Username:n.SSHUsername,PrivateKey:[]byte(key),Timeout:nodeHeartbeatTimeout},command)
- patch["latency_ms"]=int(time.Since(started).Milliseconds())
  if err!=nil { return fail(err) }
  values:=map[string]string{}
  for _,line:=range strings.Split(string(output),"\n") { if k,v,ok:=strings.Cut(strings.TrimSpace(line),"=");ok { values[k]=strings.TrimSpace(v) } }
