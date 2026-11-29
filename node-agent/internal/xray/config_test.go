@@ -119,10 +119,12 @@ func TestUpdateClientPreservesCredentialsAndWritesExpiryMetadata(t *testing.T) {
 	if err := os.WriteFile(path, data, 0600); err != nil { t.Fatal(err) }
 	binDir := filepath.Join(dir, "bin")
 	if err := os.Mkdir(binDir, 0700); err != nil { t.Fatal(err) }
-	for _, name := range []string{"xray", "systemctl"} {
-		script := filepath.Join(binDir, name)
-		if err := os.WriteFile(script, []byte("#!/bin/sh\\nexit 0\\n"), 0700); err != nil { t.Fatal(err) }
-	}
+	marker := filepath.Join(dir, "systemctl-called")
+	xrayScript := filepath.Join(binDir, "xray")
+	if err := os.WriteFile(xrayScript, []byte("#!/bin/sh\\nexit 0\\n"), 0700); err != nil { t.Fatal(err) }
+	systemctlScript := filepath.Join(binDir, "systemctl")
+	if err := os.WriteFile(systemctlScript, []byte("#!/bin/sh\\necho called >> \"$SYSTEMCTL_MARKER\"\\nexit 0\\n"), 0700); err != nil { t.Fatal(err) }
+	t.Setenv("SYSTEMCTL_MARKER", marker)
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	m := &ConfigManager{Path:path, XrayBinary:filepath.Join(binDir,"xray"), Service:"xray"}
 	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"email":"amin-user","expiryTime":float64(1800000000000)}); err != nil { t.Fatal(err) }
@@ -134,6 +136,7 @@ func TestUpdateClientPreservesCredentialsAndWritesExpiryMetadata(t *testing.T) {
 	if client["id"] != "00000000-0000-4000-8000-000000000001" { t.Fatalf("credential was not preserved: %#v", client) }
 	if client["flow"] != "xtls-rprx-vision" { t.Fatalf("flow was not preserved: %#v", client) }
 	if client["expiryTime"] != float64(1800000000000) { t.Fatalf("expiry metadata missing: %#v", client) }
+	if _, err := os.Stat(marker); !os.IsNotExist(err) { t.Fatalf("metadata-only expiry update unexpectedly restarted Xray; marker stat err=%v", err) }
 }
 
 func TestUpdateClientRejectsCredentialMutationAndUnknownFields(t *testing.T) {
