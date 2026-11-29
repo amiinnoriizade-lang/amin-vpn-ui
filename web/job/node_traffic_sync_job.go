@@ -244,7 +244,67 @@ func nodeSpeedDelta(previous map[string]nodeCounterSample, current map[string]*n
  return next, deltas
 }
 
+// syncSSHNode mirrors the live Xray configuration into credential-free panel
+// snapshots. Direct SSH nodes have no remote panel API token, so they must never
+// enter nodeRequestBody (the Sanaei HTTP API path). Traffic/online counters remain
+// unavailable until the remote Xray StatsService integration is configured.
+func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[string]int64, error) {
+ ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+ defer cancel()
+ inbounds, err := SSHNodeListInbounds(ctx, n)
+ if err != nil { return nil, nil, nil, fmt.Errorf("read Xray inbounds over SSH: %w", err) }
+
+ inboundRows := make([]model.NodeInboundSnapshot, 0, len(inbounds))
+ clients := make(map[string]*nodeClientAggregate)
+ for _, ib := range inbounds {
+  row := model.NodeInboundSnapshot{
+   NodeID:n.Id, RemoteID:NativeAgentInboundID(ib.Tag), Tag:ib.Tag,
+   RemoteTag:ib.Tag, Remark:ib.Tag, Protocol:ib.Protocol, Listen:ib.Listen,
+   Port:ib.Port, Enable:true, LastSyncAt:now,
+  }
+  var settings struct { Clients []map[string]any `json:"clients"` }
+  if len(ib.Settings)>0 {
+   if err := json.Unmarshal(ib.Settings, &settings); err != nil {
+    return nil,nil,nil,fmt.Errorf("decode clients in inbound %s: %w",ib.Tag,err)
+   }
+  }
+  row.ClientCount=len(settings.Clients)
+  inboundRows=append(inboundRows,row)
+  for _, client := range settings.Clients {
+   email:=strings.ToLower(strings.TrimSpace(fmt.Sprint(client["email"])))
+   if email=="" || email=="<nil>" { continue }
+   enabled:=true
+   if value,ok:=client["enable"].(bool);ok { enabled=value }
+   aggregate:=clients[email]
+   if aggregate==nil { aggregate=&nodeClientAggregate{Enable:enabled}; clients[email]=aggregate } else { aggregate.Enable=aggregate.Enable||enabled }
+   if expiry,ok:=client["expiryTime"].(float64);ok && int64(expiry)>aggregate.ExpiryTime { aggregate.ExpiryTime=int64(expiry) }
+  }
+ }
+ clientRows:=make([]model.NodeClientSnapshot,0,len(clients))
+ for email,c:=range clients {
+  clientRows=append(clientRows,model.NodeClientSnapshot{
+   NodeID:n.Id,Email:email,Total:c.Total,ExpiryTime:c.ExpiryTime,
+   Enable:c.Enable,LastSyncAt:now,
+  })
+ }
+ err=database.GetDB().Transaction(func(tx *gorm.DB) error {
+  if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeInboundSnapshot{}).Error;e!=nil{return e}
+  if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeClientSnapshot{}).Error;e!=nil{return e}
+  if len(inboundRows)>0 { if e:=tx.CreateInBatches(&inboundRows,100).Error;e!=nil{return e} }
+  if len(clientRows)>0 { if e:=tx.CreateInBatches(&clientRows,200).Error;e!=nil{return e} }
+  return tx.Model(&model.Node{}).Where("id = ?",n.Id).Updates(map[string]any{
+   "inbound_count":len(inboundRows),"client_count":len(clientRows),
+   "last_sync_at":now,"last_sync_error":"",
+  }).Error
+ })
+ if err!=nil { return nil,nil,nil,err }
+ // No remote online/traffic API is available on a direct-SSH node yet.
+ j.previous[n.Id]=make(map[string]nodeCounterSample,len(clients))
+ return nil,nil,nil,nil
+}
+
 func (j *NodeTrafficSyncJob) syncNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[string]int64, error) {
+ if n.SSHMode { return syncSSHNode(n, now) }
  if n.AgentMode { return syncNativeAgentNode(n, now) }
  raw, err := nodeRequest(context.Background(), n, http.MethodGet, "panel/api/inbounds/list")
  if err != nil { return nil, nil, nil, fmt.Errorf("fetch inbounds: %w", err) }
