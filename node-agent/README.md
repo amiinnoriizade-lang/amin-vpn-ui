@@ -1,6 +1,6 @@
 # AMIN Node Agent
 
-The standalone Go agent provides authenticated local control of an Xray node. Current Agent version: `0.2.2`. It binds to loopback by default and does not require Sanaei.
+The standalone Go agent provides authenticated local control of an Xray node. Current Agent version: `0.2.3`. It binds to loopback by default and does not require Sanaei.
 
 ## Build and test
 
@@ -68,11 +68,12 @@ Example create request (the settings and stream settings are Xray-native objects
 
 - `POST /api/v1/inbounds/{tag}/clients`
 - `DELETE /api/v1/inbounds/{tag}/clients?email={email}`
+- `PUT /api/v1/inbounds/{tag}/clients?email={email}`
 
-Client JSON accepts only `email`, `id`, `level`, `flow`, `alterId`, `security`, and `password`. VLESS/VMess require a syntactically valid UUID in `id`; Trojan and Shadowsocks require a non-empty `password`. Client identity credentials (`id` or `password`) and email must be unique within the inbound. String/numeric field types and whitespace in email are validated before any config write. Shadowsocks cipher selection belongs to the inbound's Xray settings, not an individual client.
+Client creation accepts `email`, `id`, `level`, `flow`, `alterId`, `security`, `password`, and optional panel metadata `expiryTime` (Unix milliseconds). Client update uses PUT with the same editable fields; omitted credentials and protocol-specific values are preserved. `expiryTime` is metadata, not an Xray-native quota/expiry feature; AMIN-UI enforces it during node synchronization. VLESS/VMess require a syntactically valid UUID in `id`; Trojan and Shadowsocks require a non-empty `password`. Client identity credentials (`id` or `password`) and email must be unique within the inbound. String/numeric field types and whitespace in email are validated before any config write. Shadowsocks cipher selection belongs to the inbound's Xray settings, not an individual client.
 
 ## Safety behavior
 
 Before a mutation, the agent writes a staged JSON file and runs `xray run -test -config <staged-file>`. If validation succeeds, it creates a timestamped backup, atomically replaces the configured file, and restarts the configured systemd service. If restart fails, it restores the previous config and attempts to restart the service again. Backups are retained for operator-controlled cleanup.
 
-The current implementation manages inbound definitions and basic client records only. It does not yet implement node enrollment/rotation, URI/QR generation, traffic accounting, or AMIN-UI Core integration. Do not treat it as a production-ready remote control plane until those milestones and a full integration test are complete.
+The current implementation manages inbound definitions and client create/update/delete, including panel-owned expiry metadata. It does not yet implement per-client traffic accounting, online-state reporting, traffic quotas, node enrollment/rotation, URI/QR generation, or a full end-to-end integration test. Do not treat it as a production-ready remote control plane until those milestones and live-node verification are complete.
