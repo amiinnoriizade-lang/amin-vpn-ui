@@ -46,6 +46,25 @@ VPNC_SCRIPT_REV="${VPNC_SCRIPT_REV:-ce9e961bd0f6b867e1c7c35f78f6fb973f6ff101}"
 
 echo "== ocserv-bundle: arch=$ARCH gnutls=$GNUTLS_VER ocserv=$OCSERV_VER openconnect=$OPENCONNECT_VER =="
 
+# Retry transient upstream/CDN failures. BusyBox wget returns exit code 4 for
+# network failures; without retries set -e aborts the entire release build.
+fetch_with_retry() {
+    url="$1"
+    output="$2"
+    attempt=1
+    while [ "$attempt" -le 5 ]; do
+        if wget -q -T 30 -O "$output" "$url" && [ -s "$output" ]; then
+            return 0
+        fi
+        echo "WARN: download attempt $attempt/5 failed: $url" >&2
+        rm -f "$output"
+        attempt=$((attempt + 1))
+        [ "$attempt" -le 5 ] && sleep 4
+    done
+    echo "FATAL: unable to download after 5 attempts: $url" >&2
+    return 1
+}
+
 # --- toolchain + static deps from Alpine ---------------------------------------
 apk add --no-cache \
     build-base linux-headers pkgconf git wget file xz \
@@ -153,7 +172,7 @@ ls -lh /out/ocserv
 # while musl's resolver is self-contained, so looking up the remote gateway keeps
 # working on a host whose libc we know nothing about.
 cd /tmp
-wget -q "https://www.infradead.org/openconnect/download/openconnect-${OPENCONNECT_VER}.tar.gz"
+fetch_with_retry "https://www.infradead.org/openconnect/download/openconnect-${OPENCONNECT_VER}.tar.gz" "/tmp/openconnect-${OPENCONNECT_VER}.tar.gz"
 tar xf "openconnect-${OPENCONNECT_VER}.tar.gz"
 cd "openconnect-${OPENCONNECT_VER}"
 
@@ -190,7 +209,7 @@ fi
 # decision to this script: without it a session authenticates and carries no
 # traffic. It is a plain POSIX script driving iproute2 (already a host
 # requirement), so it ships as a data file beside the binaries, not compiled in.
-wget -q "https://gitlab.com/openconnect/vpnc-scripts/-/raw/${VPNC_SCRIPT_REV}/vpnc-script" -O /out/vpnc-script
+fetch_with_retry "https://gitlab.com/openconnect/vpnc-scripts/-/raw/${VPNC_SCRIPT_REV}/vpnc-script" /out/vpnc-script
 head -1 /out/vpnc-script | grep -q '^#!' \
     || { echo "FATAL: vpnc-script fetch returned something that is not a script" >&2; exit 1; }
 sh -n /out/vpnc-script || { echo "FATAL: fetched vpnc-script does not parse" >&2; exit 1; }

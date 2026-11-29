@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -122,8 +123,14 @@ func inboundAPI(manager *xray.ConfigManager) http.HandlerFunc {
 					email := r.URL.Query().Get("email")
 					if err := manager.DeleteClient(parts[0], email); err != nil { writeError(w, err); return }
 					writeJSON(w, http.StatusOK, envelope{Success: true, Msg: "client deleted"})
+				case http.MethodPut:
+					email := r.URL.Query().Get("email")
+					var updates map[string]interface{}
+					if err := decodeBody(w, r, &updates); err != nil { writeError(w, err); return }
+					if err := manager.UpdateClient(parts[0], email, updates); err != nil { writeError(w, err); return }
+					writeJSON(w, http.StatusOK, envelope{Success: true, Msg: "client updated"})
 				default:
-					w.Header().Set("Allow", "POST, DELETE")
+					w.Header().Set("Allow", "POST, PUT, DELETE")
 					writeJSON(w, http.StatusMethodNotAllowed, envelope{Success: false, Msg: "method not allowed"})
 				}
 				return
@@ -162,15 +169,15 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", method(http.MethodGet, func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, envelope{Success: true, Obj: map[string]interface{}{
-			"service": "amin-node-agent", "version": "0.2.2", "uptimeSeconds": int64(time.Since(started).Seconds()),
+			"service": "amin-node-agent", "version": "0.2.3", "uptimeSeconds": int64(time.Since(started).Seconds()),
 		}})
 	}))
 	protected := http.NewServeMux()
 	protected.HandleFunc("/api/v1/capabilities", method(http.MethodGet, func(w http.ResponseWriter, r *http.Request) {
 		features := []string{"health", "system", "capabilities"}
-		if manager != nil { features = append(features, "inbounds.list", "inbounds.create", "inbounds.delete", "clients.create", "clients.delete") }
+		if manager != nil { features = append(features, "inbounds.list", "inbounds.create", "inbounds.delete", "clients.create", "clients.update", "clients.delete", "stats.read") }
 		writeJSON(w, http.StatusOK, envelope{Success: true, Obj: map[string]interface{}{
-			"agentVersion": "0.2.2", "xrayManagement": manager != nil, "features": features,
+			"agentVersion": "0.2.3", "xrayManagement": manager != nil, "features": features,
 			"protocols": []string{"vless", "vmess", "trojan", "shadowsocks"},
 		}})
 	}))
@@ -183,10 +190,22 @@ func main() {
 			"requests": atomic.LoadUint64(&requests), "os": runtime.GOOS, "arch": runtime.GOARCH,
 		}})
 	}))
+
+	protected.HandleFunc("/api/v1/stats", method(http.MethodGet, func(w http.ResponseWriter, r *http.Request) {
+		if manager == nil {
+			writeJSON(w, http.StatusServiceUnavailable, envelope{Success: false, Msg: "Xray manager is unavailable"})
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+		defer cancel()
+		clients, online, err := manager.QueryClientStats(ctx)
+		if err != nil { writeJSON(w, http.StatusServiceUnavailable, envelope{Success: false, Msg: err.Error()}); return }
+		writeJSON(w, http.StatusOK, envelope{Success: true, Obj: map[string]interface{}{"clients": clients, "online": online}})
+	}))
 	protected.HandleFunc("/api/v1/inbounds", inboundAPI(manager))
 	protected.HandleFunc("/api/v1/inbounds/", inboundAPI(manager))
 	mux.Handle("/api/v1/", auth(token, protected))
 	server := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20}
-	log.Printf("AMIN Node Agent 0.2.2 listening on %s", addr)
+	log.Printf("AMIN Node Agent 0.2.3 listening on %s", addr)
 	log.Fatal(server.ListenAndServe())
 }

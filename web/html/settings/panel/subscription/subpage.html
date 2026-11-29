@@ -117,6 +117,191 @@
 .subscription-page .sub-config-btn .anticon{color:#fff}
 @media(max-width:575px){.subscription-page .subscription-card{border-radius:17px}.subscription-page .subscription-card .ant-card-body{padding:14px}.subscription-page .subscription-connection-heading{font-size:17px}.subscription-page .connection-field{padding:10px}}
 
+
+/* AMIN-UI customer subscription palette: readable in both theme modes. */
+.subscription-page .subscription-card {
+  border-radius: 26px;
+  border: 1px solid rgba(148,163,184,.22);
+  transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.subscription-page .subscription-card > .ant-card-head {
+  min-height: 62px;
+  padding-inline: 22px;
+  background: linear-gradient(105deg,#089e98 0%,#3478df 52%,#8654d8 100%);
+}
+.subscription-page .subscription-card > .ant-card-head .ant-card-head-title {
+  color:#fff !important;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:.1px;
+}
+.subscription-page .subscription-card > .ant-card-head .ant-card-extra,
+.subscription-page .subscription-card > .ant-card-head .ant-btn {
+  color:#fff !important;
+}
+.subscription-page .subscription-card > .ant-card-head .ant-btn {
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.32);
+}
+.subscription-page .ant-descriptions {
+  overflow:hidden;
+  border-radius:17px;
+}
+.subscription-page .ant-descriptions-view {
+  overflow:hidden;
+  border-radius:17px;
+}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content {
+  padding:13px 15px;
+  border-color:rgba(100,116,139,.22);
+  line-height:1.65;
+}
+.subscription-page .ant-descriptions-item-label {
+  font-weight:800;
+}
+.subscription-page .ant-descriptions-item-content {
+  font-weight:650;
+  overflow-wrap:anywhere;
+}
+.subscription-page .ant-descriptions-item-label::before {
+  content:"";
+  display:inline-block;
+  width:5px;
+  height:5px;
+  margin:0 0 2px 7px;
+  border-radius:50%;
+  background:#14b8a6;
+}
+.subscription-page .ant-form-item { margin-bottom:18px; }
+.subscription-page .qr-box .qr-tag {
+  padding:6px 16px;
+  font-weight:800;
+  box-shadow:0 5px 14px rgba(39,92,180,.2);
+}
+.subscription-page .subscription-link-box {
+  border-radius:15px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.subscription-page .ant-btn-primary {
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(105deg,#0d9488,#3978d6 58%,#8055d6);
+  box-shadow:0 7px 18px rgba(57,120,214,.24);
+  font-weight:750;
+}
+.subscription-page .ant-btn-primary:hover,
+.subscription-page .ant-btn-primary:focus {
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+}
+.dark.subscription-page .subscription-card {
+  background:linear-gradient(145deg,#17243d 0%,#1b2c4a 55%,#25264b 100%) !important;
+  border-color:rgba(125,211,252,.2);
+  box-shadow:0 24px 70px rgba(0,0,0,.34),0 0 34px rgba(59,130,246,.08);
+}
+.dark.subscription-page .subscription-card > .ant-card-body {
+  background:transparent !important;
+  color:#f1f5ff !important;
+}
+.dark.subscription-page .ant-form,
+.dark.subscription-page .ant-form-item,
+.dark.subscription-page .ant-form-item-control,
+.dark.subscription-page .ant-form-item-children {
+  color:#f1f5ff !important;
+}
+.dark.subscription-page .ant-descriptions-view,
+.dark.subscription-page .ant-descriptions-bordered,
+.dark.subscription-page .ant-descriptions-bordered .ant-descriptions-view {
+  background:#1b2a46 !important;
+  border-color:rgba(148,163,184,.24) !important;
+}
+.dark.subscription-page .ant-descriptions table {
+  background:#1b2a46 !important;
+  border-collapse:separate;
+  border-spacing:0;
+}
+.dark.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label {
+  width:42%;
+  color:#a9c8ff !important;
+  background:linear-gradient(100deg,#203b5a,#25345a) !important;
+  border-color:rgba(148,163,184,.24) !important;
+}
+.dark.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content {
+  color:#f8fbff !important;
+  background:linear-gradient(100deg,#263653,#2b3154) !important;
+  border-color:rgba(148,163,184,.24) !important;
+}
+.dark.subscription-page .ant-descriptions-row:nth-child(even) .ant-descriptions-item-label {
+  background:linear-gradient(100deg,#243f60,#2b3b64) !important;
+}
+.dark.subscription-page .ant-descriptions-row:nth-child(even) .ant-descriptions-item-content {
+  background:linear-gradient(100deg,#2b3d5d,#34365f) !important;
+}
+.dark.subscription-page .ant-descriptions-item-label::before { background:#5eead4; box-shadow:0 0 9px rgba(94,234,212,.55); }
+.dark.subscription-page .ant-descriptions-item-content,
+.dark.subscription-page .ant-descriptions-item-content *,
+.dark.subscription-page .ant-descriptions-item-label,
+.dark.subscription-page .ant-descriptions-item-label * {
+  text-shadow:none;
+}
+.dark.subscription-page .ant-descriptions-item-content .ant-tag {
+  font-weight:800;
+  border:0;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+.dark.subscription-page .subscription-connection-heading { color:#e5edff; }
+.dark.subscription-page .subscription-connection-card {
+  border-color:rgba(125,211,252,.24);
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.dark.subscription-page .subscription-link-box {
+  background:linear-gradient(120deg,#172b49,#24294b) !important;
+  border:1px solid rgba(125,211,252,.22) !important;
+  color:#eaf4ff !important;
+}
+.dark.subscription-page .sub-config-btn {
+  color:#f8fbff !important;
+  background:linear-gradient(105deg,#0f766e,#315fbd 58%,#7046b7) !important;
+  border:1px solid rgba(255,255,255,.13) !important;
+}
+.light.subscription-page .subscription-card {
+  background:rgba(255,255,255,.98) !important;
+  box-shadow:0 22px 60px rgba(20,54,100,.18);
+}
+.light.subscription-page .ant-descriptions-view,
+.light.subscription-page .ant-descriptions table {
+  background:#fff !important;
+}
+.light.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label {
+  color:#245078 !important;
+  background:linear-gradient(100deg,#e8f6ff,#edf0ff) !important;
+  border-color:#d5e4f4 !important;
+}
+.light.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content {
+  color:#172b49 !important;
+  background:#fff !important;
+  border-color:#d5e4f4 !important;
+}
+.light.subscription-page .ant-descriptions-row:nth-child(even) .ant-descriptions-item-content {
+  background:#f5f9ff !important;
+}
+@media(max-width:575px) {
+  .subscription-page .subscription-card { border-radius:19px; }
+  .subscription-page .subscription-card > .ant-card-head { padding-inline:15px; }
+  .subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,
+  .subscription-page .ant-descriptions-bordered .ant-descriptions-item-content {
+    padding:10px 11px;
+    font-size:12px;
+  }
+  .subscription-page .ant-descriptions-item-label { width:40%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .subscription-page .subscription-card,
+  .subscription-page .ant-btn-primary { transition:none; }
+}
+
 </style>
 {{ template "page/head_end" .}}
 

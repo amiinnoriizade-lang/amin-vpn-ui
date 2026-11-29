@@ -104,3 +104,71 @@ func TestPreserveFileMetadata(t *testing.T) {
 		t.Fatalf("ownership not preserved: got %d:%d want %d:%d", have.Uid, have.Gid, want.Uid, want.Gid)
 	}
 }
+
+
+func TestUpdateClientPreservesCredentialsAndWritesExpiryMetadata(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	original := map[string]interface{}{"inbounds": []interface{}{
+		map[string]interface{}{"tag":"edge","protocol":"vless","settings":map[string]interface{}{"clients":[]interface{}{
+			map[string]interface{}{"email":"amin-user","id":"00000000-0000-4000-8000-000000000001","flow":"xtls-rprx-vision"},
+		}}},
+	}}
+	data, err := json.Marshal(original)
+	if err != nil { t.Fatal(err) }
+	if err := os.WriteFile(path, data, 0600); err != nil { t.Fatal(err) }
+	binDir := filepath.Join(dir, "bin")
+	if err := os.Mkdir(binDir, 0700); err != nil { t.Fatal(err) }
+	marker := filepath.Join(dir, "systemctl-called")
+	xrayScript := filepath.Join(binDir, "xray")
+	if err := os.WriteFile(xrayScript, []byte("#!/bin/sh\nexit 0\n"), 0700); err != nil { t.Fatal(err) }
+	systemctlScript := filepath.Join(binDir, "systemctl")
+	if err := os.WriteFile(systemctlScript, []byte("#!/bin/sh\necho called >> \"$SYSTEMCTL_MARKER\"\nexit 0\n"), 0700); err != nil { t.Fatal(err) }
+	t.Setenv("SYSTEMCTL_MARKER", marker)
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	m := &ConfigManager{Path:path, XrayBinary:filepath.Join(binDir,"xray"), Service:"xray"}
+	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"email":"amin-user","expiryTime":float64(1800000000000)}); err != nil { t.Fatal(err) }
+	got, err := m.ListInbounds()
+	if err != nil { t.Fatal(err) }
+	settings := got[0]["settings"].(map[string]interface{})
+	clients := settings["clients"].([]interface{})
+	client := clients[0].(map[string]interface{})
+	if client["id"] != "00000000-0000-4000-8000-000000000001" { t.Fatalf("credential was not preserved: %#v", client) }
+	if client["flow"] != "xtls-rprx-vision" { t.Fatalf("flow was not preserved: %#v", client) }
+	if client["expiryTime"] != float64(1800000000000) { t.Fatalf("expiry metadata missing: %#v", client) }
+	if _, err := os.Stat(marker); !os.IsNotExist(err) { t.Fatalf("metadata-only expiry update unexpectedly restarted Xray; marker stat err=%v", err) }
+}
+
+func TestUpdateClientRejectsCredentialMutationAndUnknownFields(t *testing.T) {
+	m := testManager(t, map[string]interface{}{"inbounds": []interface{}{
+		map[string]interface{}{"tag":"edge","protocol":"vless","settings":map[string]interface{}{"clients":[]interface{}{
+			map[string]interface{}{"email":"amin-user","id":"00000000-0000-4000-8000-000000000001"},
+		}}},
+	}})
+	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"email":"other-user"}); err == nil { t.Fatal("expected email mutation to be rejected") }
+	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"enable":false}); err == nil { t.Fatal("expected unsupported enable field to be rejected") }
+	if err := m.UpdateClient("edge","missing-user",map[string]interface{}{"expiryTime":float64(1000)}); !errors.Is(err, os.ErrNotExist) { t.Fatalf("expected missing client error, got %v", err) }
+}
+
+
+func TestParseXrayStatsReturnsTrafficAndOnlineUsers(t *testing.T) {
+	raw := []byte(`{"stat":[
+		{"name":"user>>>amin-user>>>traffic>>>uplink","value":"1200"},
+		{"name":"user>>>amin-user>>>traffic>>>downlink","value":"3400"},
+		{"name":"user>>>amin-user>>>online","value":"1"},
+		{"name":"user>>>offline-user>>>traffic>>>uplink","value":55},
+		{"name":"inbound>>>edge>>>traffic>>>uplink","value":"999"}
+	]}`)
+	clients, online, err := parseXrayStats(raw)
+	if err != nil { t.Fatal(err) }
+	if len(clients)!=2 { t.Fatalf("expected two users with traffic, got %#v",clients) }
+	found:=false
+	for _, client:=range clients {
+		if client.Email=="amin-user" {
+			found=true
+			if client.Up!=1200 || client.Down!=3400 { t.Fatalf("unexpected traffic counters: %#v",client) }
+		}
+	}
+	if !found { t.Fatalf("amin-user stats missing: %#v",clients) }
+	if len(online)!=1 || online[0]!="amin-user" { t.Fatalf("unexpected online users: %#v",online) }
+}

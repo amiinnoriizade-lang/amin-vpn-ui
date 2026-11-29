@@ -7,6 +7,7 @@ on:
       - feat/sanaei-live-speed-nodes
       - feat/sanaei-node-user-management
       - feat/amin-native-node-api
+      - feat/amin-direct-ssh-node
     tags:
       - "v*"
   workflow_dispatch:
@@ -58,8 +59,23 @@ jobs:
           file build/out/vpn-ui-amd64
           install -m 0755 build/out/vpn-ui-amd64 ./vpn-ui-amd64
 
+      - name: Build standalone AMIN Node Agent amd64
+        working-directory: node-agent
+        run: |
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test ./...
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../amin-node-agent-linux-amd64 ./cmd/amin-node-agent
+          test -s ../amin-node-agent-linux-amd64
+
+      - name: Upload experimental AMIN Node Agent
+        if: startsWith(github.ref, 'refs/heads/feat/sanaei-') || github.ref == 'refs/heads/feat/amin-native-node-api' || github.ref == 'refs/heads/feat/amin-direct-ssh-node'
+        uses: actions/upload-artifact@v4
+        with:
+          name: amin-node-agent-linux-amd64-${{ github.sha }}
+          path: amin-node-agent-linux-amd64
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload experimental amd64 binary
-        if: startsWith(github.ref, 'refs/heads/feat/sanaei-') || github.ref == 'refs/heads/feat/amin-native-node-api'
+        if: startsWith(github.ref, 'refs/heads/feat/sanaei-') || github.ref == 'refs/heads/feat/amin-native-node-api' || github.ref == 'refs/heads/feat/amin-direct-ssh-node'
         uses: actions/upload-artifact@v4
         with:
           name: amin-ui-linux-amd64-${{ github.sha }}

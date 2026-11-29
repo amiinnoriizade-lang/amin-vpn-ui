@@ -34,7 +34,7 @@
           </template>
           <template slot="nodeStatus" slot-scope="text,n">
             <a-tag :color="statusColor(n)">[[ statusText(n) ]]</a-tag>
-            <div v-if="n.latencyMs" style="font-size:11px;color:var(--muted)">[[ n.latencyMs ]] ms</div>
+            <div v-if="n.latencyMs" style="font-size:11px;color:var(--muted)">TCP [[ n.latencyMs ]] ms</div>
           </template>
           <template slot="nodeMetrics" slot-scope="text,n">
             <div v-if="!n.agentMode">CPU: [[ Number(n.cpuPct || 0).toFixed(1) ]]%</div>
@@ -78,14 +78,18 @@
         </div>
         <a-alert v-if="selectedNode.agentMode" type="info" show-icon
           message="قابلیت‌ها و محدودیت‌های Agent"
-          description="ساخت و حذف کاربر و تولید لینک اتصال پشتیبانی می‌شود. برای دریافت لینک، آدرس عمومی اتصال را در تنظیمات نود وارد کنید. محدودیت حجم، تاریخ انقضا و ویرایش کاربر هنوز در API Agent پیاده‌سازی نشده‌اند." style="margin-bottom:12px"/>
+          description="ساخت و حذف کاربران، ویرایش و اعمال تاریخ انقضا پشتیبانی می‌شود؛ آمار آنلاین/ترافیک در صورت فعال بودن Xray StatsService و policy مربوط به آمار کاربر نمایش داده می‌شود. محدودیت حجم و فعال/غیرفعال‌سازی مستقل کاربر هنوز پشتیبانی نمی‌شود. برای لینک اتصال، آدرس عمومی نود را تنظیم کنید." style="margin-bottom:12px"/>
+        <a-alert v-if="selectedNode.sshMode" type="info" show-icon
+          message="مدیریت مستقیم Xray از طریق SSH"
+          description="Inboundهای زنده خوانده می‌شوند؛ ساخت و حذف دائمی کاربر VLESS و ویرایش تاریخ انقضا پشتیبانی می‌شود. سهمیه حجم و فعال/غیرفعال‌کردن کاربر هنوز پیاده‌سازی نشده است." style="margin-bottom:12px"/>
+
         <a-table :columns="inboundColumns" :data-source="nodeSnapshot.inbounds || []" :row-key="r => r.id" :pagination="false" :scroll="{x:700}" size="small">
           <template slot="inboundTag" slot-scope="text,ib">
             <div style="font-weight:700">[[ ib.tag || ib.remoteTag || ib.remark ]]</div>
             <small style="color:var(--muted)">[[ ib.listen || '0.0.0.0' ]]:[[ ib.port ]]</small>
           </template>
           <template slot="inboundActions" slot-scope="text,ib">
-            <a-button size="small" type="primary" icon="user-add" @click="openCreateClient(ib)">ساخت کاربر</a-button>
+            <a-button v-if="!selectedNode.sshMode || String(ib.protocol||'').toLowerCase()==='vless'" size="small" type="primary" icon="user-add" @click="openCreateClient(ib)">ساخت کاربر</a-button>
           </template>
         </a-table>
         <a-divider>کاربران این نود</a-divider>
@@ -94,6 +98,7 @@
             <a-tag :color="cl.enable ? 'green' : 'red'">[[ cl.enable ? 'فعال' : 'غیرفعال' ]]</a-tag>
           </template>
           <template slot="clientActions" slot-scope="text,cl">
+            <a-button v-if="selectedNode.sshMode || selectedNode.agentMode" size="small" icon="edit" @click="openExpiryEdit(cl)">انقضا</a-button>
             <a-popconfirm title="این کاربر از تمام Inboundهای نود حذف شود؟" ok-text="حذف" cancel-text="انصراف" @confirm="deleteNodeClient(cl)">
               <a-button size="small" type="danger" icon="delete">حذف</a-button>
             </a-popconfirm>
@@ -134,9 +139,25 @@
       <a-alert type="info" show-icon message="یک Inbound جدید با TCP و بدون TLS ساخته می‌شود و روی تمام رابط‌های شبکه گوش می‌دهد. پورت باید در فایروال سرور و پنل ارائه‌دهنده نیز باز باشد."/>
     </template>
     <a-form-model-item label="نام کاربری" required><a-input v-model="clientForm.email" placeholder="amin-user-01"/></a-form-model-item>
+    <a-form-model-item label="اعتبار (روز)">
+      <a-input-number v-model="clientForm.days" :min="0" :max="36500" :step="1" style="width:100%" placeholder="۰ = بدون انقضا"/>
+    </a-form-model-item>
+    <a-form-model-item v-if="!selectedNode.agentMode && !selectedNode.sshMode" label="حجم (GB)">
+      <a-input-number v-model="clientForm.totalGB" :min="0" :max="1000000" :step="1" style="width:100%" placeholder="۰ = نامحدود"/>
+    </a-form-model-item>
+    <a-alert v-if="selectedNode.sshMode" type="info" show-icon message="اعتبار روزانه فعال است؛ محدودیت حجم در اتصال مستقیم SSH هنوز پشتیبانی نمی‌شود."/>
     <a-form-model-item label="Flow" v-if="clientForm.protocol==='vless' && clientForm.mode==='existing'"><a-select v-model="clientForm.flow" allow-clear><a-select-option value="">بدون Flow</a-select-option><a-select-option value="xtls-rprx-vision">xtls-rprx-vision</a-select-option></a-select></a-form-model-item>
     <a-alert v-if="clientForm.mode==='existing' && !selectableInbounds.length" type="warning" show-icon message="Inbound قابل استفاده‌ای پیدا نشد؛ ابتدا فهرست را بروزرسانی کنید یا پورت جدید بسازید."/>
     <a-alert v-if="clientError" type="error" show-icon :message="clientError" style="margin-top:10px"/>
+  </a-form-model>
+</a-modal>
+<a-modal :visible="expiryModalVisible" title="ویرایش تاریخ انقضای کاربر نود" :confirm-loading="expirySaving" @ok="saveExpiryEdit" @cancel="expiryModalVisible=false" ok-text="ذخیره" cancel-text="انصراف">
+  <p>کاربر: <b>[[ expiryForm.email ]]</b></p>
+  <a-form-model :model="expiryForm" :label-col="{span:7}" :wrapper-col="{span:17}">
+    <a-form-model-item label="روز نسبت به امروز">
+      <a-input-number v-model="expiryForm.days" :min="-36500" :max="36500" :step="1" style="width:100%"/>
+      <small>منفی = تاریخ گذشته؛ صفر = بدون انقضا</small>
+    </a-form-model-item>
   </a-form-model>
 </a-modal>
 <a-modal :visible="credentialModalVisible" title="اطلاعات اتصال کاربر جدید" @ok="credentialModalVisible=false" @cancel="credentialModalVisible=false" ok-text="بستن" :cancel-button-props="{style:{display:'none'}}">
@@ -155,14 +176,16 @@
 </a-modal>
 <a-modal :visible="modalVisible" :title="editing ? 'ویرایش نود' : 'افزودن نود'" :confirm-loading="saving"
   @ok="saveNode" @cancel="modalVisible=false" ok-text="ذخیره" cancel-text="انصراف" :width="650"
-  :body-style="{maxHeight:'65vh',overflowY:'auto',padding:'12px'}">
+  :body-style="{maxHeight:'78vh',overflowY:'auto',padding:'14px'}">
   <div style="display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--text)">
     <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <strong>نوع نود</strong>
-      <span style="display:flex;align-items:center;gap:8px">
+      <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span>سنایی</span>
         <input type="checkbox" :checked="form.agentMode" @change="toggleNodeType($event.target.checked)"/>
         <span>AMIN Agent</span>
+        <input type="checkbox" :checked="form.sshMode" @change="toggleSSHMode($event.target.checked)"/>
+        <span>SSH مستقیم Xray</span>
       </span>
     </label>
     <div v-if="form.agentMode" class="amin-agent-road-banner" role="img" aria-label="خودرویی روی جاده پرپیچ‌وخم، نماد مسیر امن ارتباط با AMIN Agent">
@@ -209,7 +232,7 @@
       </label>
     </div>
     <div style="display:grid;grid-template-columns:minmax(75px,.8fr) minmax(0,1.5fr) minmax(80px,.8fr);gap:8px">
-      <label style="display:block;min-width:0">پروتکل
+      <label v-if="!form.sshMode" style="display:block;min-width:0">پروتکل
         <select class="ant-input" v-model="form.scheme" style="display:block;width:100%;margin-top:5px">
           <option value="https">HTTPS</option><option value="http">HTTP</option>
         </select>
@@ -217,7 +240,7 @@
       <label style="display:block;min-width:0">آدرس
         <input class="ant-input" v-model="form.address" :placeholder="form.agentMode ? '127.0.0.1' : 'node.example.com'" style="display:block;width:100%;margin-top:5px"/>
       </label>
-      <label style="display:block;min-width:0">پورت
+      <label v-if="!form.sshMode" style="display:block;min-width:0">پورت
         <input class="ant-input" type="number" min="1" max="65535" v-model.number="form.port" style="display:block;width:100%;margin-top:5px"/>
       </label>
     </div>
@@ -226,12 +249,28 @@
       <input class="ant-input" v-model="form.publicAddress" placeholder="IP یا دامنه عمومی سرور مقصد؛ نه 127.0.0.1" style="display:block;width:100%;margin-top:5px"/>
       <small style="display:block;margin-top:5px;color:var(--muted)">این آدرس داخل لینک VLESS/VMess/Trojan قرار می‌گیرد. آدرس بالا صرفاً مسیر مدیریتی Agent است و ممکن است 127.0.0.1 باشد.</small>
     </label>
-    <label style="display:block">Base Path
+    <label v-if="!form.sshMode" style="display:block">Base Path
       <input class="ant-input" v-model="form.basePath" :placeholder="form.agentMode ? 'خالی بگذارید' : '/'" style="display:block;width:100%;margin-top:5px"/>
     </label>
-    <label style="display:block">[[ editing ? 'توکن جدید (اختیاری)' : 'API Token' ]]
+    <label v-if="!form.sshMode" style="display:block">[[ editing ? 'توکن جدید (اختیاری)' : 'API Token' ]]
       <input class="ant-input" type="password" v-model="form.apiToken" :placeholder="editing ? 'خالی = حفظ توکن فعلی' : (form.agentMode ? 'AMIN_NODE_TOKEN' : 'توکن دسترسی پنل سنایی')" style="display:block;width:100%;margin-top:5px"/>
     </label>
+    <div v-if="form.sshMode" class="amin-ssh-fields" style="display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid rgba(0,225,255,.32);border-radius:12px;background:rgba(5,16,34,.72);">
+      <div style="font-weight:800;color:#8cefff">تنظیمات اتصال مستقیم SSH</div>
+      <a-alert type="info" show-icon message="اتصال مستقیم SSH" description="کلید خصوصی فقط در پنل به‌صورت رمزگذاری‌شده ذخیره می‌شود. کلید عمومی متناظر باید در authorized_keys کاربر SSH نود نصب و اثرانگشت میزبان در /etc/amin-ui/known_hosts ثبت شده باشد."></a-alert>
+      <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr);gap:10px">
+        <label style="display:flex;flex-direction:column;gap:6px;min-width:0">کاربر SSH *
+          <input class="ant-input" v-model="form.sshUsername" placeholder="root" autocomplete="off" style="display:block;width:100%;height:40px"/>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;min-width:0">پورت SSH *
+          <input class="ant-input" type="number" min="1" max="65535" v-model.number="form.sshPort" style="display:block;width:100%;height:40px"/>
+        </label>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:6px;width:100%">کلید خصوصی SSH [[ editing ? '(برای حفظ کلید خالی بگذارید)' : '*' ]]
+        <textarea class="ant-input" v-model="form.sshPrivateKey" rows="6" autocomplete="off" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" style="display:block;width:100%;min-height:130px;font-family:monospace;direction:ltr;text-align:left;white-space:pre;"></textarea>
+      </label>
+      <a-alert type="warning" show-icon message="API داخلی Xray باید فقط روی 127.0.0.1:10087 فعال باشد؛ این پورت را عمومی نکنید."></a-alert>
+    </div>
     <label style="display:block">اعتبار TLS
       <select class="ant-input" v-model="form.tlsVerifyMode" style="display:block;width:100%;margin-top:5px">
         <option value="system">اعتبارسنجی استاندارد</option>
@@ -274,7 +313,8 @@ const nodeClientColumns = [
  {title:'نام کاربری',dataIndex:'email',key:'email'},
  {title:'وضعیت',key:'enable',scopedSlots:{customRender:'clientEnabled'},width:100},
  {title:'حجم مصرفی',customRender:(v,r)=>((Number(r.up||0)+Number(r.down||0))/1073741824).toFixed(3)+' GB',width:120},
- {title:'عملیات',key:'actions',scopedSlots:{customRender:'clientActions'},width:100}
+ {title:'انقضا',customRender:(v,r)=>Number(r.expiryTime)>0?new Date(Number(r.expiryTime)).toLocaleString():'بدون انقضا',width:150},
+ {title:'عملیات',key:'actions',scopedSlots:{customRender:'clientActions'},width:180}
 ];
 const nodeColumns = [
  {title:'نود',key:'name',scopedSlots:{customRender:'nodeName'},width:190},
@@ -284,31 +324,32 @@ const nodeColumns = [
  {title:'فعال',key:'enable',scopedSlots:{customRender:'nodeEnabled'},width:70,align:'center'},
  {title:'عملیات',key:'actions',scopedSlots:{customRender:'nodeActions'},width:170,align:'center'}
 ];
-function emptyNode(){return {agentMode:false,name:'',remark:'',scheme:'https',address:'',publicAddress:'',port:2053,basePath:'',apiToken:'',enable:true,allowPrivateAddress:false,tlsVerifyMode:'system',pinnedCertSha256:'',inboundSyncMode:'all',inboundTags:'',outboundTag:'',guid:'',parentGuid:'',transitive:false};}
+function emptyNode(){return {sshMode:false,sshUsername:'root',sshPort:22,sshPrivateKey:'',agentMode:false,name:'',remark:'',scheme:'https',address:'',publicAddress:'',port:2053,basePath:'',apiToken:'',enable:true,allowPrivateAddress:false,tlsVerifyMode:'system',pinnedCertSha256:'',inboundSyncMode:'all',inboundTags:'',outboundTag:'',guid:'',parentGuid:'',transitive:false};}
 const app = new Vue({
  delimiters:['[[',']]'], mixins:[MediaQueryMixin], el:'#app',
- data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless'}},
+ data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,expiryModalVisible:false,expirySaving:false,expiryForm:{email:'',days:0,expiryTime:0},clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless',days:0,totalGB:0}},
  computed:{
-  selectableInbounds(){return (this.nodeSnapshot.inbounds||[]).filter(ib=>ib.enable!==false&&['vless','vmess','trojan'].includes(String(ib.protocol||'').toLowerCase()));}
+  selectableInbounds(){return (this.nodeSnapshot.inbounds||[]).filter(ib=>ib.enable!==false&&(this.selectedNode&&this.selectedNode.sshMode?String(ib.protocol||'').toLowerCase()==='vless':['vless','vmess','trojan'].includes(String(ib.protocol||'').toLowerCase())));}
  },
  methods:{
   async loadNodes(){this.loading=true;const r=await HttpUtil.get('/panel/api/nodes/list');this.loading=false;if(r&&r.success)this.nodes=r.obj||[];},
   statusColor(n){return n.status==='online'?'green':n.status==='offline'?'red':'orange';},
   statusText(n){return n.status==='online'?'آنلاین':n.status==='offline'?'آفلاین':'نامشخص';},
   formatRate(v){v=Number(v||0);if(v<1024)return v+' B/s';if(v<1048576)return (v/1024).toFixed(1)+' KB/s';return (v/1048576).toFixed(2)+' MB/s';},
-  toggleNodeType(v){this.form.agentMode=v;if(v){this.form.port=18787;this.form.scheme='http';this.form.basePath='';this.form.allowPrivateAddress=true;}else{this.form.port=2053;this.form.scheme='https';}},
+  toggleNodeType(v){this.form.agentMode=v;if(v){this.form.sshMode=false;this.form.port=18787;this.form.scheme='http';this.form.basePath='';this.form.allowPrivateAddress=true;}else{this.form.port=2053;this.form.scheme='https';}},
+  toggleSSHMode(v){this.form.sshMode=v;if(v){this.form.agentMode=false;this.form.sshPort=this.form.sshPort||22;this.form.port=0;this.form.apiToken='';}else{this.form.port=2053;}},
   openAdd(){this.editing=false;this.editingId=null;this.form=emptyNode();this.modalVisible=true;},
-  openEdit(n){this.editing=true;this.editingId=n.id;this.form=Object.assign(emptyNode(),n,{apiToken:''});this.modalVisible=true;},
+  openEdit(n){this.editing=true;this.editingId=n.id;this.form=Object.assign(emptyNode(),n,{apiToken:'',sshPrivateKey:''});this.modalVisible=true;},
   async saveNode(){
-   if(!this.form.name.trim()||!this.form.address.trim()||!this.form.port){this.$message.error('نام، آدرس و پورت الزامی است');return;}
-   if(!this.editing&&!this.form.apiToken.trim()){this.$message.error('API Token الزامی است');return;}
-   this.saving=true;const payload=Object.assign({},this.form);const url=this.editing?('/panel/api/nodes/update/'+this.editingId):'/panel/api/nodes/add';
+   if(!this.form.name.trim()||!this.form.address.trim()||(!this.form.sshMode&&!this.form.port)){this.$message.error('نام و آدرس نود و پورت مدیریتی الزامی است');return;}
+   if(this.form.sshMode){if(!this.form.sshUsername.trim()||!this.form.sshPort){this.$message.error('نام کاربری و پورت SSH الزامی است');return;}if(!this.editing&&!this.form.sshPrivateKey.trim()){this.$message.error('کلید خصوصی SSH الزامی است');return;}}else if(!this.form.agentMode&&!this.editing&&!this.form.apiToken.trim()){this.$message.error('API Token الزامی است');return;}
+   this.saving=true;const payload=Object.assign({},this.form);if(this.form.sshMode){payload.port=0;payload.scheme='';payload.basePath='';payload.apiToken='';}else{payload.sshPrivateKey='';}const url=this.editing?('/panel/api/nodes/update/'+this.editingId):'/panel/api/nodes/add';
    const r=await HttpUtil.post(url,payload);this.saving=false;
    if(r&&r.success){this.$message.success('اطلاعات نود ذخیره شد');this.modalVisible=false;await this.loadNodes();}
   },
   async showNode(n){this.selectedNode=n;this.nodeSnapshot={inbounds:[],clients:[]};this.snapshotLoading=true;const r=await HttpUtil.get('/panel/api/nodes/snapshot/'+n.id);this.snapshotLoading=false;if(r&&r.success)this.nodeSnapshot=r.obj||{inbounds:[],clients:[]};else this.$message.warning((r&&r.msg)||'دریافت Inboundها ناموفق بود');},
   inboundDisplay(ib){return (ib.tag||ib.remoteTag||ib.remark||'Inbound')+' · '+String(ib.protocol||'').toUpperCase()+' · '+ib.port;},
-  openCreateClient(ib){this.clientError='';const isNew=!ib&&!!(this.selectedNode&&this.selectedNode.agentMode);this.clientForm={mode:isNew?'new':'existing',inboundId:ib?ib.remoteId:null,port:2053,email:'',flow:'',protocol:ib?String(ib.protocol||'').toLowerCase():'vless'};this.clientModalVisible=true;},
+  openCreateClient(ib){this.clientError='';const isNew=!ib&&!!(this.selectedNode&&this.selectedNode.agentMode);this.clientForm={mode:isNew?'new':'existing',inboundId:ib?ib.remoteId:null,port:2053,email:'',flow:'',protocol:ib?String(ib.protocol||'').toLowerCase():'vless',days:0,totalGB:0};this.clientModalVisible=true;},
   onClientInboundChange(id){const ib=this.selectableInbounds.find(x=>Number(x.remoteId)===Number(id));this.clientForm.protocol=ib?String(ib.protocol||'').toLowerCase():'';this.clientForm.flow='';this.clientError='';},
   responseMessage(value){const data=value&&value.response&&value.response.data?value.response.data:value;return (data&&(data.msg||data.message||data.error))||(value&&value.message)||'خطای نامشخص هنگام ساخت کاربر';},
   async createNodeClient(){
@@ -321,7 +362,7 @@ const app = new Vue({
    if(creatingNew&&(!Number.isInteger(Number(this.clientForm.port))||Number(this.clientForm.port)<1||Number(this.clientForm.port)>65535)){this.clientError='پورت باید عددی بین 1 تا 65535 باشد.';return;}
    this.clientSaving=true;this.clientError='';
    try{
-    const payload={email:email,totalGB:0,months:0,days:0,flow:this.clientForm.flow||''};
+    const payload={email:email,totalGB:Number(this.clientForm.totalGB||0),months:0,days:Number(this.clientForm.days||0),flow:this.clientForm.flow||''};
     if(creatingNew){payload.createInbound=true;payload.port=Number(this.clientForm.port);payload.protocol=this.clientForm.protocol||'vless';}
     else{payload.inboundId=this.clientForm.inboundId;}
     const r=await HttpUtil.post('/panel/api/nodes/createClient/'+this.selectedNode.id,payload);
@@ -362,7 +403,9 @@ const app = new Vue({
   },
   async copyCreatedLink(){if(!this.createdLink)return;try{await navigator.clipboard.writeText(this.createdLink);this.$message.success('کانفیگ اتصال کپی شد');}catch(e){this.$message.warning('کپی خودکار در این مرورگر در دسترس نیست؛ متن کانفیگ را انتخاب و کپی کنید.');}},
   async copyCreatedCredential(){if(!this.createdCredential)return;try{await navigator.clipboard.writeText(this.createdCredential);this.$message.success('شناسه / رمز کپی شد');}catch(e){this.$message.warning('کپی خودکار در این مرورگر در دسترس نیست؛ متن را انتخاب و کپی کنید.');}},
-  async deleteNodeClient(cl){const r=await HttpUtil.post('/panel/api/nodes/clients/delete/'+this.selectedNode.id+'/'+encodeURIComponent(cl.email),{});if(r&&r.success){this.$message.success('کاربر از نود حذف شد');await this.showNode(this.selectedNode);}else this.$message.error((r&&r.msg)||'حذف کاربر ناموفق بود');},
+  openExpiryEdit(cl){const exp=Number(cl.expiryTime)||0;this.expiryForm={email:cl.email,expiryTime:exp,days:exp>0?Math.ceil((exp-Date.now())/86400000):0};this.expiryModalVisible=true;},
+   async saveExpiryEdit(){const days=Number(this.expiryForm.days);if(!Number.isInteger(days)||days < -36500||days>36500){this.$message.warning('تعداد روز نامعتبر است');return;}const expiryTime=days===0?0:Date.now()+days*86400000;this.expirySaving=true;try{const r=await HttpUtil.post('/panel/api/nodes/clients/update/'+this.selectedNode.id+'/'+encodeURIComponent(this.expiryForm.email),{totalBytes:0,expiryTime,enable:true});if(r&&r.success){this.$message.success('تاریخ انقضای کاربر به‌روزرسانی شد');this.expiryModalVisible=false;await this.showNode(this.selectedNode);}else this.$message.error((r&&r.msg)||'ویرایش انقضا ناموفق بود');}finally{this.expirySaving=false;}},
+   async deleteNodeClient(cl){const r=await HttpUtil.post('/panel/api/nodes/clients/delete/'+this.selectedNode.id+'/'+encodeURIComponent(cl.email),{});if(r&&r.success){this.$message.success('کاربر از نود حذف شد');await this.showNode(this.selectedNode);}else this.$message.error((r&&r.msg)||'حذف کاربر ناموفق بود');},
   async probe(n){this.probingId=n.id;const r=await HttpUtil.post('/panel/api/nodes/probe/'+n.id,{});this.probingId=null;if(r&&r.obj){const i=this.nodes.findIndex(x=>x.id===n.id);if(i>=0)this.$set(this.nodes,i,r.obj);}if(r&&r.success)this.$message.success('اتصال نود برقرار است');else this.$message.warning((r&&r.msg)||'اتصال نود برقرار نشد');},
   async setEnabled(n,v){const r=await HttpUtil.post('/panel/api/nodes/setEnable/'+n.id,{enable:v});if(r&&r.success){n.enable=v;this.$message.success(v?'نود فعال شد':'نود غیرفعال شد');}else await this.loadNodes();},
   removeNode(n){this.$confirm({title:'حذف نود',content:'نود «'+n.name+'» حذف شود؟',okText:'حذف',cancelText:'انصراف',class:themeSwitcher.currentTheme,onOk:async()=>{const r=await HttpUtil.post('/panel/api/nodes/del/'+n.id);if(r&&r.success){this.$message.success('نود حذف شد');await this.loadNodes();}}});}

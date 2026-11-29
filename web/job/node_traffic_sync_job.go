@@ -136,6 +136,7 @@ func nodeRequestBody(ctx context.Context, n model.Node, method, endpoint string,
  }
  requestTimeout := nodeTrafficRequestTimeout
  if body != nil { requestTimeout = 12 * time.Second }
+ if strings.HasSuffix(strings.TrimRight(endpoint, "/"), "/stats") { requestTimeout = 10 * time.Second }
  reqCtx, cancel := context.WithTimeout(ctx, requestTimeout)
  defer cancel()
  var requestBody io.Reader
@@ -244,8 +245,142 @@ func nodeSpeedDelta(previous map[string]nodeCounterSample, current map[string]*n
  return next, deltas
 }
 
+// syncSSHNode mirrors the live Xray configuration into credential-free panel
+// snapshots. Direct SSH nodes have no remote panel API token, so they must never
+// enter nodeRequestBody (the Sanaei HTTP API path). When Xray StatsService is
+// enabled, cumulative per-user counters and online users are read over SSH.
+func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample) (map[string]nodeCounterSample, []nodeClientDelta, []string, map[string]int64, error) {
+ ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+ defer cancel()
+ inbounds, err := SSHNodeListInbounds(ctx, n)
+ if err != nil { return nil, nil, nil, nil, fmt.Errorf("read Xray inbounds over SSH: %w", err) }
+
+ // Enforce panel-owned expiry metadata. Xray does not interpret expiryTime in
+ // config.json, so expired VLESS users must be removed from both runtime and disk.
+ sshCfg, cfgErr := SSHNodeConfigFromModel(n)
+ if cfgErr != nil { return nil,nil,nil,nil,cfgErr }
+ // StatsService is optional on older/minimal Xray configs. If it is not
+ // enabled, retain configuration snapshots and leave traffic/online values zero.
+ statsByEmail := make(map[string]SSHXrayClientStats)
+ onlineByEmail := make(map[string]bool)
+ statsAvailable := false
+ if queriedStats, queriedOnline, statsErr := SSHXrayQueryClientStats(ctx, sshCfg); statsErr == nil {
+  statsByEmail, onlineByEmail, statsAvailable = queriedStats, queriedOnline, true
+ }
+
+ // Preserve cumulative counters and last-online timestamps when the remote
+ // StatsService is unavailable, rather than replacing good data with zeroes.
+ previousClients := make(map[string]model.NodeClientSnapshot)
+ var oldSnapshots []model.NodeClientSnapshot
+ if err := database.GetDB().Where("node_id = ?", n.Id).Find(&oldSnapshots).Error; err != nil {
+  return nil,nil,nil,nil,fmt.Errorf("read previous SSH client snapshots: %w", err)
+ }
+ for _, old := range oldSnapshots { previousClients[strings.ToLower(strings.TrimSpace(old.Email))] = old }
+
+ expiredRemoved := false
+ for _, ib := range inbounds {
+  if !strings.EqualFold(ib.Protocol,"vless") { continue }
+  var settings struct { Clients []map[string]any `json:"clients"` }
+  if len(ib.Settings)>0 {
+   if decodeErr:=json.Unmarshal(ib.Settings,&settings);decodeErr!=nil { return nil,nil,nil,nil,fmt.Errorf("decode clients in %s for expiry: %w",ib.Tag,decodeErr) }
+  }
+  for _, client := range settings.Clients {
+   expiry,ok:=client["expiryTime"].(float64)
+   email:=strings.ToLower(strings.TrimSpace(fmt.Sprint(client["email"])))
+   id:=strings.TrimSpace(fmt.Sprint(client["id"]))
+   flow:=strings.TrimSpace(fmt.Sprint(client["flow"]))
+   if flow=="<nil>" { flow="" }
+   if !ok || expiry<=0 || int64(expiry)>now || email=="" || email=="<nil>" { continue }
+   if id=="" || id=="<nil>" { return nil,nil,nil,nil,fmt.Errorf("expired VLESS user %s has no UUID; refusing unsafe automatic removal",email) }
+   if removeErr:=SSHXrayRemoveClient(ctx,sshCfg,ib.Tag,email);removeErr!=nil { return nil,nil,nil,nil,fmt.Errorf("remove expired user %s from live Xray: %w",email,removeErr) }
+   if persistErr:=SSHNodePersistVLESSClient(ctx,n,ib.Tag,email,"","",false);persistErr!=nil {
+    rollbackErr:=SSHXrayAddVLESSClient(ctx,sshCfg,ib.Tag,email,id,flow)
+    if rollbackErr!=nil { return nil,nil,nil,nil,fmt.Errorf("expired user %s removed live but config update failed (%v) and rollback failed (%v)",email,persistErr,rollbackErr) }
+    return nil,nil,nil,nil,fmt.Errorf("config update failed while expiring %s; live user was restored: %w",email,persistErr)
+   }
+   expiredRemoved=true
+  }
+ }
+ if expiredRemoved {
+  inbounds,err=SSHNodeListInbounds(ctx,n)
+  if err!=nil { return nil,nil,nil,nil,fmt.Errorf("re-read Xray config after expiry cleanup: %w",err) }
+ }
+
+ inboundRows := make([]model.NodeInboundSnapshot, 0, len(inbounds))
+ clients := make(map[string]*nodeClientAggregate)
+ for _, ib := range inbounds {
+  row := model.NodeInboundSnapshot{
+   NodeID:n.Id, RemoteID:NativeAgentInboundID(ib.Tag), Tag:ib.Tag,
+   RemoteTag:ib.Tag, Remark:ib.Tag, Protocol:ib.Protocol, Listen:ib.Listen,
+   Port:ib.Port, Enable:true, LastSyncAt:now,
+  }
+  var settings struct { Clients []map[string]any `json:"clients"` }
+  if len(ib.Settings)>0 {
+   if err := json.Unmarshal(ib.Settings, &settings); err != nil {
+    return nil,nil,nil,nil,fmt.Errorf("decode clients in inbound %s: %w",ib.Tag,err)
+   }
+  }
+  row.ClientCount=len(settings.Clients)
+  inboundRows=append(inboundRows,row)
+  for _, client := range settings.Clients {
+   email:=strings.ToLower(strings.TrimSpace(fmt.Sprint(client["email"])))
+   if email=="" || email=="<nil>" { continue }
+   enabled:=true
+   if value,ok:=client["enable"].(bool);ok { enabled=value }
+   aggregate:=clients[email]
+   if aggregate==nil { aggregate=&nodeClientAggregate{Enable:enabled}; clients[email]=aggregate } else { aggregate.Enable=aggregate.Enable||enabled }
+   if expiry,ok:=client["expiryTime"].(float64);ok && int64(expiry)>aggregate.ExpiryTime { aggregate.ExpiryTime=int64(expiry) }
+   if statsAvailable {
+    if stats,ok:=statsByEmail[email];ok { aggregate.Up=stats.Up; aggregate.Down=stats.Down }
+   } else if old,ok:=previousClients[email];ok {
+    aggregate.Up,aggregate.Down,aggregate.Total=old.Up,old.Down,old.Total
+   }
+   if statsAvailable { aggregate.Total=aggregate.Up+aggregate.Down }
+   if onlineByEmail[email] { aggregate.Online=true; aggregate.LastOnline=now
+   } else if old,ok:=previousClients[email];ok && old.LastOnline>aggregate.LastOnline {
+    aggregate.LastOnline=old.LastOnline
+   }
+  }
+ }
+ clientRows:=make([]model.NodeClientSnapshot,0,len(clients))
+ for email,c:=range clients {
+  clientRows=append(clientRows,model.NodeClientSnapshot{
+   NodeID:n.Id,Email:email,Up:c.Up,Down:c.Down,Total:c.Total,ExpiryTime:c.ExpiryTime,
+   Enable:c.Enable,Online:c.Online,LastOnline:c.LastOnline,LastSyncAt:now,
+  })
+ }
+ err=database.GetDB().Transaction(func(tx *gorm.DB) error {
+  if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeInboundSnapshot{}).Error;e!=nil{return e}
+  if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeClientSnapshot{}).Error;e!=nil{return e}
+  if len(inboundRows)>0 { if e:=tx.CreateInBatches(&inboundRows,100).Error;e!=nil{return e} }
+  if len(clientRows)>0 { if e:=tx.CreateInBatches(&clientRows,200).Error;e!=nil{return e} }
+  return tx.Model(&model.Node{}).Where("id = ?",n.Id).Updates(map[string]any{
+   "inbound_count":len(inboundRows),"client_count":len(clientRows),
+   "last_sync_at":now,"last_sync_error":"",
+  }).Error
+ })
+ if err!=nil { return nil,nil,nil,nil,err }
+ next, deltas := nodeSpeedDelta(previous, clients, now)
+ onlineEmails := make([]string, 0, len(onlineByEmail))
+ lastOnline := make(map[string]int64, len(clients))
+ for email, client := range clients {
+  if onlineByEmail[email] { onlineEmails = append(onlineEmails, email) }
+  if client.LastOnline > 0 { lastOnline[email] = client.LastOnline }
+ }
+ return next, deltas, onlineEmails, lastOnline, nil
+}
+
 func (j *NodeTrafficSyncJob) syncNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[string]int64, error) {
- if n.AgentMode { return syncNativeAgentNode(n, now) }
+ if n.SSHMode {
+  next, deltas, online, lastOnline, err := syncSSHNode(n, now, j.previous[n.Id])
+  if err == nil { j.previous[n.Id] = next }
+  return deltas, online, lastOnline, err
+ }
+ if n.AgentMode {
+  next,deltas,online,last,err:=syncNativeAgentNode(n,now,j.previous[n.Id])
+  if err==nil { j.previous[n.Id]=next }
+  return deltas,online,last,err
+ }
  raw, err := nodeRequest(context.Background(), n, http.MethodGet, "panel/api/inbounds/list")
  if err != nil { return nil, nil, nil, fmt.Errorf("fetch inbounds: %w", err) }
  var inbounds []remoteInboundSnapshot

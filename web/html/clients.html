@@ -430,7 +430,7 @@
             </a-col>
 
             <a-col :span="24" v-if="nodeManagementAvailable">
-              <a-card title="کاربران نودهای سنایی" :bordered="true">
+              <a-card title="کاربران نودهای متصل AMIN-UI" :bordered="true">
                 <template slot="extra">
                   <a-space>
                     <a-button size="small" icon="reload" @click="loadNodeClients">بروزرسانی</a-button>
@@ -438,7 +438,7 @@
                   </a-space>
                 </template>
                 <a-table :data-source="nodeClients" :columns="nodeClientColumns" :row-key="r => r.nodeId + ':' + r.email"
-                  :pagination="{pageSize:10}" :loading="nodeClientsLoading" :scroll="{x:850}" size="small" bordered>
+                  :pagination="{pageSize:10}" :loading="nodeClientsLoading" :scroll="{x:980}" size="small" bordered>
                   <template slot="nodeUser" slot-scope="v,r">
                     <b>[[ r.email ]]</b><div style="font-size:11px;color:var(--muted)">[[ r.nodeName ]] · [[ r.nodeAddress ]]</div>
                   </template>
@@ -446,21 +446,23 @@
                     [[ sizeFormat((r.up||0)+(r.down||0)) ]] / [[ r.agentMode || r.total===0 ? 'نامحدود' : sizeFormat(r.total) ]]
                   </template>
                   <template slot="nodeExpiry" slot-scope="v,r">
-                    [[ r.agentMode ? 'بدون انقضا (Agent)' : (r.expiryTime ? new Date(r.expiryTime).toLocaleDateString() : 'بدون انقضا') ]]
+                    [[ r.expiryTime ? new Date(r.expiryTime).toLocaleDateString() : 'بدون انقضا' ]]
                   </template>
                   <template slot="nodeState" slot-scope="v,r">
                     <a-tag :color="r.enable?'green':'red'">[[ r.enable?'فعال':'غیرفعال' ]]</a-tag>
                     <a-tag :color="r.online?'blue':'default'">[[ r.online?'آنلاین':'آفلاین' ]]</a-tag>
                   </template>
                   <template slot="nodeActions" slot-scope="v,r">
-                    <a-space>
-                      <a-button size="small" icon="eye" @click="showNodeClientConfig(r)">کانفیگ</a-button>
-                      <a-button v-if="!r.agentMode" size="small" icon="edit" @click="openNodeClientEdit(r)">ویرایش</a-button>
-                      <a-button size="small" type="danger" icon="delete" @click="deleteNodeClient(r)">حذف</a-button>
+                    <a-space :size="6">
+                      <a-tooltip title="نمایش کانفیگ"><a-button size="small" icon="eye" @click="showNodeClientConfig(r)"></a-button></a-tooltip>
+                      <a-tooltip title="ویرایش تاریخ انقضا"><a-button size="small" icon="edit" @click="openNodeClientEdit(r)"></a-button></a-tooltip>
+                      <a-popconfirm title="این کاربر از نود حذف شود؟" ok-text="حذف" cancel-text="انصراف" @confirm="deleteNodeClient(r)">
+                        <a-tooltip title="حذف کاربر"><a-button size="small" type="danger" icon="delete"></a-button></a-tooltip>
+                      </a-popconfirm>
                     </a-space>
                   </template>
                 </a-table>
-                <a-alert type="info" show-icon message="این فهرست مستقیماً کاربران ثبت‌شده روی نودهای متصل را نشان می‌دهد؛ عملیات این بخش روی پنل سنایی همان نود اجرا می‌شود."/>
+                <a-alert type="info" show-icon message="این فهرست کاربران تمام نودهای متصل AMIN-UI را نشان می‌دهد؛ حذف و ویرایش مستقیماً روی همان نود انجام می‌شود."/>
               </a-card>
             </a-col>
           </a-row>
@@ -502,12 +504,13 @@
        <a-alert type="info" show-icon message="Inbound جدید با TCP و بدون TLS ساخته می‌شود؛ پورت باید در فایروال و شبکه ارائه‌دهنده باز باشد."/>
      </template>
      <a-form-model-item label="نام کاربری" required><a-input v-model.trim="nodeClientForm.email" :disabled="nodeClientEditing" placeholder="مثلاً amin-user-01"/></a-form-model-item>
-    <a-form-model-item label="حجم (GB)" v-if="!selectedManagedNodeIsAgent || nodeClientEditing"><a-input-number v-model="nodeClientForm.totalGB" :min="0" :max="1000000" style="width:100%"/><small>صفر = نامحدود</small></a-form-model-item>
+    <a-form-model-item label="حجم (GB)" v-if="!selectedManagedNodeIsAgent && !selectedManagedNodeIsSSH"><a-input-number v-model="nodeClientForm.totalGB" :min="0" :max="1000000" style="width:100%"/><small>صفر = نامحدود</small></a-form-model-item>
     <a-form-model-item label="Flow" v-if="!nodeClientEditing && nodeClientForm.mode!=='new' && managedNodeInbounds.find(x=>x.remoteId===nodeClientForm.inboundId && x.protocol==='vless')"><a-select v-model="nodeClientForm.flow" allow-clear placeholder="بدون Flow"><a-select-option value="xtls-rprx-vision">xtls-rprx-vision</a-select-option></a-select></a-form-model-item>
-    <a-form-model-item label="اعتبار (روز)" v-if="!nodeClientEditing && !selectedManagedNodeIsAgent"><a-input-number v-model="nodeClientForm.days" :min="0" :max="36500" style="width:100%"/><small>صفر = بدون انقضا</small></a-form-model-item>
-    <a-alert v-if="!nodeClientEditing && selectedManagedNodeIsAgent" type="warning" show-icon message="این نود با Agent فعلی فقط کاربر نامحدود و بدون انقضا می‌سازد؛ محدودیت حجم و تاریخ انقضا هنوز پشتیبانی نمی‌شود."/>
-     <a-form-model-item label="روز نسبت به امروز" v-else-if="!selectedManagedNodeIsAgent"><a-input-number v-model="nodeClientForm.days" :min="-36500" :max="36500" style="width:100%"/><small>منفی = تاریخ انقضای گذشته؛ صفر = بدون انقضا</small></a-form-model-item>
-    <a-form-model-item label="وضعیت" v-if="nodeClientEditing"><a-switch v-model="nodeClientForm.enable" checked-children="فعال" un-checked-children="خاموش"/></a-form-model-item>
+    <a-form-model-item label="اعتبار (روز)" v-if="!nodeClientEditing"><a-input-number v-model="nodeClientForm.days" :min="0" :max="36500" style="width:100%"/><small>صفر = بدون انقضا</small></a-form-model-item>
+    <a-alert v-if="selectedManagedNodeIsAgent" type="info" show-icon message="در نود Agent، تاریخ انقضا پشتیبانی می‌شود؛ سهمیه حجم و فعال/غیرفعال‌سازی مستقل هنوز پشتیبانی نمی‌شود. آمار زنده به فعال بودن StatsService در Xray نیاز دارد."/>
+     <a-form-model-item label="روز نسبت به امروز" v-if="nodeClientEditing"><a-input-number v-model="nodeClientForm.days" :min="-36500" :max="36500" style="width:100%"/><small>منفی = تاریخ انقضای گذشته؛ صفر = بدون انقضا</small></a-form-model-item>
+    <a-alert v-if="selectedManagedNodeIsSSH" type="info" show-icon message="در نود SSH، ویرایش تاریخ انقضا فعال است؛ سهمیه حجم و تغییر وضعیت کاربر هنوز پیاده‌سازی نشده است."/>
+     <a-form-model-item label="وضعیت" v-if="nodeClientEditing && !selectedManagedNodeIsSSH && !selectedManagedNodeIsAgent"><a-switch v-model="nodeClientForm.enable" checked-children="فعال" un-checked-children="خاموش"/></a-form-model-item>
   </a-form-model>
 </a-modal>
       {{template "component/bulkOpsModal" .}}
@@ -584,7 +587,7 @@
         {title:'مصرف / سقف',key:'quota',scopedSlots:{customRender:'nodeQuota'},width:140},
         {title:'انقضا',key:'expiry',scopedSlots:{customRender:'nodeExpiry'},width:130},
         {title:'وضعیت',key:'state',scopedSlots:{customRender:'nodeState'},width:130},
-        {title:'عملیات',key:'actions',scopedSlots:{customRender:'nodeActions'},width:160},
+        {title:'عملیات',key:'actions',scopedSlots:{customRender:'nodeActions'},width:230},
       ],
       dbInbounds: [],
       inbounds: [],
@@ -664,6 +667,10 @@
       selectedManagedNodeIsAgent() {
         const node=this.managedNodes.find(n=>Number(n.id)===Number(this.nodeClientForm.nodeId));
         return !!(node && node.agentMode);
+      },
+      selectedManagedNodeIsSSH() {
+        const node=this.managedNodes.find(n=>Number(n.id)===Number(this.nodeClientForm.nodeId));
+        return !!(node && node.sshMode);
       },
       // Fixed widths on everything except Serving, which is the one column whose
       // content genuinely varies and so is the one that should absorb the slack.
@@ -1252,7 +1259,7 @@
         this.managedNodes = (r.obj||[]).filter(n=>n.enable);
         this.managedNodeInbounds = [];
         this.nodeClientEditing = false;
-        this.nodeClientForm = {nodeId:null,inboundId:null,email:'',totalGB:0,days:0,enable:true,flow:'',mode:'existing',port:2053,protocol:'vless'};
+        this.nodeClientForm = {nodeId:null,inboundId:null,email:'',totalGB:0,days:30,enable:true,flow:'',mode:'existing',port:2053,protocol:'vless'};
         this.nodeClientModalVisible = true;
         if (this.managedNodes.length) {
           this.nodeClientForm.nodeId = this.managedNodes[0].id;
@@ -1269,7 +1276,7 @@
           const first=this.managedNodeInbounds.find(x=>x.enable && ['vless','vmess','trojan'].includes(String(x.protocol||'').toLowerCase()));
           this.nodeClientForm.inboundId=first?first.remoteId:null;
            const selected=this.managedNodes.find(n=>Number(n.id)===Number(id));
-           this.nodeClientForm.days=selected&&selected.agentMode?0:30;
+           this.nodeClientForm.days=30;
            this.nodeClientForm.mode='existing';
            this.nodeClientForm.port=2053;
            this.nodeClientForm.protocol='vless';
@@ -1300,12 +1307,13 @@
         let r;
         if (this.nodeClientEditing) {
           const expiryTime=f.days===f.originalDays?f.expiryTime:(f.days!==0?Date.now()+f.days*86400000:0);
+          const isSSH=!!(selectedNode&&selectedNode.sshMode);
           r=await HttpUtil.post('/panel/api/nodes/clients/update/'+f.nodeId+'/'+encodeURIComponent(f.email),
-            {totalBytes:(f.totalGB===f.originalTotalGB?f.totalBytes:f.totalGB*1073741824),expiryTime,enable:f.enable});
+            {totalBytes:isSSH?0:(f.totalGB===f.originalTotalGB?f.totalBytes:f.totalGB*1073741824),expiryTime,enable:isSSH?true:f.enable});
         } else {
           const inboundId=Number(f.inboundId);
-          const totalGB=isAgent?0:(Number(f.totalGB)||0);
-          const days=isAgent?0:(Number(f.days)||0);
+          const totalGB=(isAgent || this.selectedManagedNodeIsSSH)?0:(Number(f.totalGB)||0);
+          const days=Number(f.days)||0;
           if ((!creatingNew && (!Number.isSafeInteger(inboundId) || inboundId<1)) || !Number.isFinite(totalGB) || totalGB<0 || !Number.isInteger(days) || days<0 || (creatingNew && (!Number.isInteger(Number(f.port)) || Number(f.port)<1 || Number(f.port)>65535))) {
             this.$message.warning('مقادیر Inbound، حجم و اعتبار نامعتبر است');
             this.nodeClientSaving=false;

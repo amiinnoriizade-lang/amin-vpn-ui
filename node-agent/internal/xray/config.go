@@ -2,6 +2,7 @@ package xray
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -25,6 +27,7 @@ type ConfigManager struct {
 	Path       string
 	XrayBinary string
 	Service    string
+	StatsAPIAddress string
 	mu         sync.Mutex
 }
 
@@ -47,6 +50,8 @@ func NewConfigManager() (*ConfigManager, error) {
 	if bin == "" {
 		bin = "/usr/local/bin/xray"
 	}
+	statsAddr := strings.TrimSpace(os.Getenv("AMIN_XRAY_API_ADDR"))
+	if statsAddr == "" { statsAddr = "127.0.0.1:10087" }
 	service := strings.TrimSpace(os.Getenv("AMIN_XRAY_SERVICE"))
 	if service == "" {
 		service = "xray"
@@ -57,7 +62,7 @@ func NewConfigManager() (*ConfigManager, error) {
 	if !serviceNamePattern.MatchString(service) {
 		return nil, errors.New("invalid Xray systemd service name")
 	}
-	return &ConfigManager{Path: filepath.Clean(path), XrayBinary: filepath.Clean(bin), Service: service}, nil
+	return &ConfigManager{Path: filepath.Clean(path), XrayBinary: filepath.Clean(bin), Service: service, StatsAPIAddress: statsAddr}, nil
 }
 
 func (m *ConfigManager) read() (map[string]interface{}, error) {
@@ -93,6 +98,10 @@ func stringField(m map[string]interface{}, key string) string {
 }
 
 func (m *ConfigManager) validateAndApply(cfg map[string]interface{}) error {
+	return m.validateAndPersist(cfg, true)
+}
+
+func (m *ConfigManager) validateAndPersist(cfg map[string]interface{}, restartService bool) error {
 	dir := filepath.Dir(m.Path)
 	tmp, err := os.CreateTemp(dir, ".amin-xray-validate-*.json")
 	if err != nil {
@@ -154,6 +163,7 @@ func (m *ConfigManager) validateAndApply(cfg map[string]interface{}) error {
 	if err := os.Rename(newPath, m.Path); err != nil {
 		return err
 	}
+	if !restartService { return nil }
 	restart := exec.Command("systemctl", "restart", m.Service)
 	if out, err := restart.CombinedOutput(); err != nil {
 		rollbackPath := m.Path + ".rollback"
@@ -309,6 +319,10 @@ func (m *ConfigManager) DeleteInbound(tag string) error {
 }
 
 func (m *ConfigManager) mutateClients(tag string, mutate func(string, []interface{}) ([]interface{}, error)) error {
+	return m.mutateClientsWithRestart(tag, true, mutate)
+}
+
+func (m *ConfigManager) mutateClientsWithRestart(tag string, restartService bool, mutate func(string, []interface{}) ([]interface{}, error)) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	cfg, err := m.read()
@@ -350,35 +364,28 @@ func (m *ConfigManager) mutateClients(tag string, mutate func(string, []interfac
 	if !found {
 		return os.ErrNotExist
 	}
-	return m.validateAndApply(cfg)
+	if restartService { return m.validateAndApply(cfg) }
+	return m.validateAndPersist(cfg, false)
 }
 
 func (m *ConfigManager) AddClient(tag string, client map[string]interface{}) error {
-	allowed := map[string]bool{"email": true, "id": true, "level": true, "flow": true, "alterId": true, "security": true, "password": true}
+	allowed := map[string]bool{"email": true, "id": true, "level": true, "flow": true, "alterId": true, "security": true, "password": true, "expiryTime": true}
 	for key := range client {
-		if !allowed[key] {
-			return fmt.Errorf("unsupported client field: %s", key)
-		}
+		if !allowed[key] { return fmt.Errorf("unsupported client field: %s", key) }
 	}
 	email := stringField(client, "email")
 	if email == "" || len(email) > 128 || strings.ContainsAny(email, "\r\n") {
 		return errors.New("client email is required and must be valid")
 	}
-	if len(client) == 0 {
-		return errors.New("client fields are required")
-	}
+	if len(client) == 0 { return errors.New("client fields are required") }
 	for _, key := range []string{"email", "id", "flow", "security", "password"} {
 		if value, exists := client[key]; exists {
-			if _, ok := value.(string); !ok {
-				return fmt.Errorf("client field %s must be a string", key)
-			}
+			if _, ok := value.(string); !ok { return fmt.Errorf("client field %s must be a string", key) }
 		}
 	}
-	for _, key := range []string{"level", "alterId"} {
+	for _, key := range []string{"level", "alterId", "expiryTime"} {
 		if value, exists := client[key]; exists {
-			if _, ok := value.(float64); !ok {
-				return fmt.Errorf("client field %s must be a number", key)
-			}
+			if number, ok := value.(float64); !ok || number < 0 { return fmt.Errorf("client field %s must be a non-negative number", key) }
 		}
 	}
 	if strings.TrimSpace(email) != email || strings.ContainsAny(email, " \t\r\n") {
@@ -388,30 +395,21 @@ func (m *ConfigManager) AddClient(tag string, client map[string]interface{}) err
 		credentialKey := ""
 		switch protocol {
 		case "vless", "vmess":
-			id := stringField(client, "id")
-			if !uuidPattern.MatchString(id) {
+			if id := stringField(client, "id"); !uuidPattern.MatchString(id) {
 				return nil, errors.New("client id must be a valid UUID for vless/vmess")
 			}
 			credentialKey = "id"
 		case "trojan", "shadowsocks":
-			if stringField(client, "password") == "" {
-				return nil, fmt.Errorf("client password is required for %s", protocol)
-			}
+			if stringField(client, "password") == "" { return nil, fmt.Errorf("client password is required for %s", protocol) }
 			credentialKey = "password"
 		default:
 			return nil, errors.New("unsupported inbound protocol for client management")
 		}
 		for _, raw := range clients {
 			existing, ok := raw.(map[string]interface{})
-			if !ok {
-				return nil, errors.New("invalid client entry")
-			}
-			if stringField(existing, "email") == email {
-				return nil, errors.New("client email already exists")
-			}
-			if stringField(existing, credentialKey) == stringField(client, credentialKey) {
-				return nil, fmt.Errorf("client %s already exists", credentialKey)
-			}
+			if !ok { return nil, errors.New("invalid client entry") }
+			if strings.EqualFold(stringField(existing, "email"), email) { return nil, errors.New("client email already exists") }
+			if stringField(existing, credentialKey) == stringField(client, credentialKey) { return nil, fmt.Errorf("client %s already exists", credentialKey) }
 		}
 		return append(clients, client), nil
 	})
@@ -429,7 +427,7 @@ func (m *ConfigManager) DeleteClient(tag, email string) error {
 			if !ok {
 				return nil, errors.New("invalid client entry")
 			}
-			if stringField(client, "email") == email {
+			if strings.EqualFold(stringField(client, "email"), email) {
 				found = true
 				continue
 			}
@@ -440,4 +438,150 @@ func (m *ConfigManager) DeleteClient(tag, email string) error {
 		}
 		return next, nil
 	})
+}
+
+
+// UpdateClient replaces the editable Xray client fields for one email while
+// preserving credentials and protocol-specific values omitted by the caller.
+// expiryTime is panel metadata; Xray itself does not enforce it.
+// UpdateClient replaces editable client fields while preserving omitted credentials.
+// expiryTime is panel metadata; Xray itself does not enforce it.
+func (m *ConfigManager) UpdateClient(tag, email string, updates map[string]interface{}) error {
+	if email == "" || len(email) > 128 || strings.ContainsAny(email, "\r\n") {
+		return errors.New("invalid client email")
+	}
+	allowed := map[string]bool{"email": true, "id": true, "level": true, "flow": true, "alterId": true, "security": true, "password": true, "expiryTime": true}
+	for key := range updates {
+		if !allowed[key] { return fmt.Errorf("unsupported client field: %s", key) }
+	}
+	if supplied, ok := updates["email"]; ok {
+		value, valid := supplied.(string)
+		if !valid || !strings.EqualFold(strings.TrimSpace(value), email) {
+			return errors.New("client email cannot be changed by this endpoint")
+		}
+	}
+	for _, key := range []string{"id", "flow", "security", "password"} {
+		if value, ok := updates[key]; ok {
+			if _, valid := value.(string); !valid { return fmt.Errorf("client field %s must be a string", key) }
+		}
+	}
+	for _, key := range []string{"level", "alterId", "expiryTime"} {
+		if value, ok := updates[key]; ok {
+			if number, valid := value.(float64); !valid || number < 0 {
+				return fmt.Errorf("client field %s must be a non-negative number", key)
+			}
+		}
+	}
+	restartService := false
+	for key := range updates {
+		if key != "email" && key != "expiryTime" { restartService = true }
+	}
+	return m.mutateClientsWithRestart(tag, restartService, func(protocol string, clients []interface{}) ([]interface{}, error) {
+		next := make([]interface{}, 0, len(clients))
+		found := false
+		credentialKey := ""
+		switch protocol {
+		case "vless", "vmess":
+			credentialKey = "id"
+		case "trojan", "shadowsocks":
+			credentialKey = "password"
+		default:
+			return nil, errors.New("unsupported inbound protocol for client management")
+		}
+		for _, raw := range clients {
+			client, valid := raw.(map[string]interface{})
+			if !valid { return nil, errors.New("invalid client entry") }
+			if !strings.EqualFold(stringField(client, "email"), email) {
+				next = append(next, raw)
+				continue
+			}
+			if found { return nil, errors.New("duplicate client email in inbound") }
+			found = true
+			updated := make(map[string]interface{}, len(client)+len(updates))
+			for key, value := range client { updated[key] = value }
+			for key, value := range updates { updated[key] = value }
+			if credentialKey == "id" {
+				if id := stringField(updated, "id"); !uuidPattern.MatchString(id) {
+					return nil, errors.New("client id must be a valid UUID for vless/vmess")
+				}
+			} else if stringField(updated, "password") == "" {
+				return nil, fmt.Errorf("client password is required for %s", protocol)
+			}
+			for _, otherRaw := range clients {
+				other, ok := otherRaw.(map[string]interface{})
+				if !ok { return nil, errors.New("invalid client entry") }
+				if strings.EqualFold(stringField(other, "email"), email) { continue }
+				if stringField(other, credentialKey) == stringField(updated, credentialKey) {
+					return nil, fmt.Errorf("client %s already exists", credentialKey)
+				}
+			}
+			next = append(next, updated)
+		}
+		if !found { return nil, os.ErrNotExist }
+		return next, nil
+	})
+}
+
+type ClientTraffic struct {
+	Email string `json:"email"`
+	Up int64 `json:"up"`
+	Down int64 `json:"down"`
+}
+
+// parseXrayStats parses the JSON emitted by "xray api statsquery".
+func parseXrayStats(raw []byte) ([]ClientTraffic, []string, error) {
+	var response struct {
+		Stat []struct {
+			Name string `json:"name"`
+			Value json.RawMessage `json:"value"`
+		} `json:"stat"`
+	}
+	if err := json.Unmarshal(raw, &response); err != nil { return nil, nil, fmt.Errorf("decode Xray stats response: %w", err) }
+	byEmail := make(map[string]*ClientTraffic)
+	online := make(map[string]bool)
+	for _, item := range response.Stat {
+		parts := strings.Split(item.Name, ">>>")
+		if len(parts) < 3 || parts[0] != "user" || strings.TrimSpace(parts[1]) == "" { continue }
+		email := strings.ToLower(strings.TrimSpace(parts[1]))
+		valueText := strings.Trim(strings.TrimSpace(string(item.Value)), "\"")
+		value, err := strconv.ParseInt(valueText, 10, 64)
+		if err != nil { continue }
+		if len(parts) >= 4 && parts[2] == "traffic" {
+			client := byEmail[email]
+			if client == nil { client = &ClientTraffic{Email: email}; byEmail[email] = client }
+			switch parts[3] { case "uplink": client.Up = value; case "downlink": client.Down = value }
+		} else if parts[2] == "online" && value > 0 {
+			online[email] = true
+		}
+	}
+	clients := make([]ClientTraffic, 0, len(byEmail))
+	for _, client := range byEmail { clients = append(clients, *client) }
+	onlineEmails := make([]string, 0, len(online))
+	for email := range online { onlineEmails = append(onlineEmails, email) }
+	return clients, onlineEmails, nil
+}
+
+// QueryClientStats reads cumulative per-user counters from the local Xray
+// StatsService via the Xray CLI. The API remains loopback-only on the node.
+func (m *ConfigManager) QueryClientStats(ctx context.Context) ([]ClientTraffic, []string, error) {
+	addr := strings.TrimSpace(m.StatsAPIAddress)
+	if addr == "" { addr = "127.0.0.1:10087" }
+	cmd := exec.CommandContext(ctx, m.XrayBinary, "api", "statsquery", "--server="+addr, "-pattern", "^user>>>")
+	output, err := cmd.CombinedOutput()
+	if err != nil { return nil, nil, fmt.Errorf("query Xray StatsService at %s: %s", addr, strings.TrimSpace(string(output))) }
+	clients, _, err := parseXrayStats(output)
+	if err != nil { return nil, nil, err }
+	onlineCmd := exec.CommandContext(ctx, m.XrayBinary, "api", "statsgetallonlineusers", "--server="+addr)
+	onlineOutput, err := onlineCmd.CombinedOutput()
+	if err != nil { return nil, nil, fmt.Errorf("query Xray online users at %s: %s", addr, strings.TrimSpace(string(onlineOutput))) }
+	var onlineResponse struct { Users []string `json:"users"` }
+	if err := json.Unmarshal(onlineOutput, &onlineResponse); err != nil {
+		return nil, nil, fmt.Errorf("decode Xray online users response: %w", err)
+	}
+	online := make([]string, 0, len(onlineResponse.Users))
+	for _, email := range onlineResponse.Users {
+		email = strings.ToLower(strings.TrimSpace(email))
+		if email != "" { online = append(online, email) }
+	}
+	return clients, online, nil
 }
