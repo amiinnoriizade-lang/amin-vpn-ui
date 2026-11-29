@@ -247,8 +247,8 @@ func TestPreserveNodeClientSnapshotKeepsTrafficAndLastOnline(t *testing.T) {
  if got[0].Up != 1234 || got[0].Down != 5678 || got[0].Total != 6912 {
   t.Fatalf("existing traffic counters were reset: %#v", got[0])
  }
- if !got[0].Online || got[0].LastOnline != 1700000000 {
-  t.Fatalf("online state/last-online timestamp was reset: %#v", got[0])
+ if got[0].Online || got[0].LastOnline != 1700000000 {
+  t.Fatalf("stale online state was retained or last-online timestamp was reset: %#v", got[0])
  }
  if got[0].ExpiryTime != 1800000000 || got[0].LastSyncAt != 1800000001 {
   t.Fatalf("fresh configuration metadata was not retained: %#v", got[0])
