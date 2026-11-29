@@ -454,6 +454,12 @@ func syncSSHNodeSnapshots(ctx context.Context, n model.Node) error {
  inbounds,err:=job.SSHNodeListInbounds(ctx,n)
  if err!=nil { return err }
  now:=time.Now().UnixMilli()
+ // Keep cumulative traffic and last-online data collected by the background
+ // StatsService poller when this endpoint refreshes the live client inventory.
+ previousClients:=make(map[string]model.NodeClientSnapshot)
+ var oldClients []model.NodeClientSnapshot
+ if err:=nodeDB().Where("node_id = ?",n.Id).Find(&oldClients).Error;err!=nil{return fmt.Errorf("read previous client snapshots: %w",err)}
+ for _,old:=range oldClients{previousClients[strings.ToLower(strings.TrimSpace(old.Email))]=old}
  inboundRows:=make([]model.NodeInboundSnapshot,0,len(inbounds))
  clientMap:=map[string]*model.NodeClientSnapshot{}
  for _,ib:=range inbounds {
@@ -469,7 +475,11 @@ func syncSSHNodeSnapshots(ctx context.Context, n model.Node) error {
    enabled:=true
    if value,ok:=cl["enable"].(bool);ok { enabled=value }
    row:=clientMap[email]
-   if row==nil { row=&model.NodeClientSnapshot{NodeID:n.Id,Email:email,Enable:enabled,LastSyncAt:now}; clientMap[email]=row } else { row.Enable=row.Enable||enabled }
+   if row==nil {
+    row=&model.NodeClientSnapshot{NodeID:n.Id,Email:email,Enable:enabled,LastSyncAt:now}
+    if old,ok:=previousClients[email];ok { row.Up=old.Up;row.Down=old.Down;row.Total=old.Total;row.LastOnline=old.LastOnline }
+    clientMap[email]=row
+   } else { row.Enable=row.Enable||enabled }
    if expiry,ok:=cl["expiryTime"].(float64);ok && int64(expiry)>row.ExpiryTime { row.ExpiryTime=int64(expiry) }
   }
  }
