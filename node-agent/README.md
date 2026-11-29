@@ -38,6 +38,7 @@ All responses use `{ "success": bool, "msg": string, "obj": any }`.
 
 - `GET /api/v1/capabilities`
 - `GET /api/v1/system`
+- `GET /api/v1/stats` (requires Xray StatsService on loopback; configure `AMIN_XRAY_API_ADDR`, default `127.0.0.1:10087`)
 
 ### Inbounds
 
@@ -68,6 +69,7 @@ Example create request (the settings and stream settings are Xray-native objects
 
 - `POST /api/v1/inbounds/{tag}/clients`
 - `DELETE /api/v1/inbounds/{tag}/clients?email={email}`
+- `PUT /api/v1/inbounds/{tag}/clients?email={email}`
 - `PUT /api/v1/inbounds/{tag}/clients?email={email}`
 
 Client creation accepts `email`, `id`, `level`, `flow`, `alterId`, `security`, `password`, and optional panel metadata `expiryTime` (Unix milliseconds). Client update uses PUT with the same editable fields; omitted credentials and protocol-specific values are preserved. `expiryTime` is metadata, not an Xray-native quota/expiry feature; AMIN-UI enforces it during node synchronization. VLESS/VMess require a syntactically valid UUID in `id`; Trojan and Shadowsocks require a non-empty `password`. Client identity credentials (`id` or `password`) and email must be unique within the inbound. String/numeric field types and whitespace in email are validated before any config write. Shadowsocks cipher selection belongs to the inbound's Xray settings, not an individual client.
