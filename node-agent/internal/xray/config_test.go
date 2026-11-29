@@ -121,9 +121,9 @@ func TestUpdateClientPreservesCredentialsAndWritesExpiryMetadata(t *testing.T) {
 	if err := os.Mkdir(binDir, 0700); err != nil { t.Fatal(err) }
 	marker := filepath.Join(dir, "systemctl-called")
 	xrayScript := filepath.Join(binDir, "xray")
-	if err := os.WriteFile(xrayScript, []byte("#!/bin/sh\\nexit 0\\n"), 0700); err != nil { t.Fatal(err) }
+	if err := os.WriteFile(xrayScript, []byte("#!/bin/sh\nexit 0\n"), 0700); err != nil { t.Fatal(err) }
 	systemctlScript := filepath.Join(binDir, "systemctl")
-	if err := os.WriteFile(systemctlScript, []byte("#!/bin/sh\\necho called >> \"$SYSTEMCTL_MARKER\"\\nexit 0\\n"), 0700); err != nil { t.Fatal(err) }
+	if err := os.WriteFile(systemctlScript, []byte("#!/bin/sh\necho called >> \"$SYSTEMCTL_MARKER\"\nexit 0\n"), 0700); err != nil { t.Fatal(err) }
 	t.Setenv("SYSTEMCTL_MARKER", marker)
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	m := &ConfigManager{Path:path, XrayBinary:filepath.Join(binDir,"xray"), Service:"xray"}
