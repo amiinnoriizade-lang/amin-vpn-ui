@@ -248,16 +248,24 @@ func nodeSpeedDelta(previous map[string]nodeCounterSample, current map[string]*n
 // snapshots. Direct SSH nodes have no remote panel API token, so they must never
 // enter nodeRequestBody (the Sanaei HTTP API path). Traffic/online counters remain
 // unavailable until the remote Xray StatsService integration is configured.
-func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[string]int64, error) {
+func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample) (map[string]nodeCounterSample, []nodeClientDelta, []string, map[string]int64, error) {
  ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
  defer cancel()
  inbounds, err := SSHNodeListInbounds(ctx, n)
- if err != nil { return nil, nil, nil, fmt.Errorf("read Xray inbounds over SSH: %w", err) }
+ if err != nil { return nil, nil, nil, nil, fmt.Errorf("read Xray inbounds over SSH: %w", err) }
 
  // Enforce panel-owned expiry metadata. Xray does not interpret expiryTime in
  // config.json, so expired VLESS users must be removed from both runtime and disk.
  sshCfg, cfgErr := SSHNodeConfigFromModel(n)
- if cfgErr != nil { return nil,nil,nil,cfgErr }
+ if cfgErr != nil { return nil,nil,nil,nil,cfgErr }
+ // StatsService is optional on older/minimal Xray configs. If it is not
+ // enabled, retain configuration snapshots and leave traffic/online values zero.
+ statsByEmail := make(map[string]SSHXrayClientStats)
+ onlineByEmail := make(map[string]bool)
+ if queriedStats, queriedOnline, statsErr := SSHXrayQueryClientStats(ctx, sshCfg); statsErr == nil {
+  statsByEmail, onlineByEmail = queriedStats, queriedOnline
+ }
+
  expiredRemoved := false
  for _, ib := range inbounds {
   if !strings.EqualFold(ib.Protocol,"vless") { continue }
@@ -311,13 +319,15 @@ func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[stri
    aggregate:=clients[email]
    if aggregate==nil { aggregate=&nodeClientAggregate{Enable:enabled}; clients[email]=aggregate } else { aggregate.Enable=aggregate.Enable||enabled }
    if expiry,ok:=client["expiryTime"].(float64);ok && int64(expiry)>aggregate.ExpiryTime { aggregate.ExpiryTime=int64(expiry) }
+   if stats,ok:=statsByEmail[email];ok { aggregate.Up=stats.Up; aggregate.Down=stats.Down }
+   if onlineByEmail[email] { aggregate.Online=true; aggregate.LastOnline=now }
   }
  }
  clientRows:=make([]model.NodeClientSnapshot,0,len(clients))
  for email,c:=range clients {
   clientRows=append(clientRows,model.NodeClientSnapshot{
    NodeID:n.Id,Email:email,Total:c.Total,ExpiryTime:c.ExpiryTime,
-   Enable:c.Enable,LastSyncAt:now,
+   Enable:c.Enable,Online:c.Online,LastOnline:c.LastOnline,LastSyncAt:now,
   })
  }
  err=database.GetDB().Transaction(func(tx *gorm.DB) error {
@@ -330,13 +340,23 @@ func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[stri
    "last_sync_at":now,"last_sync_error":"",
   }).Error
  })
- if err!=nil { return nil,nil,nil,err }
- // No remote online/traffic API is available on a direct-SSH node yet.
- return nil,nil,nil,nil
+ if err!=nil { return nil,nil,nil,nil,err }
+ next, deltas := nodeSpeedDelta(previous, clients, now)
+ onlineEmails := make([]string, 0, len(onlineByEmail))
+ lastOnline := make(map[string]int64, len(onlineByEmail))
+ for email := range onlineByEmail {
+  onlineEmails = append(onlineEmails, email)
+  lastOnline[email] = now
+ }
+ return next, deltas, onlineEmails, lastOnline, nil
 }
 
 func (j *NodeTrafficSyncJob) syncNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[string]int64, error) {
- if n.SSHMode { return syncSSHNode(n, now) }
+ if n.SSHMode {
+  next, deltas, online, lastOnline, err := syncSSHNode(n, now, j.previous[n.Id])
+  if err == nil { j.previous[n.Id] = next }
+  return deltas, online, lastOnline, err
+ }
  if n.AgentMode { return syncNativeAgentNode(n, now) }
  raw, err := nodeRequest(context.Background(), n, http.MethodGet, "panel/api/inbounds/list")
  if err != nil { return nil, nil, nil, fmt.Errorf("fetch inbounds: %w", err) }
