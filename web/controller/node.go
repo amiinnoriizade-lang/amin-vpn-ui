@@ -637,7 +637,7 @@ func (a *NodeController) updateNodeClient(c *gin.Context) {
   }
   if len(matches)==0 { c.JSON(http.StatusNotFound,gin.H{"success":false,"msg":"کاربر در نود Agent پیدا نشد"}); return }
   for _,tag:=range matches {
-   if err=job.NativeAgentUpdateClient(ctx,n,tag,email,map[string]any{"email":email,"expiryTime":req.ExpiryTime});err!=nil {
+   if err=job.NativeAgentUpdateClient(ctx,n,tag,email,map[string]any{"expiryTime":req.ExpiryTime});err!=nil {
     c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"تغییر انقضا در Inbound "+tag+" ناموفق بود: "+err.Error()}); return
    }
    verified,verifyErr:=job.NativeAgentClientHasExpiry(ctx,n,tag,email,req.ExpiryTime)
