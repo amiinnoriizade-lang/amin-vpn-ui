@@ -430,7 +430,7 @@
             </a-col>
 
             <a-col :span="24" v-if="nodeManagementAvailable">
-              <a-card title="کاربران نودهای سنایی" :bordered="true">
+              <a-card title="کاربران نودهای متصل (سنایی، Agent و SSH)" :bordered="true">
                 <template slot="extra">
                   <a-space>
                     <a-button size="small" icon="reload" @click="loadNodeClients">بروزرسانی</a-button>
@@ -438,7 +438,7 @@
                   </a-space>
                 </template>
                 <a-table :data-source="nodeClients" :columns="nodeClientColumns" :row-key="r => r.nodeId + ':' + r.email"
-                  :pagination="{pageSize:10}" :loading="nodeClientsLoading" :scroll="{x:850}" size="small" bordered>
+                  :pagination="{pageSize:10}" :loading="nodeClientsLoading" :scroll="{x:980}" size="small" bordered>
                   <template slot="nodeUser" slot-scope="v,r">
                     <b>[[ r.email ]]</b><div style="font-size:11px;color:var(--muted)">[[ r.nodeName ]] · [[ r.nodeAddress ]]</div>
                   </template>
@@ -453,14 +453,16 @@
                     <a-tag :color="r.online?'blue':'default'">[[ r.online?'آنلاین':'آفلاین' ]]</a-tag>
                   </template>
                   <template slot="nodeActions" slot-scope="v,r">
-                    <a-space>
-                      <a-button size="small" icon="eye" @click="showNodeClientConfig(r)">کانفیگ</a-button>
-                      <a-button v-if="!r.agentMode" size="small" icon="edit" @click="openNodeClientEdit(r)">ویرایش</a-button>
-                      <a-button size="small" type="danger" icon="delete" @click="deleteNodeClient(r)">حذف</a-button>
+                    <a-space :size="6">
+                      <a-tooltip title="نمایش کانفیگ"><a-button size="small" icon="eye" @click="showNodeClientConfig(r)"></a-button></a-tooltip>
+                      <a-tooltip v-if="!r.agentMode" title="ویرایش کاربر"><a-button size="small" icon="edit" @click="openNodeClientEdit(r)"></a-button></a-tooltip>
+                      <a-popconfirm title="این کاربر از نود حذف شود؟" ok-text="حذف" cancel-text="انصراف" @confirm="deleteNodeClient(r)">
+                        <a-tooltip title="حذف کاربر"><a-button size="small" type="danger" icon="delete"></a-button></a-tooltip>
+                      </a-popconfirm>
                     </a-space>
                   </template>
                 </a-table>
-                <a-alert type="info" show-icon message="این فهرست مستقیماً کاربران ثبت‌شده روی نودهای متصل را نشان می‌دهد؛ عملیات این بخش روی پنل سنایی همان نود اجرا می‌شود."/>
+                <a-alert type="info" show-icon message="این فهرست کاربران نودهای سنایی، AMIN Agent و SSH را نشان می‌دهد؛ حذف و ویرایش روی همان نود اجرا می‌شود."/>
               </a-card>
             </a-col>
           </a-row>
@@ -584,7 +586,7 @@
         {title:'مصرف / سقف',key:'quota',scopedSlots:{customRender:'nodeQuota'},width:140},
         {title:'انقضا',key:'expiry',scopedSlots:{customRender:'nodeExpiry'},width:130},
         {title:'وضعیت',key:'state',scopedSlots:{customRender:'nodeState'},width:130},
-        {title:'عملیات',key:'actions',scopedSlots:{customRender:'nodeActions'},width:160},
+        {title:'عملیات',key:'actions',scopedSlots:{customRender:'nodeActions'},width:230},
       ],
       dbInbounds: [],
       inbounds: [],
