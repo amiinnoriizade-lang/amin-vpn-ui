@@ -78,7 +78,7 @@
         </div>
         <a-alert v-if="selectedNode.agentMode" type="info" show-icon
           message="قابلیت‌ها و محدودیت‌های Agent"
-          description="ساخت و حذف کاربر و تولید لینک اتصال پشتیبانی می‌شود. برای دریافت لینک، آدرس عمومی اتصال را در تنظیمات نود وارد کنید. محدودیت حجم، تاریخ انقضا و ویرایش کاربر هنوز در API Agent پیاده‌سازی نشده‌اند." style="margin-bottom:12px"/>
+          description="ساخت و حذف کاربران، ویرایش و اعمال تاریخ انقضا و دریافت آمار آنلاین/ترافیک از Xray StatsService پشتیبانی می‌شود. محدودیت حجم و فعال/غیرفعال‌سازی مستقل کاربر هنوز پشتیبانی نمی‌شود. برای لینک اتصال، آدرس عمومی نود را تنظیم کنید." style="margin-bottom:12px"/>
         <a-alert v-if="selectedNode.sshMode" type="info" show-icon
           message="مدیریت مستقیم Xray از طریق SSH"
           description="Inboundهای زنده خوانده می‌شوند؛ ساخت و حذف دائمی کاربر VLESS و ویرایش تاریخ انقضا پشتیبانی می‌شود. سهمیه حجم و فعال/غیرفعال‌کردن کاربر هنوز پیاده‌سازی نشده است." style="margin-bottom:12px"/>
@@ -98,7 +98,7 @@
             <a-tag :color="cl.enable ? 'green' : 'red'">[[ cl.enable ? 'فعال' : 'غیرفعال' ]]</a-tag>
           </template>
           <template slot="clientActions" slot-scope="text,cl">
-            <a-button v-if="selectedNode.sshMode" size="small" icon="edit" @click="openExpiryEdit(cl)">انقضا</a-button>
+            <a-button v-if="selectedNode.sshMode || selectedNode.agentMode" size="small" icon="edit" @click="openExpiryEdit(cl)">انقضا</a-button>
             <a-popconfirm title="این کاربر از تمام Inboundهای نود حذف شود؟" ok-text="حذف" cancel-text="انصراف" @confirm="deleteNodeClient(cl)">
               <a-button size="small" type="danger" icon="delete">حذف</a-button>
             </a-popconfirm>
@@ -139,7 +139,7 @@
       <a-alert type="info" show-icon message="یک Inbound جدید با TCP و بدون TLS ساخته می‌شود و روی تمام رابط‌های شبکه گوش می‌دهد. پورت باید در فایروال سرور و پنل ارائه‌دهنده نیز باز باشد."/>
     </template>
     <a-form-model-item label="نام کاربری" required><a-input v-model="clientForm.email" placeholder="amin-user-01"/></a-form-model-item>
-    <a-form-model-item v-if="!selectedNode.agentMode" label="اعتبار (روز)">
+    <a-form-model-item label="اعتبار (روز)">
       <a-input-number v-model="clientForm.days" :min="0" :max="36500" :step="1" style="width:100%" placeholder="۰ = بدون انقضا"/>
     </a-form-model-item>
     <a-form-model-item v-if="!selectedNode.agentMode && !selectedNode.sshMode" label="حجم (GB)">
@@ -151,7 +151,7 @@
     <a-alert v-if="clientError" type="error" show-icon :message="clientError" style="margin-top:10px"/>
   </a-form-model>
 </a-modal>
-<a-modal :visible="expiryModalVisible" title="ویرایش تاریخ انقضای کاربر SSH" :confirm-loading="expirySaving" @ok="saveExpiryEdit" @cancel="expiryModalVisible=false" ok-text="ذخیره" cancel-text="انصراف">
+<a-modal :visible="expiryModalVisible" title="ویرایش تاریخ انقضای کاربر نود" :confirm-loading="expirySaving" @ok="saveExpiryEdit" @cancel="expiryModalVisible=false" ok-text="ذخیره" cancel-text="انصراف">
   <p>کاربر: <b>[[ expiryForm.email ]]</b></p>
   <a-form-model :model="expiryForm" :label-col="{span:7}" :wrapper-col="{span:17}">
     <a-form-model-item label="روز نسبت به امروز">
