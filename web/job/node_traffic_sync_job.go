@@ -332,8 +332,9 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
    if statsAvailable {
     if stats,ok:=statsByEmail[email];ok { aggregate.Up=stats.Up; aggregate.Down=stats.Down }
    } else if old,ok:=previousClients[email];ok {
-    aggregate.Up,aggregate.Down=old.Up,old.Down
+    aggregate.Up,aggregate.Down,aggregate.Total=old.Up,old.Down,old.Total
    }
+   if statsAvailable { aggregate.Total=aggregate.Up+aggregate.Down }
    if onlineByEmail[email] { aggregate.Online=true; aggregate.LastOnline=now
    } else if old,ok:=previousClients[email];ok && old.LastOnline>aggregate.LastOnline {
     aggregate.LastOnline=old.LastOnline
