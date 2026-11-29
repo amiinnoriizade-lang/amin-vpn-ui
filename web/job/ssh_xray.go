@@ -120,7 +120,7 @@ func SSHXrayQueryClientStats(ctx context.Context, cfg SSHNodeConfig) (map[string
 	defer conn.Close()
 
 	client := statscommand.NewStatsServiceClient(conn)
-	query, err := client.QueryStats(ctx, &statscommand.QueryStatsRequest{Pattern: "user>>>", Reset: false})
+	query, err := client.QueryStats(ctx, &statscommand.QueryStatsRequest{Pattern: "user>>>", Reset_: false})
 	if err != nil { return nil, nil, fmt.Errorf("query Xray user traffic stats: %w", err) }
 	onlineResponse, err := client.GetAllOnlineUsers(ctx, &statscommand.GetAllOnlineUsersRequest{})
 	if err != nil { return nil, nil, fmt.Errorf("query Xray online users: %w", err) }
