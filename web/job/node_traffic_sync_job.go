@@ -254,6 +254,38 @@ func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[stri
  inbounds, err := SSHNodeListInbounds(ctx, n)
  if err != nil { return nil, nil, nil, fmt.Errorf("read Xray inbounds over SSH: %w", err) }
 
+ // Enforce panel-owned expiry metadata. Xray does not interpret expiryTime in
+ // config.json, so expired VLESS users must be removed from both runtime and disk.
+ sshCfg, cfgErr := SSHNodeConfigFromModel(n)
+ if cfgErr != nil { return nil,nil,nil,cfgErr }
+ expiredRemoved := false
+ for _, ib := range inbounds {
+  if !strings.EqualFold(ib.Protocol,"vless") { continue }
+  var settings struct { Clients []map[string]any `json:"clients"` }
+  if len(ib.Settings)>0 {
+   if decodeErr:=json.Unmarshal(ib.Settings,&settings);decodeErr!=nil { return nil,nil,nil,fmt.Errorf("decode clients in %s for expiry: %w",ib.Tag,decodeErr) }
+  }
+  for _, client := range settings.Clients {
+   expiry,ok:=client["expiryTime"].(float64)
+   email:=strings.ToLower(strings.TrimSpace(fmt.Sprint(client["email"])))
+   id:=strings.TrimSpace(fmt.Sprint(client["id"]))
+   flow:=strings.TrimSpace(fmt.Sprint(client["flow"]))
+   if !ok || expiry<=0 || int64(expiry)>now || email=="" || email=="<nil>" { continue }
+   if id=="" || id=="<nil>" { return nil,nil,nil,fmt.Errorf("expired VLESS user %s has no UUID; refusing unsafe automatic removal",email) }
+   if removeErr:=SSHXrayRemoveClient(ctx,sshCfg,ib.Tag,email);removeErr!=nil { return nil,nil,nil,fmt.Errorf("remove expired user %s from live Xray: %w",email,removeErr) }
+   if persistErr:=SSHNodePersistVLESSClient(ctx,n,ib.Tag,email,"","",false);persistErr!=nil {
+    rollbackErr:=SSHXrayAddVLESSClient(ctx,sshCfg,ib.Tag,email,id,flow)
+    if rollbackErr!=nil { return nil,nil,nil,fmt.Errorf("expired user %s removed live but config update failed (%v) and rollback failed (%v)",email,persistErr,rollbackErr) }
+    return nil,nil,nil,fmt.Errorf("config update failed while expiring %s; live user was restored: %w",email,persistErr)
+   }
+   expiredRemoved=true
+  }
+ }
+ if expiredRemoved {
+  inbounds,err=SSHNodeListInbounds(ctx,n)
+  if err!=nil { return nil,nil,nil,fmt.Errorf("re-read Xray config after expiry cleanup: %w",err) }
+ }
+
  inboundRows := make([]model.NodeInboundSnapshot, 0, len(inbounds))
  clients := make(map[string]*nodeClientAggregate)
  for _, ib := range inbounds {
