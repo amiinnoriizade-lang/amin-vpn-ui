@@ -196,7 +196,7 @@ func main() {
 			writeJSON(w, http.StatusServiceUnavailable, envelope{Success: false, Msg: "Xray manager is unavailable"})
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 		defer cancel()
 		clients, online, err := manager.QueryClientStats(ctx)
 		if err != nil { writeJSON(w, http.StatusServiceUnavailable, envelope{Success: false, Msg: err.Error()}); return }
