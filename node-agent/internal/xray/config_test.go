@@ -146,3 +146,26 @@ func TestUpdateClientRejectsCredentialMutationAndUnknownFields(t *testing.T) {
 	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"enable":false}); err == nil { t.Fatal("expected unsupported enable field to be rejected") }
 	if err := m.UpdateClient("edge","missing-user",map[string]interface{}{"expiryTime":float64(1000)}); !errors.Is(err, os.ErrNotExist) { t.Fatalf("expected missing client error, got %v", err) }
 }
+
+
+func TestParseXrayStatsReturnsTrafficAndOnlineUsers(t *testing.T) {
+	raw := []byte(`{"stat":[
+		{"name":"user>>>amin-user>>>traffic>>>uplink","value":"1200"},
+		{"name":"user>>>amin-user>>>traffic>>>downlink","value":"3400"},
+		{"name":"user>>>amin-user>>>online","value":"1"},
+		{"name":"user>>>offline-user>>>traffic>>>uplink","value":55},
+		{"name":"inbound>>>edge>>>traffic>>>uplink","value":"999"}
+	]}`)
+	clients, online, err := parseXrayStats(raw)
+	if err != nil { t.Fatal(err) }
+	if len(clients)!=2 { t.Fatalf("expected two users with traffic, got %#v",clients) }
+	found:=false
+	for _, client:=range clients {
+		if client.Email=="amin-user" {
+			found=true
+			if client.Up!=1200 || client.Down!=3400 { t.Fatalf("unexpected traffic counters: %#v",client) }
+		}
+	}
+	if !found { t.Fatalf("amin-user stats missing: %#v",clients) }
+	if len(online)!=1 || online[0]!="amin-user" { t.Fatalf("unexpected online users: %#v",online) }
+}
