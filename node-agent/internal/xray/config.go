@@ -410,7 +410,7 @@ func (m *ConfigManager) AddClient(tag string, client map[string]interface{}) err
 			if !ok {
 				return nil, errors.New("invalid client entry")
 			}
-			if stringField(existing, "email") == email {
+			if strings.EqualFold(stringField(existing, "email"), email) {
 				return nil, errors.New("client email already exists")
 			}
 			if stringField(existing, credentialKey) == stringField(client, credentialKey) {
@@ -433,7 +433,7 @@ func (m *ConfigManager) DeleteClient(tag, email string) error {
 			if !ok {
 				return nil, errors.New("invalid client entry")
 			}
-			if stringField(client, "email") == email {
+			if strings.EqualFold(stringField(client, "email"), email) {
 				found = true
 				continue
 			}
@@ -460,7 +460,7 @@ func (m *ConfigManager) UpdateClient(tag, email string, updates map[string]inter
 	}
 	if supplied, ok := updates["email"]; ok {
 		value, valid := supplied.(string)
-		if !valid || strings.TrimSpace(value) != email { return errors.New("client email cannot be changed by this endpoint") }
+		if !valid || !strings.EqualFold(strings.TrimSpace(value), email) { return errors.New("client email cannot be changed by this endpoint") }
 	}
 	for _, key := range []string{"id", "flow", "security", "password"} {
 		if value, ok := updates[key]; ok {
