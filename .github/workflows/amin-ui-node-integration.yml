@@ -21,6 +21,7 @@ on:
       - "web/job/node*.go"
       - "web/job/ssh*.go"
       - "web/html/nodes.html"
+      - "node-agent/**"
       - "config/version"
       - ".github/workflows/amin-ui-node-integration.yml"
 
