@@ -307,8 +307,8 @@ func (a *NodeController) createClient(c *gin.Context) {
  }
 
  if n.AgentMode {
-  if req.TotalGB!=0 || req.Months!=0 || req.Days!=0 {
-   c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"AMIN Node Agent currently does not enforce traffic quotas or expiry; use unlimited volume and no expiry"}); return
+  if req.TotalGB!=0 {
+   c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"AMIN Node Agent does not yet enforce per-user traffic quotas; use unlimited volume"}); return
   }
   ctx,cancel:=context.WithTimeout(c.Request.Context(),25*time.Second); defer cancel()
   liveInbounds,liveErr:=job.NativeAgentListInbounds(ctx,n)
@@ -385,7 +385,10 @@ func (a *NodeController) createClient(c *gin.Context) {
     c.JSON(http.StatusConflict,gin.H{"success":false,"msg":"this username already exists on the selected inbound"}); return
    }
   }
+  expiryTime:=int64(0)
+  if req.Days>0 { expiryTime=time.Now().AddDate(0,0,req.Days).UnixMilli() } else if req.Months>0 { expiryTime=time.Now().AddDate(0,req.Months,0).UnixMilli() }
   client:=map[string]any{"email":req.Email,"level":0}
+  if expiryTime>0 { client["expiryTime"]=expiryTime }
   switch protocol { case "vless","vmess": client["id"]=uuid.NewString(); case "trojan": client["password"]=uuid.NewString() }
   if req.Flow!="" { client["flow"]=req.Flow }
   if err=job.NativeAgentCreateClient(ctx,n,inbound.RemoteTag,client); err!=nil {
@@ -431,7 +434,7 @@ func (a *NodeController) createClient(c *gin.Context) {
   })
   if dbErr!=nil { c.JSON(http.StatusInternalServerError,gin.H{"success":false,"msg":"user was created and verified in Xray, but panel snapshot update failed; refresh the node: "+dbErr.Error()}); return }
   credential:=client["id"]; if credential==nil { credential=client["password"] }
-  c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"nodeId":id,"inboundId":req.InboundID,"inbound":inbound.Remark,"protocol":protocol,"port":inbound.Port,"email":req.Email,"id":client["id"],"password":client["password"],"credential":credential}})
+  c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"nodeId":id,"inboundId":req.InboundID,"inbound":inbound.Remark,"protocol":protocol,"port":inbound.Port,"email":req.Email,"id":client["id"],"password":client["password"],"credential":credential,"expiryTime":expiryTime,"totalGB":int64(0)}})
   return
  }
 
