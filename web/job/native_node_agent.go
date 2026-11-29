@@ -265,9 +265,8 @@ func syncNativeAgentNode(n model.Node, now int64, previousCounters map[string]no
  for _,client:=range clients { clientRows=append(clientRows,*client) }
  db:=database.GetDB()
  err=db.Transaction(func(tx *gorm.DB) error {
-  // Native Agent sync currently returns configuration but no cumulative traffic.
-  // Keep the last known counters/online timestamps instead of resetting them
-  // to zero on every five-second configuration refresh.
+  // Preserve last-known counters when the optional Xray StatsService is unavailable.
+  // Online is deliberately reset to false in that case to avoid stale live indicators.
   var previous []model.NodeClientSnapshot
   if e:=tx.Where("node_id = ?",n.Id).Find(&previous).Error;e!=nil{return e}
   previousByEmail:=make(map[string]model.NodeClientSnapshot,len(previous))
