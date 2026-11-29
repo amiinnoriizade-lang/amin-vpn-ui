@@ -375,7 +375,11 @@ func (j *NodeTrafficSyncJob) syncNode(n model.Node, now int64) ([]nodeClientDelt
   if err == nil { j.previous[n.Id] = next }
   return deltas, online, lastOnline, err
  }
- if n.AgentMode { return syncNativeAgentNode(n, now) }
+ if n.AgentMode {
+  next,deltas,online,last,err:=syncNativeAgentNode(n,now,j.previous[n.Id])
+  if err==nil { j.previous[n.Id]=next }
+  return deltas,online,last,err
+ }
  raw, err := nodeRequest(context.Background(), n, http.MethodGet, "panel/api/inbounds/list")
  if err != nil { return nil, nil, nil, fmt.Errorf("fetch inbounds: %w", err) }
  var inbounds []remoteInboundSnapshot
