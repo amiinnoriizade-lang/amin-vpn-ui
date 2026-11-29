@@ -129,6 +129,21 @@ func NativeAgentUpdateClient(ctx context.Context, n model.Node, tag, email strin
  return nil
 }
 
+type nativeAgentTraffic struct { Email string `json:"email"`; Up int64 `json:"up"`; Down int64 `json:"down"` }
+type nativeAgentStats struct { Clients []nativeAgentTraffic `json:"clients"`; Online []string `json:"online"` }
+
+func NativeAgentQueryStats(ctx context.Context, n model.Node) (map[string]nativeAgentTraffic, map[string]bool, error) {
+ raw, err := nodeRequestBody(ctx,n,http.MethodGet,"api/v1/stats",nil)
+ if err != nil { return nil,nil,err }
+ var stats nativeAgentStats
+ if err:=decodeNativeAgentObject(raw,&stats);err!=nil { return nil,nil,fmt.Errorf("decode AMIN Agent stats: %w",err) }
+ traffic:=make(map[string]nativeAgentTraffic,len(stats.Clients))
+ for _,client:=range stats.Clients { email:=strings.ToLower(strings.TrimSpace(client.Email)); if email!="" { client.Email=email; traffic[email]=client } }
+ online:=make(map[string]bool,len(stats.Online))
+ for _,email:=range stats.Online { email=strings.ToLower(strings.TrimSpace(email)); if email!="" { online[email]=true } }
+ return traffic,online,nil
+}
+
 // NativeAgentInboundHasClient confirms that a client is present in the live Xray
 // configuration, rather than trusting only the mutation endpoint's HTTP response.
 func NativeAgentInboundHasClient(ctx context.Context, n model.Node, tag, email string) (bool, error) {
@@ -183,11 +198,11 @@ func nativeClientEnabled(enabled *bool) bool {
 	return enabled == nil || *enabled
 }
 
-func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[string]int64, error) {
+func syncNativeAgentNode(n model.Node, now int64, previousCounters map[string]nodeCounterSample) (map[string]nodeCounterSample, []nodeClientDelta, []string, map[string]int64, error) {
  ctx,cancel:=context.WithTimeout(context.Background(),nodeTrafficRequestTimeout)
  defer cancel()
  inbounds,err:=NativeAgentListInbounds(ctx,n)
- if err!=nil { return nil,nil,nil,fmt.Errorf("fetch AMIN Agent inbounds: %w",err) }
+ if err!=nil { return nil,nil,nil,nil,fmt.Errorf("fetch AMIN Agent inbounds: %w",err) }
  // Xray ignores the panel-owned expiryTime field. Enforce it here by deleting
  // expired clients through the authenticated Agent API, then re-read live config.
  expiredRemoved := false
@@ -195,33 +210,37 @@ func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, 
   var settings nativeAgentSettings
   if len(inbound.Settings)>0 {
    if decodeErr:=json.Unmarshal(inbound.Settings,&settings);decodeErr!=nil {
-    return nil,nil,nil,fmt.Errorf("decode clients for expiry in inbound %s: %w",inbound.Tag,decodeErr)
+    return nil,nil,nil,nil,fmt.Errorf("decode clients for expiry in inbound %s: %w",inbound.Tag,decodeErr)
    }
   }
   for _, client := range settings.Clients {
    email:=strings.TrimSpace(client.Email)
    if email=="" || client.ExpiryTime<=0 || client.ExpiryTime>now { continue }
    if deleteErr:=NativeAgentDeleteClient(ctx,n,inbound.Tag,email);deleteErr!=nil {
-    return nil,nil,nil,fmt.Errorf("expire native client %s on inbound %s: %w",email,inbound.Tag,deleteErr)
+    return nil,nil,nil,nil,fmt.Errorf("expire native client %s on inbound %s: %w",email,inbound.Tag,deleteErr)
    }
    expiredRemoved=true
   }
  }
  if expiredRemoved {
   inbounds,err=NativeAgentListInbounds(ctx,n)
-  if err!=nil { return nil,nil,nil,fmt.Errorf("re-read AMIN Agent inbounds after expiry cleanup: %w",err) }
+  if err!=nil { return nil,nil,nil,nil,fmt.Errorf("re-read AMIN Agent inbounds after expiry cleanup: %w",err) }
  }
+ statsByEmail:=make(map[string]nativeAgentTraffic)
+ onlineByEmail:=make(map[string]bool)
+ statsAvailable:=false
+ if traffic,online,statsErr:=NativeAgentQueryStats(ctx,n);statsErr==nil { statsByEmail,onlineByEmail,statsAvailable=traffic,online,true }
  rows:=make([]model.NodeInboundSnapshot,0,len(inbounds))
  clients:=make(map[string]*model.NodeClientSnapshot)
  ids:=make(map[int]string,len(inbounds))
  for _,ib:=range inbounds {
   tag:=strings.TrimSpace(ib.Tag)
-  if tag=="" { return nil,nil,nil,fmt.Errorf("AMIN Agent returned an inbound without a tag") }
+  if tag=="" { return nil,nil,nil,nil,fmt.Errorf("AMIN Agent returned an inbound without a tag") }
   remoteID:=nativeInboundID(tag)
-  if old,exists:=ids[remoteID]; exists && old!=tag { return nil,nil,nil,fmt.Errorf("inbound tag hash collision between %q and %q",old,tag) }
+  if old,exists:=ids[remoteID]; exists && old!=tag { return nil,nil,nil,nil,fmt.Errorf("inbound tag hash collision between %q and %q",old,tag) }
   ids[remoteID]=tag
   var settings nativeAgentSettings
-  if len(ib.Settings)>0 { if err:=json.Unmarshal(ib.Settings,&settings); err!=nil { return nil,nil,nil,fmt.Errorf("decode clients for inbound %s: %w",tag,err) } }
+  if len(ib.Settings)>0 { if err:=json.Unmarshal(ib.Settings,&settings); err!=nil { return nil,nil,nil,nil,fmt.Errorf("decode clients for inbound %s: %w",tag,err) } }
   rows=append(rows,model.NodeInboundSnapshot{
    NodeID:n.Id,RemoteID:remoteID,Tag:tag,RemoteTag:tag,Remark:tag,Protocol:strings.ToLower(ib.Protocol),
    Listen:ib.Listen,Port:ib.Port,Enable:true,ClientCount:len(settings.Clients),LastSyncAt:now,
@@ -254,6 +273,14 @@ func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, 
   previousByEmail:=make(map[string]model.NodeClientSnapshot,len(previous))
   for _,old:=range previous { previousByEmail[strings.ToLower(strings.TrimSpace(old.Email))]=old }
   clientRows=preserveNodeClientSnapshot(previousByEmail,clientRows)
+  for i:=range clientRows {
+   email:=strings.ToLower(strings.TrimSpace(clientRows[i].Email))
+   if statsAvailable {
+    if traffic,ok:=statsByEmail[email];ok { clientRows[i].Up=traffic.Up; clientRows[i].Down=traffic.Down; clientRows[i].Total=traffic.Up+traffic.Down }
+    clientRows[i].Online=onlineByEmail[email]
+    if clientRows[i].Online { clientRows[i].LastOnline=now }
+   } else { clientRows[i].Online=false }
+  }
   if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeInboundSnapshot{}).Error;e!=nil{return e}
   if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeClientSnapshot{}).Error;e!=nil{return e}
   if len(rows)>0 { if e:=tx.CreateInBatches(&rows,100).Error;e!=nil{return e} }
@@ -262,8 +289,14 @@ func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, 
    "inbound_count":len(rows),"client_count":len(clientRows),"last_sync_at":now,"last_sync_error":"",
   }).Error
  })
- if err!=nil { return nil,nil,nil,err }
- return []nodeClientDelta{},[]string{},map[string]int64{},nil
+ if err!=nil { return nil,nil,nil,nil,err }
+ aggregates:=make(map[string]*nodeClientAggregate,len(clientRows))
+ for _,client:=range clientRows { aggregates[client.Email]=&nodeClientAggregate{Up:client.Up,Down:client.Down,Total:client.Total,ExpiryTime:client.ExpiryTime,Enable:client.Enable,Online:client.Online,LastOnline:client.LastOnline} }
+ next,deltas:=nodeSpeedDelta(previousCounters,aggregates,now)
+ onlineEmails:=make([]string,0,len(onlineByEmail))
+ lastOnline:=make(map[string]int64,len(clientRows))
+ for _,client:=range clientRows { if client.Online { onlineEmails=append(onlineEmails,client.Email) }; if client.LastOnline>0 { lastOnline[client.Email]=client.LastOnline } }
+ return next,deltas,onlineEmails,lastOnline,nil
 }
 
 
@@ -274,7 +307,6 @@ func preserveNodeClientSnapshot(previous map[string]model.NodeClientSnapshot, cu
    current[i].Up = old.Up
    current[i].Down = old.Down
    current[i].Total = old.Total
-   current[i].Online = old.Online
    current[i].LastOnline = old.LastOnline
   }
  }
