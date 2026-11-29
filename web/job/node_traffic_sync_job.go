@@ -271,7 +271,7 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
   if !strings.EqualFold(ib.Protocol,"vless") { continue }
   var settings struct { Clients []map[string]any `json:"clients"` }
   if len(ib.Settings)>0 {
-   if decodeErr:=json.Unmarshal(ib.Settings,&settings);decodeErr!=nil { return nil,nil,nil,fmt.Errorf("decode clients in %s for expiry: %w",ib.Tag,decodeErr) }
+   if decodeErr:=json.Unmarshal(ib.Settings,&settings);decodeErr!=nil { return nil,nil,nil,nil,fmt.Errorf("decode clients in %s for expiry: %w",ib.Tag,decodeErr) }
   }
   for _, client := range settings.Clients {
    expiry,ok:=client["expiryTime"].(float64)
@@ -280,19 +280,19 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
    flow:=strings.TrimSpace(fmt.Sprint(client["flow"]))
    if flow=="<nil>" { flow="" }
    if !ok || expiry<=0 || int64(expiry)>now || email=="" || email=="<nil>" { continue }
-   if id=="" || id=="<nil>" { return nil,nil,nil,fmt.Errorf("expired VLESS user %s has no UUID; refusing unsafe automatic removal",email) }
-   if removeErr:=SSHXrayRemoveClient(ctx,sshCfg,ib.Tag,email);removeErr!=nil { return nil,nil,nil,fmt.Errorf("remove expired user %s from live Xray: %w",email,removeErr) }
+   if id=="" || id=="<nil>" { return nil,nil,nil,nil,fmt.Errorf("expired VLESS user %s has no UUID; refusing unsafe automatic removal",email) }
+   if removeErr:=SSHXrayRemoveClient(ctx,sshCfg,ib.Tag,email);removeErr!=nil { return nil,nil,nil,nil,fmt.Errorf("remove expired user %s from live Xray: %w",email,removeErr) }
    if persistErr:=SSHNodePersistVLESSClient(ctx,n,ib.Tag,email,"","",false);persistErr!=nil {
     rollbackErr:=SSHXrayAddVLESSClient(ctx,sshCfg,ib.Tag,email,id,flow)
-    if rollbackErr!=nil { return nil,nil,nil,fmt.Errorf("expired user %s removed live but config update failed (%v) and rollback failed (%v)",email,persistErr,rollbackErr) }
-    return nil,nil,nil,fmt.Errorf("config update failed while expiring %s; live user was restored: %w",email,persistErr)
+    if rollbackErr!=nil { return nil,nil,nil,nil,fmt.Errorf("expired user %s removed live but config update failed (%v) and rollback failed (%v)",email,persistErr,rollbackErr) }
+    return nil,nil,nil,nil,fmt.Errorf("config update failed while expiring %s; live user was restored: %w",email,persistErr)
    }
    expiredRemoved=true
   }
  }
  if expiredRemoved {
   inbounds,err=SSHNodeListInbounds(ctx,n)
-  if err!=nil { return nil,nil,nil,fmt.Errorf("re-read Xray config after expiry cleanup: %w",err) }
+  if err!=nil { return nil,nil,nil,nil,fmt.Errorf("re-read Xray config after expiry cleanup: %w",err) }
  }
 
  inboundRows := make([]model.NodeInboundSnapshot, 0, len(inbounds))
@@ -306,7 +306,7 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
   var settings struct { Clients []map[string]any `json:"clients"` }
   if len(ib.Settings)>0 {
    if err := json.Unmarshal(ib.Settings, &settings); err != nil {
-    return nil,nil,nil,fmt.Errorf("decode clients in inbound %s: %w",ib.Tag,err)
+    return nil,nil,nil,nil,fmt.Errorf("decode clients in inbound %s: %w",ib.Tag,err)
    }
   }
   row.ClientCount=len(settings.Clients)
@@ -326,7 +326,7 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
  clientRows:=make([]model.NodeClientSnapshot,0,len(clients))
  for email,c:=range clients {
   clientRows=append(clientRows,model.NodeClientSnapshot{
-   NodeID:n.Id,Email:email,Total:c.Total,ExpiryTime:c.ExpiryTime,
+   NodeID:n.Id,Email:email,Up:c.Up,Down:c.Down,Total:c.Total,ExpiryTime:c.ExpiryTime,
    Enable:c.Enable,Online:c.Online,LastOnline:c.LastOnline,LastSyncAt:now,
   })
  }
