@@ -138,6 +138,13 @@
       <a-alert type="info" show-icon message="یک Inbound جدید با TCP و بدون TLS ساخته می‌شود و روی تمام رابط‌های شبکه گوش می‌دهد. پورت باید در فایروال سرور و پنل ارائه‌دهنده نیز باز باشد."/>
     </template>
     <a-form-model-item label="نام کاربری" required><a-input v-model="clientForm.email" placeholder="amin-user-01"/></a-form-model-item>
+    <a-form-model-item v-if="!selectedNode.agentMode" label="اعتبار (روز)">
+      <a-input-number v-model="clientForm.days" :min="0" :max="36500" :step="1" style="width:100%" placeholder="۰ = بدون انقضا"/>
+    </a-form-model-item>
+    <a-form-model-item v-if="!selectedNode.agentMode && !selectedNode.sshMode" label="حجم (GB)">
+      <a-input-number v-model="clientForm.totalGB" :min="0" :max="1000000" :step="1" style="width:100%" placeholder="۰ = نامحدود"/>
+    </a-form-model-item>
+    <a-alert v-if="selectedNode.sshMode" type="info" show-icon message="اعتبار روزانه فعال است؛ محدودیت حجم در اتصال مستقیم SSH هنوز پشتیبانی نمی‌شود."/>
     <a-form-model-item label="Flow" v-if="clientForm.protocol==='vless' && clientForm.mode==='existing'"><a-select v-model="clientForm.flow" allow-clear><a-select-option value="">بدون Flow</a-select-option><a-select-option value="xtls-rprx-vision">xtls-rprx-vision</a-select-option></a-select></a-form-model-item>
     <a-alert v-if="clientForm.mode==='existing' && !selectableInbounds.length" type="warning" show-icon message="Inbound قابل استفاده‌ای پیدا نشد؛ ابتدا فهرست را بروزرسانی کنید یا پورت جدید بسازید."/>
     <a-alert v-if="clientError" type="error" show-icon :message="clientError" style="margin-top:10px"/>
@@ -309,7 +316,7 @@ const nodeColumns = [
 function emptyNode(){return {sshMode:false,sshUsername:'root',sshPort:22,sshPrivateKey:'',agentMode:false,name:'',remark:'',scheme:'https',address:'',publicAddress:'',port:2053,basePath:'',apiToken:'',enable:true,allowPrivateAddress:false,tlsVerifyMode:'system',pinnedCertSha256:'',inboundSyncMode:'all',inboundTags:'',outboundTag:'',guid:'',parentGuid:'',transitive:false};}
 const app = new Vue({
  delimiters:['[[',']]'], mixins:[MediaQueryMixin], el:'#app',
- data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless'}},
+ data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless',days:0,totalGB:0}},
  computed:{
   selectableInbounds(){return (this.nodeSnapshot.inbounds||[]).filter(ib=>ib.enable!==false&&(this.selectedNode&&this.selectedNode.sshMode?String(ib.protocol||'').toLowerCase()==='vless':['vless','vmess','trojan'].includes(String(ib.protocol||'').toLowerCase())));}
  },
@@ -331,7 +338,7 @@ const app = new Vue({
   },
   async showNode(n){this.selectedNode=n;this.nodeSnapshot={inbounds:[],clients:[]};this.snapshotLoading=true;const r=await HttpUtil.get('/panel/api/nodes/snapshot/'+n.id);this.snapshotLoading=false;if(r&&r.success)this.nodeSnapshot=r.obj||{inbounds:[],clients:[]};else this.$message.warning((r&&r.msg)||'دریافت Inboundها ناموفق بود');},
   inboundDisplay(ib){return (ib.tag||ib.remoteTag||ib.remark||'Inbound')+' · '+String(ib.protocol||'').toUpperCase()+' · '+ib.port;},
-  openCreateClient(ib){this.clientError='';const isNew=!ib&&!!(this.selectedNode&&this.selectedNode.agentMode);this.clientForm={mode:isNew?'new':'existing',inboundId:ib?ib.remoteId:null,port:2053,email:'',flow:'',protocol:ib?String(ib.protocol||'').toLowerCase():'vless'};this.clientModalVisible=true;},
+  openCreateClient(ib){this.clientError='';const isNew=!ib&&!!(this.selectedNode&&this.selectedNode.agentMode);this.clientForm={mode:isNew?'new':'existing',inboundId:ib?ib.remoteId:null,port:2053,email:'',flow:'',protocol:ib?String(ib.protocol||'').toLowerCase():'vless',days:0,totalGB:0};this.clientModalVisible=true;},
   onClientInboundChange(id){const ib=this.selectableInbounds.find(x=>Number(x.remoteId)===Number(id));this.clientForm.protocol=ib?String(ib.protocol||'').toLowerCase():'';this.clientForm.flow='';this.clientError='';},
   responseMessage(value){const data=value&&value.response&&value.response.data?value.response.data:value;return (data&&(data.msg||data.message||data.error))||(value&&value.message)||'خطای نامشخص هنگام ساخت کاربر';},
   async createNodeClient(){
@@ -344,7 +351,7 @@ const app = new Vue({
    if(creatingNew&&(!Number.isInteger(Number(this.clientForm.port))||Number(this.clientForm.port)<1||Number(this.clientForm.port)>65535)){this.clientError='پورت باید عددی بین 1 تا 65535 باشد.';return;}
    this.clientSaving=true;this.clientError='';
    try{
-    const payload={email:email,totalGB:0,months:0,days:0,flow:this.clientForm.flow||''};
+    const payload={email:email,totalGB:Number(this.clientForm.totalGB||0),months:0,days:Number(this.clientForm.days||0),flow:this.clientForm.flow||''};
     if(creatingNew){payload.createInbound=true;payload.port=Number(this.clientForm.port);payload.protocol=this.clientForm.protocol||'vless';}
     else{payload.inboundId=this.clientForm.inboundId;}
     const r=await HttpUtil.post('/panel/api/nodes/createClient/'+this.selectedNode.id,payload);
