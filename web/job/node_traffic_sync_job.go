@@ -332,7 +332,6 @@ func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[stri
  })
  if err!=nil { return nil,nil,nil,err }
  // No remote online/traffic API is available on a direct-SSH node yet.
- j.previous[n.Id]=make(map[string]nodeCounterSample,len(clients))
  return nil,nil,nil,nil
 }
 
