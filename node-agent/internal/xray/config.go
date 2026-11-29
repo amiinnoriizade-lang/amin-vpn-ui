@@ -354,7 +354,7 @@ func (m *ConfigManager) mutateClients(tag string, mutate func(string, []interfac
 }
 
 func (m *ConfigManager) AddClient(tag string, client map[string]interface{}) error {
-	allowed := map[string]bool{"email": true, "id": true, "level": true, "flow": true, "alterId": true, "security": true, "password": true}
+	allowed := map[string]bool{"email": true, "id": true, "level": true, "flow": true, "alterId": true, "security": true, "password": true, "expiryTime": true}
 	for key := range client {
 		if !allowed[key] {
 			return fmt.Errorf("unsupported client field: %s", key)
@@ -374,7 +374,7 @@ func (m *ConfigManager) AddClient(tag string, client map[string]interface{}) err
 			}
 		}
 	}
-	for _, key := range []string{"level", "alterId"} {
+	for _, key := range []string{"level", "alterId", "expiryTime"} {
 		if value, exists := client[key]; exists {
 			if _, ok := value.(float64); !ok {
 				return fmt.Errorf("client field %s must be a number", key)
@@ -438,6 +438,62 @@ func (m *ConfigManager) DeleteClient(tag, email string) error {
 		if !found {
 			return nil, os.ErrNotExist
 		}
+		return next, nil
+	})
+}
+
+
+// UpdateClient replaces the editable Xray client fields for one email while
+// preserving credentials and protocol-specific values omitted by the caller.
+// expiryTime is panel metadata; Xray itself does not enforce it.
+func (m *ConfigManager) UpdateClient(tag, email string, updates map[string]interface{}) error {
+	if email == "" || len(email) > 128 || strings.ContainsAny(email, "\r\n") {
+		return errors.New("invalid client email")
+	}
+	allowed := map[string]bool{"email": true, "id": true, "level": true, "flow": true, "alterId": true, "security": true, "password": true, "expiryTime": true}
+	for key := range updates {
+		if !allowed[key] { return fmt.Errorf("unsupported client field: %s", key) }
+	}
+	if supplied, ok := updates["email"]; ok {
+		value, valid := supplied.(string)
+		if !valid || strings.TrimSpace(value) != email { return errors.New("client email cannot be changed by this endpoint") }
+	}
+	for _, key := range []string{"id", "flow", "security", "password"} {
+		if value, ok := updates[key]; ok {
+			if _, valid := value.(string); !valid { return fmt.Errorf("client field %s must be a string", key) }
+		}
+	}
+	for _, key := range []string{"level", "alterId", "expiryTime"} {
+		if value, ok := updates[key]; ok {
+			if number, valid := value.(float64); !valid || number < 0 { return fmt.Errorf("client field %s must be a non-negative number", key) }
+		}
+	}
+	return m.mutateClients(tag, func(protocol string, clients []interface{}) ([]interface{}, error) {
+		next := make([]interface{}, 0, len(clients))
+		found := false
+		for _, raw := range clients {
+			client, valid := raw.(map[string]interface{})
+			if !valid { return nil, errors.New("invalid client entry") }
+			if !strings.EqualFold(stringField(client, "email"), email) {
+				next = append(next, raw)
+				continue
+			}
+			if found { return nil, errors.New("duplicate client email in inbound") }
+			found = true
+			updated := make(map[string]interface{}, len(client)+len(updates))
+			for key, value := range client { updated[key] = value }
+			for key, value := range updates { updated[key] = value }
+			switch protocol {
+			case "vless", "vmess":
+				if id := stringField(updated, "id"); !uuidPattern.MatchString(id) { return nil, errors.New("client id must be a valid UUID for vless/vmess") }
+			case "trojan", "shadowsocks":
+				if stringField(updated, "password") == "" { return nil, fmt.Errorf("client password is required for %s", protocol) }
+			default:
+				return nil, errors.New("unsupported inbound protocol for client management")
+			}
+			next = append(next, updated)
+		}
+		if !found { return nil, os.ErrNotExist }
 		return next, nil
 	})
 }
