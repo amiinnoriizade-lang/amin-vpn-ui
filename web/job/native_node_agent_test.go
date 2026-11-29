@@ -55,7 +55,7 @@ func TestNativeAgentRequestsUseBearerAndExpectedRoutes(t *testing.T) {
 		}
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/inbounds":
-			_, _ = w.Write([]byte(`{"success":true,"obj":[{"tag":"test-inbound","port":10085,"protocol":"vless","settings":{"clients":[]}}]}`))
+			_, _ = w.Write([]byte(`{"success":true,"obj":[{"tag":"test-inbound","port":10085,"protocol":"vless","settings":{"clients":[{"email":"test-user","id":"00000000-0000-4000-8000-000000000001","expiryTime":1800000000}]}}]}`))
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/inbounds/test-inbound/clients":
 			body := make([]byte, r.ContentLength)
 			_, _ = r.Body.Read(body)
@@ -66,6 +66,13 @@ func TestNativeAgentRequestsUseBearerAndExpectedRoutes(t *testing.T) {
 			_, _ = w.Write([]byte(`{"success":true,"msg":"client created"}`))
 		case r.Method == http.MethodDelete && r.URL.Path == "/api/v1/inbounds/test-inbound/clients" && r.URL.Query().Get("email") == "test-user":
 			_, _ = w.Write([]byte(`{"success":true,"msg":"client deleted"}`))
+		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/inbounds/test-inbound/clients" && r.URL.Query().Get("email") == "test-user":
+			body := make([]byte, r.ContentLength)
+			_, _ = r.Body.Read(body)
+			if !strings.Contains(string(body), `"expiryTime":1800000000`) { t.Errorf("client update body = %s", body) }
+			_, _ = w.Write([]byte(`{"success":true,"msg":"client updated"}`))
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/stats":
+			_, _ = w.Write([]byte(`{"success":true,"obj":{"clients":[{"email":"test-user","up":123,"down":456}],"online":["test-user"]}}`))
 		default:
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.String())
 			http.Error(w, "unexpected route", http.StatusNotFound)
@@ -99,8 +106,18 @@ func TestNativeAgentRequestsUseBearerAndExpectedRoutes(t *testing.T) {
 	if err := NativeAgentDeleteClient(context.Background(), node, "test-inbound", "test-user"); err != nil {
 		t.Fatalf("delete client: %v", err)
 	}
-	if requests != 3 {
-		t.Fatalf("received %d requests, want 3", requests)
+	if err := NativeAgentUpdateClient(context.Background(), node, "test-inbound", "test-user", map[string]any{"email":"test-user","expiryTime":int64(1800000000)}); err != nil {
+		t.Fatalf("update client: %v", err)
+	}
+	hasExpiry, err := NativeAgentClientHasExpiry(context.Background(), node, "test-inbound", "test-user", 1800000000)
+	if err != nil || !hasExpiry { t.Fatalf("verify client expiry: matched=%v err=%v", hasExpiry, err) }
+	traffic, online, err := NativeAgentQueryStats(context.Background(), node)
+	if err != nil { t.Fatalf("query stats: %v", err) }
+	if traffic["test-user"].Up != 123 || traffic["test-user"].Down != 456 || !online["test-user"] {
+		t.Fatalf("unexpected stats response: traffic=%#v online=%#v", traffic, online)
+	}
+	if requests != 6 {
+		t.Fatalf("received %d requests, want 6", requests)
 	}
 }
 
