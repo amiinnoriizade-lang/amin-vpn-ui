@@ -640,6 +640,12 @@ func (a *NodeController) updateNodeClient(c *gin.Context) {
    if err=job.NativeAgentUpdateClient(ctx,n,tag,email,map[string]any{"email":email,"expiryTime":req.ExpiryTime});err!=nil {
     c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"تغییر انقضا در Inbound "+tag+" ناموفق بود: "+err.Error()}); return
    }
+   verified,verifyErr:=job.NativeAgentClientHasExpiry(ctx,n,tag,email,req.ExpiryTime)
+   if verifyErr!=nil || !verified {
+    message:="مقدار انقضا پس از ذخیره در Xray تأیید نشد"
+    if verifyErr!=nil { message+=": "+verifyErr.Error() }
+    c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":message+" ("+tag+")"}); return
+   }
   }
   if err=nodeDB().Model(&model.NodeClientSnapshot{}).Where("node_id = ? AND email = ?",n.Id,email).Updates(map[string]any{"expiry_time":req.ExpiryTime,"enable":true,"last_sync_at":time.Now().UnixMilli()}).Error;err!=nil {
    c.JSON(http.StatusInternalServerError,gin.H{"success":false,"msg":"تاریخ انقضا در Agent ذخیره شد اما بروزرسانی پنل ناموفق بود: "+err.Error()}); return
