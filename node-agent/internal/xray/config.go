@@ -882,6 +882,8 @@ func (m *ConfigManager) AddClient(tag string, client map[string]interface{}) err
 	if strings.TrimSpace(email) != email || strings.ContainsAny(email, " \t\r\n") {
 		return errors.New("client email must not contain whitespace")
 	}
+	restartService := false
+	for key := range updates { if key != "email" && key != "expiryTime" { restartService = true } }
 	return m.mutateClientsWithRestart(tag, restartService, func(protocol string, clients []interface{}) ([]interface{}, error) {
 		credentialKey := ""
 		switch protocol {
