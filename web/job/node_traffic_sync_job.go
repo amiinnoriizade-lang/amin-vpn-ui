@@ -246,8 +246,8 @@ func nodeSpeedDelta(previous map[string]nodeCounterSample, current map[string]*n
 
 // syncSSHNode mirrors the live Xray configuration into credential-free panel
 // snapshots. Direct SSH nodes have no remote panel API token, so they must never
-// enter nodeRequestBody (the Sanaei HTTP API path). Traffic/online counters remain
-// unavailable until the remote Xray StatsService integration is configured.
+// enter nodeRequestBody (the Sanaei HTTP API path). When Xray StatsService is
+// enabled, cumulative per-user counters and online users are read over SSH.
 func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample) (map[string]nodeCounterSample, []nodeClientDelta, []string, map[string]int64, error) {
  ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
  defer cancel()
