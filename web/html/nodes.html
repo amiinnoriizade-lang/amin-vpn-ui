@@ -81,7 +81,7 @@
           description="ساخت و حذف کاربر و تولید لینک اتصال پشتیبانی می‌شود. برای دریافت لینک، آدرس عمومی اتصال را در تنظیمات نود وارد کنید. محدودیت حجم، تاریخ انقضا و ویرایش کاربر هنوز در API Agent پیاده‌سازی نشده‌اند." style="margin-bottom:12px"/>
         <a-alert v-if="selectedNode.sshMode" type="info" show-icon
           message="مدیریت مستقیم Xray از طریق SSH"
-          description="Inboundهای زنده خوانده می‌شوند؛ ساخت و حذف دائمی کاربر فعلاً برای VLESS فعال است. سهمیه حجم، انقضا و ویرایش وضعیت کاربر هنوز پشتیبانی نمی‌شود." style="margin-bottom:12px"/>
+          description="Inboundهای زنده خوانده می‌شوند؛ ساخت و حذف دائمی کاربر VLESS و ویرایش تاریخ انقضا پشتیبانی می‌شود. سهمیه حجم و فعال/غیرفعال‌کردن کاربر هنوز پیاده‌سازی نشده است." style="margin-bottom:12px"/>
 
         <a-table :columns="inboundColumns" :data-source="nodeSnapshot.inbounds || []" :row-key="r => r.id" :pagination="false" :scroll="{x:700}" size="small">
           <template slot="inboundTag" slot-scope="text,ib">
@@ -98,6 +98,7 @@
             <a-tag :color="cl.enable ? 'green' : 'red'">[[ cl.enable ? 'فعال' : 'غیرفعال' ]]</a-tag>
           </template>
           <template slot="clientActions" slot-scope="text,cl">
+            <a-button v-if="selectedNode.sshMode" size="small" icon="edit" @click="openExpiryEdit(cl)">انقضا</a-button>
             <a-popconfirm title="این کاربر از تمام Inboundهای نود حذف شود؟" ok-text="حذف" cancel-text="انصراف" @confirm="deleteNodeClient(cl)">
               <a-button size="small" type="danger" icon="delete">حذف</a-button>
             </a-popconfirm>
@@ -148,6 +149,15 @@
     <a-form-model-item label="Flow" v-if="clientForm.protocol==='vless' && clientForm.mode==='existing'"><a-select v-model="clientForm.flow" allow-clear><a-select-option value="">بدون Flow</a-select-option><a-select-option value="xtls-rprx-vision">xtls-rprx-vision</a-select-option></a-select></a-form-model-item>
     <a-alert v-if="clientForm.mode==='existing' && !selectableInbounds.length" type="warning" show-icon message="Inbound قابل استفاده‌ای پیدا نشد؛ ابتدا فهرست را بروزرسانی کنید یا پورت جدید بسازید."/>
     <a-alert v-if="clientError" type="error" show-icon :message="clientError" style="margin-top:10px"/>
+  </a-form-model>
+</a-modal>
+<a-modal :visible="expiryModalVisible" title="ویرایش تاریخ انقضای کاربر SSH" :confirm-loading="expirySaving" @ok="saveExpiryEdit" @cancel="expiryModalVisible=false" ok-text="ذخیره" cancel-text="انصراف">
+  <p>کاربر: <b>[[ expiryForm.email ]]</b></p>
+  <a-form-model :model="expiryForm" :label-col="{span:7}" :wrapper-col="{span:17}">
+    <a-form-model-item label="روز نسبت به امروز">
+      <a-input-number v-model="expiryForm.days" :min="-36500" :max="36500" :step="1" style="width:100%"/>
+      <small>منفی = تاریخ گذشته؛ صفر = بدون انقضا</small>
+    </a-form-model-item>
   </a-form-model>
 </a-modal>
 <a-modal :visible="credentialModalVisible" title="اطلاعات اتصال کاربر جدید" @ok="credentialModalVisible=false" @cancel="credentialModalVisible=false" ok-text="بستن" :cancel-button-props="{style:{display:'none'}}">
@@ -317,7 +327,7 @@ const nodeColumns = [
 function emptyNode(){return {sshMode:false,sshUsername:'root',sshPort:22,sshPrivateKey:'',agentMode:false,name:'',remark:'',scheme:'https',address:'',publicAddress:'',port:2053,basePath:'',apiToken:'',enable:true,allowPrivateAddress:false,tlsVerifyMode:'system',pinnedCertSha256:'',inboundSyncMode:'all',inboundTags:'',outboundTag:'',guid:'',parentGuid:'',transitive:false};}
 const app = new Vue({
  delimiters:['[[',']]'], mixins:[MediaQueryMixin], el:'#app',
- data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless',days:0,totalGB:0}},
+ data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,expiryModalVisible:false,expirySaving:false,expiryForm:{email:'',days:0,expiryTime:0},clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless',days:0,totalGB:0}},
  computed:{
   selectableInbounds(){return (this.nodeSnapshot.inbounds||[]).filter(ib=>ib.enable!==false&&(this.selectedNode&&this.selectedNode.sshMode?String(ib.protocol||'').toLowerCase()==='vless':['vless','vmess','trojan'].includes(String(ib.protocol||'').toLowerCase())));}
  },
@@ -393,7 +403,9 @@ const app = new Vue({
   },
   async copyCreatedLink(){if(!this.createdLink)return;try{await navigator.clipboard.writeText(this.createdLink);this.$message.success('کانفیگ اتصال کپی شد');}catch(e){this.$message.warning('کپی خودکار در این مرورگر در دسترس نیست؛ متن کانفیگ را انتخاب و کپی کنید.');}},
   async copyCreatedCredential(){if(!this.createdCredential)return;try{await navigator.clipboard.writeText(this.createdCredential);this.$message.success('شناسه / رمز کپی شد');}catch(e){this.$message.warning('کپی خودکار در این مرورگر در دسترس نیست؛ متن را انتخاب و کپی کنید.');}},
-  async deleteNodeClient(cl){const r=await HttpUtil.post('/panel/api/nodes/clients/delete/'+this.selectedNode.id+'/'+encodeURIComponent(cl.email),{});if(r&&r.success){this.$message.success('کاربر از نود حذف شد');await this.showNode(this.selectedNode);}else this.$message.error((r&&r.msg)||'حذف کاربر ناموفق بود');},
+  openExpiryEdit(cl){const exp=Number(cl.expiryTime)||0;this.expiryForm={email:cl.email,expiryTime:exp,days:exp>0?Math.ceil((exp-Date.now())/86400000):0};this.expiryModalVisible=true;},
+   async saveExpiryEdit(){const days=Number(this.expiryForm.days);if(!Number.isInteger(days)||days < -36500||days>36500){this.$message.warning('تعداد روز نامعتبر است');return;}const expiryTime=days===0?0:Date.now()+days*86400000;this.expirySaving=true;try{const r=await HttpUtil.post('/panel/api/nodes/clients/update/'+this.selectedNode.id+'/'+encodeURIComponent(this.expiryForm.email),{totalBytes:0,expiryTime,enable:true});if(r&&r.success){this.$message.success('تاریخ انقضای کاربر به‌روزرسانی شد');this.expiryModalVisible=false;await this.showNode(this.selectedNode);}else this.$message.error((r&&r.msg)||'ویرایش انقضا ناموفق بود');}finally{this.expirySaving=false;}},
+   async deleteNodeClient(cl){const r=await HttpUtil.post('/panel/api/nodes/clients/delete/'+this.selectedNode.id+'/'+encodeURIComponent(cl.email),{});if(r&&r.success){this.$message.success('کاربر از نود حذف شد');await this.showNode(this.selectedNode);}else this.$message.error((r&&r.msg)||'حذف کاربر ناموفق بود');},
   async probe(n){this.probingId=n.id;const r=await HttpUtil.post('/panel/api/nodes/probe/'+n.id,{});this.probingId=null;if(r&&r.obj){const i=this.nodes.findIndex(x=>x.id===n.id);if(i>=0)this.$set(this.nodes,i,r.obj);}if(r&&r.success)this.$message.success('اتصال نود برقرار است');else this.$message.warning((r&&r.msg)||'اتصال نود برقرار نشد');},
   async setEnabled(n,v){const r=await HttpUtil.post('/panel/api/nodes/setEnable/'+n.id,{enable:v});if(r&&r.success){n.enable=v;this.$message.success(v?'نود فعال شد':'نود غیرفعال شد');}else await this.loadNodes();},
   removeNode(n){this.$confirm({title:'حذف نود',content:'نود «'+n.name+'» حذف شود؟',okText:'حذف',cancelText:'انصراف',class:themeSwitcher.currentTheme,onOk:async()=>{const r=await HttpUtil.post('/panel/api/nodes/del/'+n.id);if(r&&r.success){this.$message.success('نود حذف شد');await this.loadNodes();}}});}
