@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -174,7 +175,7 @@ func main() {
 	protected := http.NewServeMux()
 	protected.HandleFunc("/api/v1/capabilities", method(http.MethodGet, func(w http.ResponseWriter, r *http.Request) {
 		features := []string{"health", "system", "capabilities"}
-		if manager != nil { features = append(features, "inbounds.list", "inbounds.create", "inbounds.delete", "clients.create", "clients.update", "clients.delete") }
+		if manager != nil { features = append(features, "inbounds.list", "inbounds.create", "inbounds.delete", "clients.create", "clients.update", "clients.delete", "stats.read") }
 		writeJSON(w, http.StatusOK, envelope{Success: true, Obj: map[string]interface{}{
 			"agentVersion": "0.2.3", "xrayManagement": manager != nil, "features": features,
 			"protocols": []string{"vless", "vmess", "trojan", "shadowsocks"},
@@ -188,6 +189,18 @@ func main() {
 			"heapAllocBytes": m.HeapAlloc, "uptimeSeconds": int64(time.Since(started).Seconds()),
 			"requests": atomic.LoadUint64(&requests), "os": runtime.GOOS, "arch": runtime.GOARCH,
 		}})
+	}))
+
+	protected.HandleFunc("/api/v1/stats", method(http.MethodGet, func(w http.ResponseWriter, r *http.Request) {
+		if manager == nil {
+			writeJSON(w, http.StatusServiceUnavailable, envelope{Success: false, Msg: "Xray manager is unavailable"})
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		clients, online, err := manager.QueryClientStats(ctx)
+		if err != nil { writeJSON(w, http.StatusServiceUnavailable, envelope{Success: false, Msg: err.Error()}); return }
+		writeJSON(w, http.StatusOK, envelope{Success: true, Obj: map[string]interface{}{"clients": clients, "online": online}})
 	}))
 	protected.HandleFunc("/api/v1/inbounds", inboundAPI(manager))
 	protected.HandleFunc("/api/v1/inbounds/", inboundAPI(manager))
