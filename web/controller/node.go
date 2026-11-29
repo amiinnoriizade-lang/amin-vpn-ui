@@ -575,7 +575,33 @@ func validRemoteEmail(email string) bool {
 
 func (a *NodeController) updateNodeClient(c *gin.Context) {
  n,ok:=a.loadManageableNode(c); if !ok { return }
- if n.SSHMode { c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"ویرایش حجم، انقضا و وضعیت کاربر در حالت SSH هنوز پشتیبانی نمی‌شود"}); return }
+ if n.SSHMode {
+  email:=strings.ToLower(strings.TrimSpace(c.Param("email")))
+  if !validRemoteEmail(email) { c.JSON(http.StatusBadRequest,gin.H{"success":false,"msg":"invalid username"}); return }
+  var exists model.NodeClientSnapshot
+  if err:=nodeDB().Where("node_id = ? AND email = ?",n.Id,email).First(&exists).Error; err!=nil { c.JSON(http.StatusNotFound,gin.H{"success":false,"msg":"client not found in this node"}); return }
+  var req nodeClientMutation
+  if err:=c.ShouldBindJSON(&req); err!=nil || req.TotalBytes!=0 || !req.Enable || req.ExpiryTime<0 {
+   c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"در مدیریت SSH فعلاً فقط تغییر تاریخ انقضای کاربر VLESS پشتیبانی می‌شود؛ حجم باید نامحدود و وضعیت کاربر فعال باشد."}); return
+  }
+  ctx,cancel:=context.WithTimeout(c.Request.Context(),30*time.Second); defer cancel()
+  inbounds,err:=job.SSHNodeListInbounds(ctx,n)
+  if err!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"خواندن Inboundهای زنده Xray ناموفق بود: "+err.Error()}); return }
+  matches:=make([]string,0,1)
+  for _,ib:=range inbounds {
+   if !strings.EqualFold(ib.Protocol,"vless") { continue }
+   var settings struct { Clients []map[string]any `json:"clients"` }
+   if len(ib.Settings)>0 { if err=json.Unmarshal(ib.Settings,&settings); err!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"ساختار کاربران Inbound نامعتبر است"}); return } }
+   for _,cl:=range settings.Clients {
+    if strings.EqualFold(strings.TrimSpace(fmt.Sprint(cl["email"])),email) { matches=append(matches,ib.Tag) }
+   }
+  }
+  if len(matches)!=1 { c.JSON(http.StatusConflict,gin.H{"success":false,"msg":"برای تغییر انقضا باید کاربر دقیقاً در یک Inbound زنده VLESS پیدا شود؛ ابتدا فهرست نود را همگام کنید."}); return }
+  if err=job.SSHNodeSetVLESSClientExpiry(ctx,n,matches[0],email,req.ExpiryTime); err!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"ذخیره تاریخ انقضا در config.json ناموفق بود: "+err.Error()}); return }
+  if err=syncSSHNodeSnapshots(ctx,n); err!=nil { c.JSON(http.StatusInternalServerError,gin.H{"success":false,"msg":"تاریخ انقضا ذخیره شد اما همگام‌سازی پنل ناموفق بود: "+err.Error()}); return }
+  c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"email":email,"expiryTime":req.ExpiryTime}})
+  return
+ }
  if n.AgentMode { c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"client update is not yet supported by the current AMIN Node Agent API"}); return }
  email:=strings.ToLower(strings.TrimSpace(c.Param("email")))
  if !validRemoteEmail(email) { c.JSON(http.StatusBadRequest,gin.H{"success":false,"msg":"invalid username"}); return }
