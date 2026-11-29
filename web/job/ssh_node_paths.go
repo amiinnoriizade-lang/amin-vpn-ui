@@ -36,10 +36,10 @@ try:
             raw=result.stdout.strip()
             break
     argv=[]
-    match=re.search(r"argv\\[\\]=(.*?)(?:\\s*;\\s*|})",raw)
+    match=re.search(r"argv\[\]=(.*?)(?:\s*;\s*|})",raw)
     if match:
         argv=shlex.split(match.group(1))
-    path_match=re.search(r"(?:^|[;{]\\s*)path=([^ ;]+)",raw)
+    path_match=re.search(r"(?:^|[;{]\s*)path=([^ ;]+)",raw)
     binary=path_match.group(1) if path_match else (argv[0] if argv else "")
     if binary and not os.path.isabs(binary):
         binary=shutil.which(binary) or ""
