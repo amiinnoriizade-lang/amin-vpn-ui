@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -25,6 +26,7 @@ type ConfigManager struct {
 	Path       string
 	XrayBinary string
 	Service    string
+	StatsAPIAddress string
 	mu         sync.Mutex
 }
 
@@ -47,6 +49,8 @@ func NewConfigManager() (*ConfigManager, error) {
 	if bin == "" {
 		bin = "/usr/local/bin/xray"
 	}
+	statsAddr := strings.TrimSpace(os.Getenv("AMIN_XRAY_API_ADDR"))
+	if statsAddr == "" { statsAddr = "127.0.0.1:10087" }
 	service := strings.TrimSpace(os.Getenv("AMIN_XRAY_SERVICE"))
 	if service == "" {
 		service = "xray"
@@ -57,7 +61,7 @@ func NewConfigManager() (*ConfigManager, error) {
 	if !serviceNamePattern.MatchString(service) {
 		return nil, errors.New("invalid Xray systemd service name")
 	}
-	return &ConfigManager{Path: filepath.Clean(path), XrayBinary: filepath.Clean(bin), Service: service}, nil
+	return &ConfigManager{Path: filepath.Clean(path), XrayBinary: filepath.Clean(bin), Service: service, StatsAPIAddress: statsAddr}, nil
 }
 
 func (m *ConfigManager) read() (map[string]interface{}, error) {
@@ -496,4 +500,58 @@ func (m *ConfigManager) UpdateClient(tag, email string, updates map[string]inter
 		if !found { return nil, os.ErrNotExist }
 		return next, nil
 	})
+}
+
+
+// ClientTraffic contains cumulative Xray per-user traffic counters.
+type ClientTraffic struct {
+	Email string `json:"email"`
+	Up int64 `json:"up"`
+	Down int64 `json:"down"`
+}
+
+// parseXrayStats parses the JSON emitted by "xray api statsquery".
+func parseXrayStats(raw []byte) ([]ClientTraffic, []string, error) {
+	var response struct {
+		Stat []struct {
+			Name string `json:"name"`
+			Value json.RawMessage `json:"value"`
+		} `json:"stat"`
+	}
+	if err := json.Unmarshal(raw, &response); err != nil { return nil, nil, fmt.Errorf("decode Xray stats response: %w", err) }
+	byEmail := make(map[string]*ClientTraffic)
+	online := make(map[string]bool)
+	for _, item := range response.Stat {
+		parts := strings.Split(item.Name, ">>>")
+		if len(parts) < 3 || parts[0] != "user" || strings.TrimSpace(parts[1]) == "" { continue }
+		email := strings.ToLower(strings.TrimSpace(parts[1]))
+		valueText := strings.Trim(strings.TrimSpace(string(item.Value)), "\"")
+		value, err := strconv.ParseInt(valueText, 10, 64)
+		if err != nil { continue }
+		if len(parts) >= 4 && parts[2] == "traffic" {
+			client := byEmail[email]
+			if client == nil { client = &ClientTraffic{Email: email}; byEmail[email] = client }
+			switch parts[3] { case "uplink": client.Up = value; case "downlink": client.Down = value }
+		} else if parts[2] == "online" && value > 0 {
+			online[email] = true
+		}
+	}
+	clients := make([]ClientTraffic, 0, len(byEmail))
+	for _, client := range byEmail { clients = append(clients, *client) }
+	onlineEmails := make([]string, 0, len(online))
+	for email := range online { onlineEmails = append(onlineEmails, email) }
+	return clients, onlineEmails, nil
+}
+
+// QueryClientStats reads cumulative per-user counters from the local Xray
+// StatsService via the Xray CLI. The API remains loopback-only on the node.
+func (m *ConfigManager) QueryClientStats(ctx context.Context) ([]ClientTraffic, []string, error) {
+	addr := strings.TrimSpace(m.StatsAPIAddress)
+	if addr == "" { addr = "127.0.0.1:10087" }
+	cmd := exec.CommandContext(ctx, m.XrayBinary, "api", "statsquery", "--server="+addr, "-pattern", "^user>>>")
+	output, err := cmd.CombinedOutput()
+	if err != nil { return nil, nil, fmt.Errorf("query Xray StatsService at %s: %s", addr, strings.TrimSpace(string(output))) }
+	clients, online, err := parseXrayStats(output)
+	if err != nil { return nil, nil, err }
+	return clients, online, nil
 }
