@@ -188,6 +188,29 @@ func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, 
  defer cancel()
  inbounds,err:=NativeAgentListInbounds(ctx,n)
  if err!=nil { return nil,nil,nil,fmt.Errorf("fetch AMIN Agent inbounds: %w",err) }
+ // Xray ignores the panel-owned expiryTime field. Enforce it here by deleting
+ // expired clients through the authenticated Agent API, then re-read live config.
+ expiredRemoved := false
+ for _, inbound := range inbounds {
+  var settings nativeAgentSettings
+  if len(inbound.Settings)>0 {
+   if decodeErr:=json.Unmarshal(inbound.Settings,&settings);decodeErr!=nil {
+    return nil,nil,nil,fmt.Errorf("decode clients for expiry in inbound %s: %w",inbound.Tag,decodeErr)
+   }
+  }
+  for _, client := range settings.Clients {
+   email:=strings.TrimSpace(client.Email)
+   if email=="" || client.ExpiryTime<=0 || client.ExpiryTime>now { continue }
+   if deleteErr:=NativeAgentDeleteClient(ctx,n,inbound.Tag,email);deleteErr!=nil {
+    return nil,nil,nil,fmt.Errorf("expire native client %s on inbound %s: %w",email,inbound.Tag,deleteErr)
+   }
+   expiredRemoved=true
+  }
+ }
+ if expiredRemoved {
+  inbounds,err=NativeAgentListInbounds(ctx,n)
+  if err!=nil { return nil,nil,nil,fmt.Errorf("re-read AMIN Agent inbounds after expiry cleanup: %w",err) }
+ }
  rows:=make([]model.NodeInboundSnapshot,0,len(inbounds))
  clients:=make(map[string]*model.NodeClientSnapshot)
  ids:=make(map[int]string,len(inbounds))
