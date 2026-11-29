@@ -23,10 +23,17 @@ func SSHNodeConfigFromModel(n model.Node) (SSHNodeConfig,error) {
 // candidate with xray -test before replacing the active file. The remote Python
 // program is constant; all user data is delivered as JSON on stdin.
 func SSHNodePersistVLESSClient(ctx context.Context,n model.Node,tag,email,id,flow string,add bool) error {
+ return SSHNodePersistVLESSClientWithExpiry(ctx,n,tag,email,id,flow,0,add)
+}
+
+// SSHNodePersistVLESSClientWithExpiry stores expiry metadata alongside the
+// VLESS client. Xray ignores this panel-owned field; the panel's SSH sync job
+// enforces it by removing the client from both live Xray and config.json.
+func SSHNodePersistVLESSClientWithExpiry(ctx context.Context,n model.Node,tag,email,id,flow string,expiryTime int64,add bool) error {
 	if !n.SSHMode { return fmt.Errorf("node is not configured for direct SSH") }
 	tag,email,id=strings.TrimSpace(tag),strings.TrimSpace(email),strings.TrimSpace(id)
 	if tag=="" || email=="" || (add && id=="") { return fmt.Errorf("inbound tag and email are required; UUID is required when adding") }
-	payload,err:=json.Marshal(map[string]any{"tag":tag,"email":email,"id":id,"flow":flow,"add":add})
+	payload,err:=json.Marshal(map[string]any{"tag":tag,"email":email,"id":id,"flow":flow,"expiryTime":expiryTime,"add":add})
 	if err!=nil { return err }
 	cfg,err:=SSHNodeConfigFromModel(n)
 	if err!=nil { return err }
@@ -47,6 +54,7 @@ try:
         if any(str(c.get("email","")).lower()==email.lower() for c in clients): raise RuntimeError("client email already exists in inbound")
         item={"id":req["id"],"email":email}
         if req.get("flow"): item["flow"]=req["flow"]
+        if req.get("expiryTime",0)>0: item["expiryTime"]=req["expiryTime"]
         clients.append(item)
     else:
         before=len(clients)
