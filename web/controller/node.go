@@ -612,7 +612,38 @@ func (a *NodeController) updateNodeClient(c *gin.Context) {
   c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"email":email,"expiryTime":req.ExpiryTime}})
   return
  }
- if n.AgentMode { c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"client update is not yet supported by the current AMIN Node Agent API"}); return }
+ if n.AgentMode {
+  email:=strings.ToLower(strings.TrimSpace(c.Param("email")))
+  if !validRemoteEmail(email) { c.JSON(http.StatusBadRequest,gin.H{"success":false,"msg":"invalid username"}); return }
+  var req nodeClientMutation
+  if err:=c.ShouldBindJSON(&req); err!=nil || req.TotalBytes!=0 || !req.Enable || req.ExpiryTime<0 {
+   c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"در نود Agent فعلاً فقط تغییر تاریخ انقضای کاربر با حجم نامحدود و وضعیت فعال پشتیبانی می‌شود."}); return
+  }
+  ctx,cancel:=context.WithTimeout(c.Request.Context(),25*time.Second); defer cancel()
+  inbounds,err:=job.NativeAgentListInbounds(ctx,n)
+  if err!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"خواندن کاربران زنده Agent ناموفق بود: "+err.Error()}); return }
+  matches:=make([]string,0,1)
+  for _,ib:=range inbounds {
+   var settings struct { Clients []struct { Email string `json:"email"` } `json:"clients"` }
+   if len(ib.Settings)>0 {
+    if decodeErr:=json.Unmarshal(ib.Settings,&settings);decodeErr!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"ساختار کاربران Inbound نامعتبر است"}); return }
+   }
+   for _,client:=range settings.Clients {
+    if strings.EqualFold(strings.TrimSpace(client.Email),email) { matches=append(matches,ib.Tag); break }
+   }
+  }
+  if len(matches)==0 { c.JSON(http.StatusNotFound,gin.H{"success":false,"msg":"کاربر در نود Agent پیدا نشد"}); return }
+  for _,tag:=range matches {
+   if err=job.NativeAgentUpdateClient(ctx,n,tag,email,map[string]any{"email":email,"expiryTime":req.ExpiryTime});err!=nil {
+    c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"تغییر انقضا در Inbound "+tag+" ناموفق بود: "+err.Error()}); return
+   }
+  }
+  if err=nodeDB().Model(&model.NodeClientSnapshot{}).Where("node_id = ? AND email = ?",n.Id,email).Updates(map[string]any{"expiry_time":req.ExpiryTime,"enable":true,"last_sync_at":time.Now().UnixMilli()}).Error;err!=nil {
+   c.JSON(http.StatusInternalServerError,gin.H{"success":false,"msg":"تاریخ انقضا در Agent ذخیره شد اما بروزرسانی پنل ناموفق بود: "+err.Error()}); return
+  }
+  c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"email":email,"expiryTime":req.ExpiryTime,"updatedIn":matches}})
+  return
+ }
  email:=strings.ToLower(strings.TrimSpace(c.Param("email")))
  if !validRemoteEmail(email) { c.JSON(http.StatusBadRequest,gin.H{"success":false,"msg":"invalid username"}); return }
  var exists model.NodeClientSnapshot
