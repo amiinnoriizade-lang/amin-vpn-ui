@@ -34,7 +34,7 @@
           </template>
           <template slot="nodeStatus" slot-scope="text,n">
             <a-tag :color="statusColor(n)">[[ statusText(n) ]]</a-tag>
-            <div v-if="n.latencyMs" style="font-size:11px;color:var(--muted)">[[ n.latencyMs ]] ms</div>
+            <div v-if="n.latencyMs" style="font-size:11px;color:var(--muted)">TCP [[ n.latencyMs ]] ms</div>
           </template>
           <template slot="nodeMetrics" slot-scope="text,n">
             <div v-if="!n.agentMode">CPU: [[ Number(n.cpuPct || 0).toFixed(1) ]]%</div>
@@ -303,6 +303,7 @@ const nodeClientColumns = [
  {title:'نام کاربری',dataIndex:'email',key:'email'},
  {title:'وضعیت',key:'enable',scopedSlots:{customRender:'clientEnabled'},width:100},
  {title:'حجم مصرفی',customRender:(v,r)=>((Number(r.up||0)+Number(r.down||0))/1073741824).toFixed(3)+' GB',width:120},
+ {title:'انقضا',customRender:(v,r)=>Number(r.expiryTime)>0?new Date(Number(r.expiryTime)).toLocaleString():'بدون انقضا',width:150},
  {title:'عملیات',key:'actions',scopedSlots:{customRender:'clientActions'},width:100}
 ];
 const nodeColumns = [
