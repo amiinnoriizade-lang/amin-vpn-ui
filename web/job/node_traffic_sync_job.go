@@ -270,6 +270,7 @@ func syncSSHNode(n model.Node, now int64) ([]nodeClientDelta, []string, map[stri
    email:=strings.ToLower(strings.TrimSpace(fmt.Sprint(client["email"])))
    id:=strings.TrimSpace(fmt.Sprint(client["id"]))
    flow:=strings.TrimSpace(fmt.Sprint(client["flow"]))
+   if flow=="<nil>" { flow="" }
    if !ok || expiry<=0 || int64(expiry)>now || email=="" || email=="<nil>" { continue }
    if id=="" || id=="<nil>" { return nil,nil,nil,fmt.Errorf("expired VLESS user %s has no UUID; refusing unsafe automatic removal",email) }
    if removeErr:=SSHXrayRemoveClient(ctx,sshCfg,ib.Tag,email);removeErr!=nil { return nil,nil,nil,fmt.Errorf("remove expired user %s from live Xray: %w",email,removeErr) }
