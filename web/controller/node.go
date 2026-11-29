@@ -278,8 +278,10 @@ func (a *NodeController) createClient(c *gin.Context) {
 
  if n.SSHMode {
   if req.CreateInbound { c.JSON(http.StatusBadRequest,gin.H{"success":false,"msg":"ساخت Inbound جدید از طریق SSH هنوز پشتیبانی نمی‌شود؛ یک Inbound موجود را انتخاب کنید"}); return }
-  if req.TotalGB!=0 || req.Months!=0 || req.Days!=0 { c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"مدیریت SSH فعلاً فقط حساب نامحدود و بدون انقضا را پشتیبانی می‌کند"}); return }
+  if req.TotalGB!=0 { c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"محدودیت حجم در نود SSH هنوز فعال نشده است؛ برای جلوگیری از نمایش سهمیه غیرواقعی، فعلاً حجم باید نامحدود باشد."}); return }
   if protocol!="vless" { c.JSON(http.StatusNotImplemented,gin.H{"success":false,"msg":"در حالت SSH فعلاً فقط Inboundهای VLESS پشتیبانی می‌شوند"}); return }
+  expiryTime:=int64(0)
+  if req.Days>0 { expiryTime=time.Now().AddDate(0,0,req.Days).UnixMilli() } else if req.Months>0 { expiryTime=time.Now().AddDate(0,req.Months,0).UnixMilli() }
   ctx,cancel:=context.WithTimeout(c.Request.Context(),30*time.Second); defer cancel()
   liveInbounds,liveErr:=job.SSHNodeListInbounds(ctx,n)
   if liveErr!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"خواندن Inboundهای زنده Xray ناموفق بود: "+liveErr.Error()}); return }
@@ -293,14 +295,14 @@ func (a *NodeController) createClient(c *gin.Context) {
   sshCfg,cfgErr:=job.SSHNodeConfigFromModel(n)
   if cfgErr!=nil { c.JSON(http.StatusInternalServerError,gin.H{"success":false,"msg":cfgErr.Error()}); return }
   if err=job.SSHXrayAddVLESSClient(ctx,sshCfg,selected.Tag,req.Email,clientID,req.Flow);err!=nil { c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"Xray کاربر را نپذیرفت: "+err.Error()}); return }
-  if err=job.SSHNodePersistVLESSClient(ctx,n,selected.Tag,req.Email,clientID,req.Flow,true);err!=nil {
+  if err=job.SSHNodePersistVLESSClientWithExpiry(ctx,n,selected.Tag,req.Email,clientID,req.Flow,expiryTime,true);err!=nil {
    rollbackErr:=job.SSHXrayRemoveClient(ctx,sshCfg,selected.Tag,req.Email)
    msg:="ذخیره دائمی کاربر در config.json ناموفق بود: "+err.Error()
    if rollbackErr!=nil { msg+="؛ حذف کاربر از حافظه Xray نیز ناموفق بود: "+rollbackErr.Error() }
    c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":msg}); return
   }
   if err=syncSSHNodeSnapshots(ctx,n);err!=nil { c.JSON(http.StatusInternalServerError,gin.H{"success":false,"msg":"کاربر ساخته و در config ذخیره شد، اما بروزرسانی فهرست پنل ناموفق بود: "+err.Error()}); return }
-  c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"nodeId":id,"inboundId":inbound.RemoteID,"inbound":selected.Tag,"protocol":"vless","port":selected.Port,"email":req.Email,"id":clientID,"credential":clientID}})
+  c.JSON(http.StatusOK,gin.H{"success":true,"obj":gin.H{"nodeId":id,"inboundId":inbound.RemoteID,"inbound":selected.Tag,"protocol":"vless","port":selected.Port,"email":req.Email,"id":clientID,"credential":clientID,"expiryTime":expiryTime,"totalGB":int64(0)}})
   return
  }
 
