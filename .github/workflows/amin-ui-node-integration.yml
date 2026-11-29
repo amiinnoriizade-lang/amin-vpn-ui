@@ -11,6 +11,7 @@ on:
       - "web/job/node*.go"
       - "web/job/ssh*.go"
       - "web/html/nodes.html"
+      - "node-agent/**"
       - "config/version"
       - ".github/workflows/amin-ui-node-integration.yml"
   pull_request:
@@ -43,8 +44,13 @@ jobs:
         run: |
           mkdir -p backend/bin corebundle/core
           touch backend/bin/.gitkeep corebundle/core/.gitkeep
-      - name: Compile all packages
+      - name: Compile all panel packages
         run: go build ./...
+      - name: Test and compile standalone Node Agent
+        working-directory: node-agent
+        run: |
+          go test -race ./...
+          go build ./...
       - name: Race-test node integration and model packages
         run: go test -race ./web/job ./database/model
       - name: Prepare controller test log directory
