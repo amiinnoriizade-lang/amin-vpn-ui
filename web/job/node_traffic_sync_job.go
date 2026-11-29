@@ -262,9 +262,19 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
  // enabled, retain configuration snapshots and leave traffic/online values zero.
  statsByEmail := make(map[string]SSHXrayClientStats)
  onlineByEmail := make(map[string]bool)
+ statsAvailable := false
  if queriedStats, queriedOnline, statsErr := SSHXrayQueryClientStats(ctx, sshCfg); statsErr == nil {
-  statsByEmail, onlineByEmail = queriedStats, queriedOnline
+  statsByEmail, onlineByEmail, statsAvailable = queriedStats, queriedOnline, true
  }
+
+ // Preserve cumulative counters and last-online timestamps when the remote
+ // StatsService is unavailable, rather than replacing good data with zeroes.
+ previousClients := make(map[string]model.NodeClientSnapshot)
+ var oldSnapshots []model.NodeClientSnapshot
+ if err := database.GetDB().Where("node_id = ?", n.Id).Find(&oldSnapshots).Error; err != nil {
+  return nil,nil,nil,nil,fmt.Errorf("read previous SSH client snapshots: %w", err)
+ }
+ for _, old := range oldSnapshots { previousClients[strings.ToLower(strings.TrimSpace(old.Email))] = old }
 
  expiredRemoved := false
  for _, ib := range inbounds {
@@ -319,8 +329,15 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
    aggregate:=clients[email]
    if aggregate==nil { aggregate=&nodeClientAggregate{Enable:enabled}; clients[email]=aggregate } else { aggregate.Enable=aggregate.Enable||enabled }
    if expiry,ok:=client["expiryTime"].(float64);ok && int64(expiry)>aggregate.ExpiryTime { aggregate.ExpiryTime=int64(expiry) }
-   if stats,ok:=statsByEmail[email];ok { aggregate.Up=stats.Up; aggregate.Down=stats.Down }
-   if onlineByEmail[email] { aggregate.Online=true; aggregate.LastOnline=now }
+   if statsAvailable {
+    if stats,ok:=statsByEmail[email];ok { aggregate.Up=stats.Up; aggregate.Down=stats.Down }
+   } else if old,ok:=previousClients[email];ok {
+    aggregate.Up,aggregate.Down=old.Up,old.Down
+   }
+   if onlineByEmail[email] { aggregate.Online=true; aggregate.LastOnline=now
+   } else if old,ok:=previousClients[email];ok && old.LastOnline>aggregate.LastOnline {
+    aggregate.LastOnline=old.LastOnline
+   }
   }
  }
  clientRows:=make([]model.NodeClientSnapshot,0,len(clients))
@@ -343,10 +360,10 @@ func syncSSHNode(n model.Node, now int64, previous map[string]nodeCounterSample)
  if err!=nil { return nil,nil,nil,nil,err }
  next, deltas := nodeSpeedDelta(previous, clients, now)
  onlineEmails := make([]string, 0, len(onlineByEmail))
- lastOnline := make(map[string]int64, len(onlineByEmail))
- for email := range onlineByEmail {
-  onlineEmails = append(onlineEmails, email)
-  lastOnline[email] = now
+ lastOnline := make(map[string]int64, len(clients))
+ for email, client := range clients {
+  if onlineByEmail[email] { onlineEmails = append(onlineEmails, email) }
+  if client.LastOnline > 0 { lastOnline[email] = client.LastOnline }
  }
  return next, deltas, onlineEmails, lastOnline, nil
 }
