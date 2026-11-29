@@ -104,3 +104,45 @@ func TestPreserveFileMetadata(t *testing.T) {
 		t.Fatalf("ownership not preserved: got %d:%d want %d:%d", have.Uid, have.Gid, want.Uid, want.Gid)
 	}
 }
+
+
+func TestUpdateClientPreservesCredentialsAndWritesExpiryMetadata(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	original := map[string]interface{}{"inbounds": []interface{}{
+		map[string]interface{}{"tag":"edge","protocol":"vless","settings":map[string]interface{}{"clients":[]interface{}{
+			map[string]interface{}{"email":"amin-user","id":"00000000-0000-4000-8000-000000000001","flow":"xtls-rprx-vision"},
+		}}},
+	}}
+	data, err := json.Marshal(original)
+	if err != nil { t.Fatal(err) }
+	if err := os.WriteFile(path, data, 0600); err != nil { t.Fatal(err) }
+	binDir := filepath.Join(dir, "bin")
+	if err := os.Mkdir(binDir, 0700); err != nil { t.Fatal(err) }
+	for _, name := range []string{"xray", "systemctl"} {
+		script := filepath.Join(binDir, name)
+		if err := os.WriteFile(script, []byte("#!/bin/sh\\nexit 0\\n"), 0700); err != nil { t.Fatal(err) }
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	m := &ConfigManager{Path:path, XrayBinary:filepath.Join(binDir,"xray"), Service:"xray"}
+	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"email":"amin-user","expiryTime":float64(1800000000000)}); err != nil { t.Fatal(err) }
+	got, err := m.ListInbounds()
+	if err != nil { t.Fatal(err) }
+	settings := got[0]["settings"].(map[string]interface{})
+	clients := settings["clients"].([]interface{})
+	client := clients[0].(map[string]interface{})
+	if client["id"] != "00000000-0000-4000-8000-000000000001" { t.Fatalf("credential was not preserved: %#v", client) }
+	if client["flow"] != "xtls-rprx-vision" { t.Fatalf("flow was not preserved: %#v", client) }
+	if client["expiryTime"] != float64(1800000000000) { t.Fatalf("expiry metadata missing: %#v", client) }
+}
+
+func TestUpdateClientRejectsCredentialMutationAndUnknownFields(t *testing.T) {
+	m := testManager(t, map[string]interface{}{"inbounds": []interface{}{
+		map[string]interface{}{"tag":"edge","protocol":"vless","settings":map[string]interface{}{"clients":[]interface{}{
+			map[string]interface{}{"email":"amin-user","id":"00000000-0000-4000-8000-000000000001"},
+		}}},
+	}})
+	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"email":"other-user"}); err == nil { t.Fatal("expected email mutation to be rejected") }
+	if err := m.UpdateClient("edge","amin-user",map[string]interface{}{"enable":false}); err == nil { t.Fatal("expected unsupported enable field to be rejected") }
+	if err := m.UpdateClient("edge","missing-user",map[string]interface{}{"expiryTime":float64(1000)}); !errors.Is(err, os.ErrNotExist) { t.Fatalf("expected missing client error, got %v", err) }
+}
