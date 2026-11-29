@@ -208,6 +208,14 @@ func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, 
  for _,client:=range clients { clientRows=append(clientRows,*client) }
  db:=database.GetDB()
  err=db.Transaction(func(tx *gorm.DB) error {
+  // Native Agent sync currently returns configuration but no cumulative traffic.
+  // Keep the last known counters/online timestamps instead of resetting them
+  // to zero on every five-second configuration refresh.
+  var previous []model.NodeClientSnapshot
+  if e:=tx.Where("node_id = ?",n.Id).Find(&previous).Error;e!=nil{return e}
+  previousByEmail:=make(map[string]model.NodeClientSnapshot,len(previous))
+  for _,old:=range previous { previousByEmail[strings.ToLower(strings.TrimSpace(old.Email))]=old }
+  clientRows=preserveNodeClientSnapshot(previousByEmail,clientRows)
   if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeInboundSnapshot{}).Error;e!=nil{return e}
   if e:=tx.Where("node_id = ?",n.Id).Delete(&model.NodeClientSnapshot{}).Error;e!=nil{return e}
   if len(rows)>0 { if e:=tx.CreateInBatches(&rows,100).Error;e!=nil{return e} }
@@ -218,6 +226,21 @@ func syncNativeAgentNode(n model.Node, now int64) ([]nodeClientDelta, []string, 
  })
  if err!=nil { return nil,nil,nil,err }
  return []nodeClientDelta{},[]string{},map[string]int64{},nil
+}
+
+
+func preserveNodeClientSnapshot(previous map[string]model.NodeClientSnapshot, current []model.NodeClientSnapshot) []model.NodeClientSnapshot {
+ for i := range current {
+  key := strings.ToLower(strings.TrimSpace(current[i].Email))
+  if old, ok := previous[key]; ok {
+   current[i].Up = old.Up
+   current[i].Down = old.Down
+   current[i].Total = old.Total
+   current[i].Online = old.Online
+   current[i].LastOnline = old.LastOnline
+  }
+ }
+ return current
 }
 
 func probeNativeAgentNode(n model.Node) map[string]any {
