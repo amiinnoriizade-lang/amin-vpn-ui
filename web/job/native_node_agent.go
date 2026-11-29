@@ -176,6 +176,23 @@ func NativeAgentInboundHasClient(ctx context.Context, n model.Node, tag, email s
  return false, fmt.Errorf("inbound %q is no longer present on AMIN Agent", tag)
 }
 
+func NativeAgentClientHasExpiry(ctx context.Context, n model.Node, tag, email string, expiryTime int64) (bool, error) {
+ inbounds,err:=NativeAgentListInbounds(ctx,n)
+ if err!=nil { return false,fmt.Errorf("verify AMIN Agent client expiry: %w",err) }
+ for _,inbound:=range inbounds {
+  if inbound.Tag!=tag { continue }
+  var settings nativeAgentSettings
+  if len(inbound.Settings)>0 {
+   if err:=json.Unmarshal(inbound.Settings,&settings);err!=nil { return false,fmt.Errorf("decode clients for inbound %s: %w",tag,err) }
+  }
+  for _,client:=range settings.Clients {
+   if strings.EqualFold(strings.TrimSpace(client.Email),strings.TrimSpace(email)) { return client.ExpiryTime==expiryTime,nil }
+  }
+  return false,nil
+ }
+ return false,fmt.Errorf("inbound %q is no longer present on AMIN Agent",tag)
+}
+
 func NativeAgentDeleteClient(ctx context.Context, n model.Node, tag, email string) error {
  if strings.TrimSpace(tag)=="" || strings.TrimSpace(email)=="" { return fmt.Errorf("inbound tag and client email are required") }
  endpoint := "api/v1/inbounds/" + url.PathEscape(tag) + "/clients?email=" + url.QueryEscape(email)
