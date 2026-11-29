@@ -85,3 +85,52 @@ except Exception as e:
 	if err!=nil { return fmt.Errorf("persist VLESS client in Xray config: %w",err) }
 	return nil
 }
+
+// SSHNodeSetVLESSClientExpiry changes only the panel-owned expiryTime field.
+// It preserves the complete client object and validates the candidate Xray
+// configuration before atomically replacing the file.
+func SSHNodeSetVLESSClientExpiry(ctx context.Context, n model.Node, tag, email string, expiryTime int64) error {
+	if !n.SSHMode { return fmt.Errorf("node is not configured for direct SSH") }
+	tag, email = strings.TrimSpace(tag), strings.TrimSpace(email)
+	if tag == "" || email == "" || expiryTime < 0 { return fmt.Errorf("inbound tag, email and a non-negative expiry are required") }
+	payload, err := json.Marshal(map[string]any{"tag":tag,"email":email,"expiryTime":expiryTime})
+	if err != nil { return err }
+	cfg, err := SSHNodeConfigFromModel(n)
+	if err != nil { return err }
+	const script = `import json, os, sys, tempfile, shutil, subprocess, time
+p="/usr/local/etc/xray/config.json"
+xray="/usr/local/bin/xray"
+try:
+    req=json.load(sys.stdin)
+    with open(p,"r",encoding="utf-8") as f: config=json.load(f)
+    matches=[i for i in config.get("inbounds",[]) if i.get("tag")==req["tag"]]
+    if len(matches)!=1: raise RuntimeError("inbound tag was not found uniquely")
+    inbound=matches[0]
+    if str(inbound.get("protocol","")).lower()!="vless": raise RuntimeError("only VLESS clients are supported")
+    clients=(inbound.get("settings") or {}).get("clients") or []
+    found=[c for c in clients if str(c.get("email","")).lower()==req["email"].lower()]
+    if len(found)!=1: raise RuntimeError("client email was not found uniquely in inbound")
+    if req["expiryTime"]>0: found[0]["expiryTime"]=req["expiryTime"]
+    else: found[0].pop("expiryTime",None)
+    directory=os.path.dirname(p)
+    fd,tmp=tempfile.mkstemp(prefix=".amin-xray-",suffix=".json",dir=directory)
+    os.close(fd)
+    try:
+        with open(tmp,"w",encoding="utf-8") as f:
+            json.dump(config,f,ensure_ascii=False,indent=2); f.write("\\n")
+        shutil.copystat(p,tmp)
+        check=subprocess.run([xray,"run","-test","-config",tmp],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=20)
+        if check.returncode!=0: raise RuntimeError("Xray config validation failed: "+check.stdout[-1500:])
+        backup=p+".bak-aminui-"+time.strftime("%Y%m%d-%H%M%S")
+        shutil.copy2(p,backup)
+        os.replace(tmp,p)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+    print("OK")
+except Exception as e:
+    print(str(e),file=sys.stderr); sys.exit(1)
+`
+	command := "python3 -c '"+strings.ReplaceAll(script,"'","'\\''")+"'"
+	if _, err = RunSSHNodeCommandInput(cfg, command, payload); err != nil { return fmt.Errorf("update VLESS expiry in Xray config: %w", err) }
+	return nil
+}
