@@ -136,6 +136,7 @@ func nodeRequestBody(ctx context.Context, n model.Node, method, endpoint string,
  }
  requestTimeout := nodeTrafficRequestTimeout
  if body != nil { requestTimeout = 12 * time.Second }
+ if strings.HasSuffix(strings.TrimRight(endpoint, "/"), "/stats") { requestTimeout = 10 * time.Second }
  reqCtx, cancel := context.WithTimeout(ctx, requestTimeout)
  defer cancel()
  var requestBody io.Reader
