@@ -551,7 +551,19 @@ func (m *ConfigManager) QueryClientStats(ctx context.Context) ([]ClientTraffic, 
 	cmd := exec.CommandContext(ctx, m.XrayBinary, "api", "statsquery", "--server="+addr, "-pattern", "^user>>>")
 	output, err := cmd.CombinedOutput()
 	if err != nil { return nil, nil, fmt.Errorf("query Xray StatsService at %s: %s", addr, strings.TrimSpace(string(output))) }
-	clients, online, err := parseXrayStats(output)
+	clients, _, err := parseXrayStats(output)
 	if err != nil { return nil, nil, err }
+	onlineCmd := exec.CommandContext(ctx, m.XrayBinary, "api", "statsgetallonlineusers", "--server="+addr)
+	onlineOutput, err := onlineCmd.CombinedOutput()
+	if err != nil { return nil, nil, fmt.Errorf("query Xray online users at %s: %s", addr, strings.TrimSpace(string(onlineOutput))) }
+	var onlineResponse struct { Users []string `json:"users"` }
+	if err := json.Unmarshal(onlineOutput, &onlineResponse); err != nil {
+		return nil, nil, fmt.Errorf("decode Xray online users response: %w", err)
+	}
+	online := make([]string, 0, len(onlineResponse.Users))
+	for _, email := range onlineResponse.Users {
+		email = strings.ToLower(strings.TrimSpace(email))
+		if email != "" { online = append(online, email) }
+	}
 	return clients, online, nil
 }
