@@ -199,7 +199,7 @@ func nativeClientEnabled(enabled *bool) bool {
 }
 
 func syncNativeAgentNode(n model.Node, now int64, previousCounters map[string]nodeCounterSample) (map[string]nodeCounterSample, []nodeClientDelta, []string, map[string]int64, error) {
- ctx,cancel:=context.WithTimeout(context.Background(),nodeTrafficRequestTimeout)
+ ctx,cancel:=context.WithTimeout(context.Background(),12*time.Second)
  defer cancel()
  inbounds,err:=NativeAgentListInbounds(ctx,n)
  if err!=nil { return nil,nil,nil,nil,fmt.Errorf("fetch AMIN Agent inbounds: %w",err) }
