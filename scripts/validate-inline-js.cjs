@@ -13,13 +13,13 @@ const files = [
 let checked = 0;
 for (const file of files) {
   const html = fs.readFileSync(file, "utf8");
-  const tags = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+  const tags = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
   let match;
   let index = 0;
   while ((match = tags.exec(html)) !== null) {
     const attrs = match[1] || "";
-    const type = (attrs.match(/\\btype\\s*=\\s*["']([^"']+)["']/i) || [])[1] || "";
-    if (/\\bsrc\\s*=/i.test(attrs)) continue;
+    const type = (attrs.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || "";
+    if (/\bsrc\s*=/i.test(attrs)) continue;
     if (type && !/(?:java|ecma)script|module/i.test(type)) continue;
     const source = (match[2] || "").trim();
     if (!source) continue;
