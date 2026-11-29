@@ -240,7 +240,7 @@
     </label>
     <div v-if="form.sshMode" class="amin-ssh-fields" style="display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid rgba(0,225,255,.32);border-radius:12px;background:rgba(5,16,34,.72);">
       <div style="font-weight:800;color:#8cefff">تنظیمات اتصال مستقیم SSH</div>
-      <a-alert type="info" show-icon message="اتصال مستقیم SSH" description="کلید خصوصی فقط در پنل به‌صورت رمزگذاری‌شده ذخیره می‌شود. کلید عمومی متناظر باید در authorized_keys کاربر SSH نود نصب و اثرانگشت میزبان در /etc/amin-ui/known_hosts ثبت شده باشد."/>
+      <a-alert type="info" show-icon message="اتصال مستقیم SSH" description="کلید خصوصی فقط در پنل به‌صورت رمزگذاری‌شده ذخیره می‌شود. کلید عمومی متناظر باید در authorized_keys کاربر SSH نود نصب و اثرانگشت میزبان در /etc/amin-ui/known_hosts ثبت شده باشد."></a-alert>
       <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr);gap:10px">
         <label style="display:flex;flex-direction:column;gap:6px;min-width:0">کاربر SSH *
           <input class="ant-input" v-model="form.sshUsername" placeholder="root" autocomplete="off" style="display:block;width:100%;height:40px"/>
@@ -252,7 +252,7 @@
       <label style="display:flex;flex-direction:column;gap:6px;width:100%">کلید خصوصی SSH [[ editing ? '(برای حفظ کلید خالی بگذارید)' : '*' ]]
         <textarea class="ant-input" v-model="form.sshPrivateKey" rows="6" autocomplete="off" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" style="display:block;width:100%;min-height:130px;font-family:monospace;direction:ltr;text-align:left;white-space:pre;"></textarea>
       </label>
-      <a-alert type="warning" show-icon message="API داخلی Xray باید فقط روی 127.0.0.1:10087 فعال باشد؛ این پورت را عمومی نکنید."/>
+      <a-alert type="warning" show-icon message="API داخلی Xray باید فقط روی 127.0.0.1:10087 فعال باشد؛ این پورت را عمومی نکنید."></a-alert>
     </div>
     <label style="display:block">اعتبار TLS
       <select class="ant-input" v-model="form.tlsVerifyMode" style="display:block;width:100%;margin-top:5px">
