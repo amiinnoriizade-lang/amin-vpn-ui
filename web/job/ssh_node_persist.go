@@ -33,15 +33,17 @@ func SSHNodePersistVLESSClientWithExpiry(ctx context.Context,n model.Node,tag,em
 	if !n.SSHMode { return fmt.Errorf("node is not configured for direct SSH") }
 	tag,email,id=strings.TrimSpace(tag),strings.TrimSpace(email),strings.TrimSpace(id)
 	if tag=="" || email=="" || (add && id=="") { return fmt.Errorf("inbound tag and email are required; UUID is required when adding") }
-	payload,err:=json.Marshal(map[string]any{"tag":tag,"email":email,"id":id,"flow":flow,"expiryTime":expiryTime,"add":add})
+	paths,err:=SSHNodeDiscoverXrayPaths(ctx,n)
+	if err!=nil { return err }
+	payload,err:=json.Marshal(map[string]any{"tag":tag,"email":email,"id":id,"flow":flow,"expiryTime":expiryTime,"add":add,"configPath":paths.ConfigPath,"binaryPath":paths.BinaryPath})
 	if err!=nil { return err }
 	cfg,err:=SSHNodeConfigFromModel(n)
 	if err!=nil { return err }
 	const script = `import json, os, sys, tempfile, shutil, subprocess, time
-p="/usr/local/etc/xray/config.json"
-xray="/usr/local/bin/xray"
 try:
     req=json.load(sys.stdin)
+    p=req["configPath"]
+    xray=req["binaryPath"]
     with open(p, "r", encoding="utf-8") as f: config=json.load(f)
     matches=[i for i in config.get("inbounds",[]) if i.get("tag")==req["tag"]]
     if len(matches)!=1: raise RuntimeError("inbound tag was not found uniquely")
@@ -93,15 +95,17 @@ func SSHNodeSetVLESSClientExpiry(ctx context.Context, n model.Node, tag, email s
 	if !n.SSHMode { return fmt.Errorf("node is not configured for direct SSH") }
 	tag, email = strings.TrimSpace(tag), strings.TrimSpace(email)
 	if tag == "" || email == "" || expiryTime < 0 { return fmt.Errorf("inbound tag, email and a non-negative expiry are required") }
-	payload, err := json.Marshal(map[string]any{"tag":tag,"email":email,"expiryTime":expiryTime})
+	paths, err := SSHNodeDiscoverXrayPaths(ctx,n)
+	if err != nil { return err }
+	payload, err := json.Marshal(map[string]any{"tag":tag,"email":email,"expiryTime":expiryTime,"configPath":paths.ConfigPath,"binaryPath":paths.BinaryPath})
 	if err != nil { return err }
 	cfg, err := SSHNodeConfigFromModel(n)
 	if err != nil { return err }
 	const script = `import json, os, sys, tempfile, shutil, subprocess, time
-p="/usr/local/etc/xray/config.json"
-xray="/usr/local/bin/xray"
 try:
     req=json.load(sys.stdin)
+    p=req["configPath"]
+    xray=req["binaryPath"]
     with open(p,"r",encoding="utf-8") as f: config=json.load(f)
     matches=[i for i in config.get("inbounds",[]) if i.get("tag")==req["tag"]]
     if len(matches)!=1: raise RuntimeError("inbound tag was not found uniquely")
