@@ -430,7 +430,7 @@
             </a-col>
 
             <a-col :span="24" v-if="nodeManagementAvailable">
-              <a-card title="کاربران نودهای متصل (سنایی، Agent و SSH)" :bordered="true">
+              <a-card title="کاربران نودهای متصل AMIN-UI" :bordered="true">
                 <template slot="extra">
                   <a-space>
                     <a-button size="small" icon="reload" @click="loadNodeClients">بروزرسانی</a-button>
@@ -462,7 +462,7 @@
                     </a-space>
                   </template>
                 </a-table>
-                <a-alert type="info" show-icon message="این فهرست کاربران نودهای سنایی، AMIN Agent و SSH را نشان می‌دهد؛ حذف و ویرایش روی همان نود اجرا می‌شود."/>
+                <a-alert type="info" show-icon message="این فهرست کاربران تمام نودهای متصل AMIN-UI را نشان می‌دهد؛ حذف و ویرایش مستقیماً روی همان نود انجام می‌شود."/>
               </a-card>
             </a-col>
           </a-row>
@@ -504,12 +504,13 @@
        <a-alert type="info" show-icon message="Inbound جدید با TCP و بدون TLS ساخته می‌شود؛ پورت باید در فایروال و شبکه ارائه‌دهنده باز باشد."/>
      </template>
      <a-form-model-item label="نام کاربری" required><a-input v-model.trim="nodeClientForm.email" :disabled="nodeClientEditing" placeholder="مثلاً amin-user-01"/></a-form-model-item>
-    <a-form-model-item label="حجم (GB)" v-if="!selectedManagedNodeIsAgent || nodeClientEditing"><a-input-number v-model="nodeClientForm.totalGB" :min="0" :max="1000000" style="width:100%"/><small>صفر = نامحدود</small></a-form-model-item>
+    <a-form-model-item label="حجم (GB)" v-if="!selectedManagedNodeIsAgent && !selectedManagedNodeIsSSH"><a-input-number v-model="nodeClientForm.totalGB" :min="0" :max="1000000" style="width:100%"/><small>صفر = نامحدود</small></a-form-model-item>
     <a-form-model-item label="Flow" v-if="!nodeClientEditing && nodeClientForm.mode!=='new' && managedNodeInbounds.find(x=>x.remoteId===nodeClientForm.inboundId && x.protocol==='vless')"><a-select v-model="nodeClientForm.flow" allow-clear placeholder="بدون Flow"><a-select-option value="xtls-rprx-vision">xtls-rprx-vision</a-select-option></a-select></a-form-model-item>
     <a-form-model-item label="اعتبار (روز)" v-if="!nodeClientEditing && !selectedManagedNodeIsAgent"><a-input-number v-model="nodeClientForm.days" :min="0" :max="36500" style="width:100%"/><small>صفر = بدون انقضا</small></a-form-model-item>
     <a-alert v-if="!nodeClientEditing && selectedManagedNodeIsAgent" type="warning" show-icon message="این نود با Agent فعلی فقط کاربر نامحدود و بدون انقضا می‌سازد؛ محدودیت حجم و تاریخ انقضا هنوز پشتیبانی نمی‌شود."/>
      <a-form-model-item label="روز نسبت به امروز" v-else-if="!selectedManagedNodeIsAgent"><a-input-number v-model="nodeClientForm.days" :min="-36500" :max="36500" style="width:100%"/><small>منفی = تاریخ انقضای گذشته؛ صفر = بدون انقضا</small></a-form-model-item>
-    <a-form-model-item label="وضعیت" v-if="nodeClientEditing"><a-switch v-model="nodeClientForm.enable" checked-children="فعال" un-checked-children="خاموش"/></a-form-model-item>
+    <a-alert v-if="selectedManagedNodeIsSSH" type="info" show-icon message="در نود SSH، ویرایش تاریخ انقضا فعال است؛ سهمیه حجم و تغییر وضعیت کاربر هنوز پیاده‌سازی نشده است."/>
+     <a-form-model-item label="وضعیت" v-if="nodeClientEditing && !selectedManagedNodeIsSSH"><a-switch v-model="nodeClientForm.enable" checked-children="فعال" un-checked-children="خاموش"/></a-form-model-item>
   </a-form-model>
 </a-modal>
       {{template "component/bulkOpsModal" .}}
@@ -666,6 +667,10 @@
       selectedManagedNodeIsAgent() {
         const node=this.managedNodes.find(n=>Number(n.id)===Number(this.nodeClientForm.nodeId));
         return !!(node && node.agentMode);
+      },
+      selectedManagedNodeIsSSH() {
+        const node=this.managedNodes.find(n=>Number(n.id)===Number(this.nodeClientForm.nodeId));
+        return !!(node && node.sshMode);
       },
       // Fixed widths on everything except Serving, which is the one column whose
       // content genuinely varies and so is the one that should absorb the slack.
@@ -1302,11 +1307,12 @@
         let r;
         if (this.nodeClientEditing) {
           const expiryTime=f.days===f.originalDays?f.expiryTime:(f.days!==0?Date.now()+f.days*86400000:0);
+          const isSSH=!!(selectedNode&&selectedNode.sshMode);
           r=await HttpUtil.post('/panel/api/nodes/clients/update/'+f.nodeId+'/'+encodeURIComponent(f.email),
-            {totalBytes:(f.totalGB===f.originalTotalGB?f.totalBytes:f.totalGB*1073741824),expiryTime,enable:f.enable});
+            {totalBytes:isSSH?0:(f.totalGB===f.originalTotalGB?f.totalBytes:f.totalGB*1073741824),expiryTime,enable:isSSH?true:f.enable});
         } else {
           const inboundId=Number(f.inboundId);
-          const totalGB=isAgent?0:(Number(f.totalGB)||0);
+          const totalGB=(isAgent || this.selectedManagedNodeIsSSH)?0:(Number(f.totalGB)||0);
           const days=isAgent?0:(Number(f.days)||0);
           if ((!creatingNew && (!Number.isSafeInteger(inboundId) || inboundId<1)) || !Number.isFinite(totalGB) || totalGB<0 || !Number.isInteger(days) || days<0 || (creatingNew && (!Number.isInteger(Number(f.port)) || Number(f.port)<1 || Number(f.port)>65535))) {
             this.$message.warning('مقادیر Inbound، حجم و اعتبار نامعتبر است');
