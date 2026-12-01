@@ -236,6 +236,127 @@ body { background:var(--bg); }
   }
   #app.login-app .lgt-spin { animation:none; border-top-color:currentColor; opacity:.45; }
 }
+
+/* AMIN RGB lightning login theme — scoped to the login page only. */
+html:has(#app.login-app), body:has(#app.login-app) {
+  background:#030611 !important;
+  color:#eaf7ff !important;
+}
+body:has(#app.login-app) {
+  --bg:#030611;
+  --surface:rgba(7,13,29,.94);
+  --surface-2:rgba(10,20,40,.96);
+  --text:#ecf8ff;
+  --text-2:#b8d8ed;
+  --text-3:#789bb8;
+  --border:rgba(65,218,255,.28);
+  --border-strong:rgba(65,218,255,.52);
+  --accent:#45eaff;
+  --accent-strong:#11bde8;
+  --accent-weak:rgba(69,234,255,.13);
+  --on-accent:#03101b;
+}
+#app.login-app {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(0,224,255,.16),transparent 34%),
+    radial-gradient(ellipse at 88% 22%,rgba(177,56,255,.18),transparent 36%),
+    radial-gradient(ellipse at 50% 100%,rgba(255,35,170,.11),transparent 42%),
+    #030611 !important;
+}
+#app.login-app .lgt-ground {
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%,rgba(14,32,68,.22),transparent 68%),
+    linear-gradient(135deg,rgba(0,0,0,.2),transparent 45%,rgba(0,0,0,.28));
+}
+#app.login-app .lgt-ground::before,
+#app.login-app .lgt-ground::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  width:clamp(150px,27vw,390px);
+  height:min(86vh,760px);
+  opacity:.7;
+  filter:drop-shadow(0 0 9px rgba(40,225,255,.9)) drop-shadow(0 0 25px rgba(132,67,255,.75));
+  clip-path:polygon(55% 0,43% 29%,62% 29%,27% 68%,42% 45%,22% 45%);
+  background:linear-gradient(180deg,#fff 0%,#62f7ff 12%,#1dc8ff 38%,#9a5cff 68%,#ff4bd8 100%);
+  animation:lgt-lightning-flash 6.8s infinite steps(1,end);
+}
+#app.login-app .lgt-ground::before {
+  top:-8%; left:4%;
+  transform:rotate(-8deg) scale(1.05);
+}
+#app.login-app .lgt-ground::after {
+  right:3%; bottom:-10%;
+  transform:rotate(172deg) scale(.82);
+  animation-delay:2.9s;
+  opacity:.52;
+}
+@keyframes lgt-lightning-flash {
+  0%,7%,9%,46%,48%,100% { opacity:.035; filter:brightness(.7) drop-shadow(0 0 5px rgba(40,225,255,.35)); }
+  8%,47% { opacity:.9; filter:brightness(1.8) drop-shadow(0 0 12px #38eaff) drop-shadow(0 0 34px #a64dff); }
+  8.3%,47.3% { opacity:.22; }
+}
+#app.login-app .lgt-ground canvas { z-index:1; }
+#app.login-app .lgt-card {
+  background:linear-gradient(145deg,rgba(7,15,34,.97),rgba(4,9,23,.97)) !important;
+  border:1px solid rgba(67,224,255,.58) !important;
+  box-shadow:
+    0 0 0 1px rgba(159,72,255,.22),
+    0 0 24px rgba(32,208,255,.22),
+    0 0 58px rgba(151,57,255,.16),
+    inset 0 1px 0 rgba(255,255,255,.08) !important;
+  backdrop-filter:blur(14px);
+}
+#app.login-app .lgt-brand {
+  color:#6cf4ff !important;
+  text-shadow:0 0 8px rgba(52,231,255,.85),0 0 22px rgba(158,76,255,.62);
+}
+#app.login-app .lgt-title {
+  color:#f2fbff !important;
+  text-shadow:0 0 16px rgba(58,218,255,.2);
+}
+#app.login-app .lgt-control {
+  background:rgba(5,15,32,.92) !important;
+  border-color:rgba(67,207,255,.3) !important;
+}
+#app.login-app .lgt-control:focus-within {
+  border-color:#4cecff !important;
+  box-shadow:0 0 0 3px rgba(76,236,255,.13),0 0 18px rgba(76,236,255,.13) !important;
+}
+#app.login-app .lgt-control input { color:#f0fbff !important; }
+#app.login-app .lgt-control input::placeholder { color:#789bb8 !important; }
+#app.login-app .lgt-label { color:#b9d8ec !important; }
+#app.login-app .lgt-submit {
+  color:#03101b !important;
+  background:linear-gradient(100deg,#43efff 0%,#8d70ff 52%,#ff54c8 100%) !important;
+  border:1px solid rgba(255,255,255,.35) !important;
+  box-shadow:0 0 15px rgba(61,220,255,.35),0 0 28px rgba(173,75,255,.2) !important;
+}
+#app.login-app .lgt-gear {
+  color:#6ceeff !important;
+  background:rgba(9,24,44,.95) !important;
+  border-color:rgba(69,234,255,.35) !important;
+}
+#app.login-app .lgt-pop {
+  background:#071326 !important;
+  border-color:rgba(69,234,255,.42) !important;
+  box-shadow:0 0 24px rgba(57,205,255,.18) !important;
+}
+@media(max-width:520px) {
+  #app.login-app .lgt-main { padding:24px 14px !important; }
+  #app.login-app .lgt-stage { max-width:440px; }
+  #app.login-app .lgt-card { padding:22px 18px !important; }
+  #app.login-app .lgt-ground::before { left:-16%; opacity:.38; }
+  #app.login-app .lgt-ground::after { right:-18%; opacity:.3; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #app.login-app .lgt-ground::before,
+  #app.login-app .lgt-ground::after { animation:none !important; opacity:.2; }
+}
+
 </style>
 {{ template "page/head_end" .}}
 
