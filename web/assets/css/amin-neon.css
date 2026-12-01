@@ -211,7 +211,7 @@ body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-te
   display:block; pointer-events:none; opacity:.94;
   filter:drop-shadow(0 0 10px rgba(54,231,255,.28)) drop-shadow(0 0 18px rgba(166,107,255,.16));
 }
-.amin-ident-guardian svg { display:block; width:100%; height:100%; overflow:visible; }
+.amin-ident-guardian img { display:block; width:100%; height:100%; overflow:visible; }
 .bo-t-ident .bo-spec { position:relative; z-index:2; padding-left:88px; }
 .bo-t-ident .bo-ident-top { position:relative; z-index:2; }
 .bo-t-ident .bo-spec-row:last-child { border-bottom:0; }
@@ -420,7 +420,7 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   filter:drop-shadow(0 0 12px rgba(54,231,255,.32))
          drop-shadow(0 0 24px rgba(166,107,255,.20));
 }
-.amin-ident-guardian svg {
+.amin-ident-guardian img {
   transform-origin:50% 72%;
   animation:amin-guardian-float 6.5s ease-in-out infinite;
 }
@@ -551,7 +551,7 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .subscription-page .subscription-connection-card .ant-card-body { padding:12px!important; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .amin-ident-guardian svg,.bo-country-landmark img { animation:none!important;transition:none!important; }
+  .amin-ident-guardian img,.bo-country-landmark img { animation:none!important;transition:none!important; }
 }
 
 
@@ -899,7 +899,7 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
     margin:0;
     opacity:.95 !important;
   }
-  .amin-ident-guardian svg { width:100%; height:100%; }
+  .amin-ident-guardian img { width:100%; height:100%; }
   .bo-t-ident:after { display:none !important; }
   .bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }
 
@@ -949,7 +949,7 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .amin-ident-guardian svg { animation:none !important; }
+  .amin-ident-guardian img { animation:none !important; }
 }
 
 
@@ -1063,3 +1063,9 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
     column-gap:5px !important;
   }
 }
+
+
+/* Supplied AMIN neon guardian artwork */
+.amin-ident-guardian img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(54,231,255,.62)) drop-shadow(0 0 18px rgba(166,107,255,.42));animation:amin-guardian-neon 5s ease-in-out infinite alternate;}
+@keyframes amin-guardian-neon{from{filter:drop-shadow(0 0 6px rgba(54,231,255,.48)) drop-shadow(0 0 12px rgba(166,107,255,.3));}to{filter:drop-shadow(0 0 12px rgba(54,231,255,.8)) drop-shadow(0 0 24px rgba(255,85,200,.55));}}
+@media(prefers-reduced-motion:reduce){.amin-ident-guardian img{animation:none!important;}}
