@@ -279,11 +279,15 @@
           <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
           <span class="bo-world-location-icon">⌖</span>
           <div class="bo-world-location-copy">
-            <small>PANEL EGRESS LOCATION</small>
+            <small>PANEL EGRESS COUNTRY</small>
             <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
             <strong v-else>Location unavailable</strong>
             <em v-if="panelLoc.ipv4">[[ panelLoc.ipv4 ]]</em>
           </div>
+          <figure class="bo-country-landmark" v-if="panelLandmark.url">
+            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer">
+            <figcaption>[[ panelLandmark.title ]]</figcaption>
+          </figure>
         </div>
         <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
       </div>
@@ -1921,6 +1925,9 @@
       // fetchPanelLocation). `checked` is what lets the row distinguish "still
       // looking" from "looked and failed".
       panelLoc: { checked: false, found: false, countryCode: '', ipv4: '', ipv6: '' },
+      // A representative public-domain/Commons photograph for the detected country;
+      // this is a country landmark, never a claim about the server's city.
+      panelLandmark: { url: '', title: '', countryCode: '' },
       // The release-notes dialog shown before an update is armed.
       updateModal: { visible: false },
       // Opened only by the server's one-shot post-update record; see
@@ -2369,6 +2376,48 @@
           ...Array.from(code, ch => 0x1F1E6 + ch.charCodeAt(0) - 65)
         );
       },
+      async fetchCountryLandmark(countryCode) {
+        const code = String(countryCode || '').trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) {
+          this.panelLandmark = { url: '', title: '', countryCode: '' };
+          return;
+        }
+        const country = GeoUtil.label(code);
+        if (!country) return;
+        try {
+          // Wikimedia Commons provides a country-level image search. No city or
+          // coordinates are requested; only a representative landmark photo.
+          const params = new URLSearchParams({
+            action: 'query',
+            generator: 'search',
+            gsrsearch: 'landmark ' + country + ' -flag -map -logo',
+            gsrnamespace: '6',
+            gsrlimit: '12',
+            prop: 'imageinfo',
+            iiprop: 'url',
+            iiurlwidth: '900',
+            format: 'json',
+            origin: '*',
+          });
+          const response = await fetch('https://commons.wikimedia.org/w/api.php?' + params.toString(), {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(7000),
+          });
+          if (!response.ok) throw new Error('Commons image search failed');
+          const payload = await response.json();
+          const pages = Object.values((payload && payload.query && payload.query.pages) || {});
+          const page = pages.find(item => item && item.imageinfo && item.imageinfo[0] &&
+            (item.imageinfo[0].thumburl || item.imageinfo[0].url));
+          const info = page && page.imageinfo && page.imageinfo[0];
+          this.panelLandmark = info ? {
+            url: info.thumburl || info.url,
+            title: String(page.title || '').replace(/^File:/, '').replace(/_/g, ' '),
+            countryCode: code,
+          } : { url: '', title: '', countryCode: code };
+        } catch (e) {
+          this.panelLandmark = { url: '', title: '', countryCode: code };
+        }
+      },
       async fetchPanelLocation() {
         try {
           const msg = await HttpUtil.get('/panel/api/server/panelLocation');
@@ -2380,8 +2429,11 @@
             ipv4: o.ipv4 || '',
             ipv6: o.ipv6 || '',
           };
+          if (o.found && o.countryCode) await this.fetchCountryLandmark(o.countryCode);
+          else this.panelLandmark = { url: '', title: '', countryCode: '' };
         } catch (e) {
           this.panelLoc = { checked: true, found: false, countryCode: '', ipv4: '', ipv6: '' };
+          this.panelLandmark = { url: '', title: '', countryCode: '' };
         }
       },
       async fetchServerName() {
