@@ -286,7 +286,7 @@
           </div>
           <figure class="bo-country-landmark" v-if="panelLandmark.url">
             <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer">
-            <figcaption>[[ panelLandmark.title ]]</figcaption>
+            <figcaption><span>[[ panelLandmark.title ]]</span><a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></figcaption>
           </figure>
         </div>
         <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
@@ -1927,7 +1927,7 @@
       panelLoc: { checked: false, found: false, countryCode: '', ipv4: '', ipv6: '' },
       // A representative public-domain/Commons photograph for the detected country;
       // this is a country landmark, never a claim about the server's city.
-      panelLandmark: { url: '', title: '', countryCode: '' },
+      panelLandmark: { url: '', title: '', sourceUrl: '', countryCode: '' },
       // The release-notes dialog shown before an update is armed.
       updateModal: { visible: false },
       // Opened only by the server's one-shot post-update record; see
@@ -2379,7 +2379,7 @@
       async fetchCountryLandmark(countryCode) {
         const code = String(countryCode || '').trim().toUpperCase();
         if (!/^[A-Z]{2}$/.test(code)) {
-          this.panelLandmark = { url: '', title: '', countryCode: '' };
+          this.panelLandmark = { url: '', title: '', sourceUrl: '', countryCode: '' };
           return;
         }
         const country = GeoUtil.label(code);
@@ -2394,7 +2394,7 @@
             gsrnamespace: '6',
             gsrlimit: '12',
             prop: 'imageinfo',
-            iiprop: 'url',
+            iiprop: 'url|extmetadata',
             iiurlwidth: '900',
             format: 'json',
             origin: '*',
@@ -2412,6 +2412,7 @@
           this.panelLandmark = info ? {
             url: info.thumburl || info.url,
             title: String(page.title || '').replace(/^File:/, '').replace(/_/g, ' '),
+            sourceUrl: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(String(page.title || '').replace(/ /g, '_')),
             countryCode: code,
           } : { url: '', title: '', countryCode: code };
         } catch (e) {
