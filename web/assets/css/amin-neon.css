@@ -262,14 +262,16 @@ body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-te
   --accent:#36e7ff; --accent-strong:#087e9d; --on-accent:#03111b;
   --ok:#55f2ad; --info:#548bff; --warn:#ffc96b; --error:#ff6688;
 }
-#app.login-app .lgt-card { background:linear-gradient(145deg,rgba(12,27,48,.98),rgba(5,14,28,.98)); border-color:rgba(54,231,255,.38); box-shadow:0 22px 80px rgba(0,0,0,.62),0 0 34px rgba(54,231,255,.10); }
-#app.login-app .lgt-brand { color:var(--amin-cyan); text-shadow:0 0 12px rgba(54,231,255,.6),0 0 30px rgba(54,231,255,.22); }
+/* login.html keeps its own inline component rules after head_start. These
+   important declarations intentionally win that later equal-specificity layer. */
+#app.login-app .lgt-card { background:linear-gradient(145deg,rgba(12,27,48,.98),rgba(5,14,28,.98))!important; border-color:rgba(54,231,255,.38)!important; box-shadow:0 22px 80px rgba(0,0,0,.62),0 0 34px rgba(54,231,255,.10)!important; }
+#app.login-app .lgt-brand { color:var(--amin-cyan)!important; text-shadow:0 0 12px rgba(54,231,255,.6),0 0 30px rgba(54,231,255,.22)!important; }
 #app.login-app .lgt-ground:after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 46%,transparent 0 18%,rgba(54,231,255,.06) 45%,transparent 70%); }
-#app.login-app .lgt-submit { background:linear-gradient(105deg,#20cde5,#548bff 60%,#a66bff); color:#03111b; box-shadow:0 0 22px rgba(54,231,255,.22); }
-#app.login-app .lgt-gear,#app.login-app .lgt-select { background:#0b1c31; border-color:var(--border); color:var(--text); }
-#app.login-app .lgt-control { background:#071426; border-color:rgba(90,190,235,.25); }
-#app.login-app .lgt-control:focus-within { background:#0b192c; }
-#app.login-app .lgt-pop { background:#0b192c; border-color:var(--border-strong); }
+#app.login-app .lgt-submit { background:linear-gradient(105deg,#20cde5,#548bff 60%,#a66bff)!important; color:#03111b!important; box-shadow:0 0 22px rgba(54,231,255,.22)!important; }
+#app.login-app .lgt-gear,#app.login-app .lgt-select { background:#0b1c31!important; border-color:var(--border)!important; color:var(--text)!important; }
+#app.login-app .lgt-control { background:#071426!important; border-color:rgba(90,190,235,.25)!important; }
+#app.login-app .lgt-control:focus-within { background:#0b192c!important; }
+#app.login-app .lgt-pop { background:#0b192c!important; border-color:var(--border-strong)!important; }
 body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   background:#050914!important; color:#eaf7ff!important;
 }
