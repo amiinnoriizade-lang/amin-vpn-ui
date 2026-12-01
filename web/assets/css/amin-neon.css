@@ -1259,3 +1259,63 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .bo-t-ident .bo-spec { padding-left:100px!important; }
   .amin-ident-guardian { width:94px!important; height:122px!important; }
 }
+
+
+/* AMIN unified RGB command centre — complements the electric login theme.
+   Pure presentation layer: no dashboard markup, data bindings or actions change. */
+.bo-shell {
+  background:
+    radial-gradient(ellipse at 9% 12%,rgba(54,231,255,.16),transparent 30%),
+    radial-gradient(ellipse at 92% 18%,rgba(255,85,200,.13),transparent 28%),
+    radial-gradient(ellipse at 72% 88%,rgba(166,107,255,.15),transparent 34%),
+    linear-gradient(135deg,#030711 0%,#071326 48%,#10091e 100%)!important;
+}
+.bo-shell .bo-topbar {
+  background:linear-gradient(105deg,rgba(5,19,37,.96),rgba(17,15,43,.94),rgba(7,25,40,.96))!important;
+  background-size:220% 220%!important;
+  animation:amin-rgb-drift 18s ease infinite;
+}
+.bo-shell .bo-tile {
+  border-color:rgba(66,220,255,.30)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.32),0 0 16px rgba(54,231,255,.055),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease!important;
+}
+.bo-shell .bo-tile:hover {
+  border-color:rgba(255,85,200,.58)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.4),0 0 26px rgba(54,231,255,.13),0 0 18px rgba(255,85,200,.08)!important;
+  transform:translateY(-2px);
+}
+.bo-shell .bo-tile-title,.bo-shell .bo-section-title,.bo-shell .bo-page-title {
+  background:linear-gradient(90deg,#f4fdff,#7beeff 42%,#c49aff 76%,#ff91dc);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+}
+.bo-shell .bo-stat-value,.bo-shell .bo-flow-value {
+  text-shadow:0 0 12px rgba(54,231,255,.25),0 0 24px rgba(166,107,255,.12)!important;
+}
+.bo-shell .bo-world-svg {
+  filter:drop-shadow(0 0 8px rgba(54,231,255,.24)) drop-shadow(0 0 20px rgba(166,107,255,.12));
+}
+.bo-shell .amin-ident-guardian {
+  filter:drop-shadow(0 0 12px rgba(54,231,255,.5)) drop-shadow(0 0 26px rgba(166,107,255,.28))!important;
+  animation:amin-guardian-aura 5.5s ease-in-out infinite alternate;
+}
+.bo-shell .bo-main:before {
+  opacity:.12;
+  filter:drop-shadow(0 0 16px rgba(54,231,255,.9)) drop-shadow(0 0 28px rgba(166,107,255,.45));
+  animation:amin-electric-flash-rgb 7.4s steps(1,end) infinite!important;
+}
+@keyframes amin-rgb-drift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+@keyframes amin-guardian-aura { from{filter:drop-shadow(0 0 8px rgba(54,231,255,.32)) drop-shadow(0 0 18px rgba(166,107,255,.18))} to{filter:drop-shadow(0 0 16px rgba(54,231,255,.65)) drop-shadow(0 0 30px rgba(255,85,200,.3))} }
+@keyframes amin-electric-flash-rgb {
+  0%,18%,20%,63%,65%,100% { opacity:.025; }
+  19%,64% { opacity:.2; }
+  19.2%,64.2% { opacity:.075; }
+}
+@media(max-width:768px) {
+  .bo-shell .bo-content { padding:10px!important; }
+  .bo-shell .bo-tile { transform:none!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bo-shell .bo-topbar,.bo-shell .amin-ident-guardian,.bo-shell .bo-main:before { animation:none!important; }
+  .bo-shell .bo-tile { transition:none!important; }
+}
