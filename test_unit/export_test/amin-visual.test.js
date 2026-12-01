@@ -126,6 +126,9 @@ check("phone identity facts use full available width instead of reserving deskto
   neon.includes(".bo-t-ident .bo-spec {") &&
   neon.includes("padding:0 !important;") &&
   neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
+check("dashboard loads the supplied transparent neon guardian image asset",
+  html.includes("/assets/img/amin-guardian.webp") && html.includes("<img src=\"/assets/img/amin-guardian.webp\""));
+
 check("phone guardian stays beside the identity heading and does not cover specification values",
   neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
 check("phone world map uses a bounded responsive viewport instead of stretching with desktop grid rows",
@@ -138,7 +141,7 @@ check("very narrow phones have a dedicated 380px layout correction",
 
 check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
-  /amin-ident-guardian svg/.test(neon));
+  /amin-ident-guardian img/.test(neon));
 
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
