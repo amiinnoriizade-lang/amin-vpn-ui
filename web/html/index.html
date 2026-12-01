@@ -2552,11 +2552,19 @@
           const lastSeen = lastMsg && lastMsg.success && lastMsg.obj && typeof lastMsg.obj === 'object'
             ? lastMsg.obj
             : {};
-          const rows = Object.keys(lastSeen).map(email => ({
-            email,
-            online: onlineEmails.has(email),
-            lastOnlineMs: Number(lastSeen[email]) || 0
-          })).filter(connection => connection.online || connection.lastOnlineMs > 0);
+          const rows = Object.keys(lastSeen).map(email => {
+            const rawLastOnline = Number(lastSeen[email]) || 0;
+            // ClientTraffic.LastOnline is stored in seconds on older records.
+            // IntlUtil.formatDate consumes milliseconds, just like subscription.js.
+            const lastOnlineMs = rawLastOnline > 0 && rawLastOnline < 10000000000
+              ? rawLastOnline * 1000
+              : rawLastOnline;
+            return {
+              email,
+              online: onlineEmails.has(email),
+              lastOnlineMs
+            };
+          }).filter(connection => connection.online || connection.lastOnlineMs > 0);
           onlineEmails.forEach(email => {
             if (!Object.prototype.hasOwnProperty.call(lastSeen, email)) {
               rows.push({ email, online: true, lastOnlineMs: 0 });
