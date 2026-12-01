@@ -15,8 +15,10 @@ permissions:
   contents: write
 
 concurrency:
-  group: vpn-ui-release-${{ github.ref }}
-  cancel-in-progress: false
+  # PR updates supersede stale builds for the same PR. Keep main/tag release
+  # workflows non-cancellable so a published release cannot be interrupted.
+  group: vpn-ui-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-linux-amd64:
