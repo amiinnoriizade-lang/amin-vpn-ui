@@ -704,3 +704,98 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
     direction:ltr;
   }
 }
+
+
+/* Recent connections: sourced from the existing permission-scoped onlines and
+   lastOnline endpoints, not fabricated sample rows. */
+.bo-bento > .bo-t-recent {
+  grid-column:span 12;
+  --tile-accent:var(--amin-green);
+}
+.bo-t-recent .bo-tile-head {
+  align-items:center;
+}
+.bo-recent-count {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 11px;
+  border:1px solid rgba(85,242,173,.24);
+  border-radius:999px;
+  color:#9bffd2;
+  background:rgba(35,180,132,.08);
+  font:800 9px/1 system-ui,sans-serif;
+  letter-spacing:.12em;
+  white-space:nowrap;
+}
+.bo-recent-count-led,.bo-recent-led {
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-radius:50%;
+  background:#738ba3;
+}
+.bo-recent-count-led {
+  background:var(--amin-green);
+  box-shadow:0 0 10px var(--amin-green);
+}
+.bo-recent-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px 12px;
+}
+.bo-recent-row {
+  display:grid;
+  grid-template-columns:9px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px 10px;
+  min-width:0;
+  padding:12px 13px;
+  border:1px solid rgba(75,203,255,.16);
+  border-radius:12px;
+  background:linear-gradient(110deg,rgba(10,27,46,.88),rgba(7,17,32,.92));
+}
+.bo-recent-led.is-online {
+  background:var(--amin-green);
+  box-shadow:0 0 0 4px rgba(85,242,173,.08),0 0 12px rgba(85,242,173,.7);
+}
+.bo-recent-email {
+  min-width:0;
+  overflow:hidden;
+  color:#eaf7ff;
+  font:700 12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  direction:ltr;
+  text-align:left;
+}
+.bo-recent-state {
+  color:#9bb2c9;
+  font:800 8px/1 system-ui,sans-serif;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.bo-recent-state.is-online {
+  color:var(--amin-green);
+  text-shadow:0 0 10px rgba(85,242,173,.28);
+}
+.bo-recent-time {
+  grid-column:2/-1;
+  color:#7897b3;
+  font:500 10px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
+  direction:ltr;
+  text-align:left;
+}
+.bo-recent-empty {
+  padding:20px 14px;
+  border:1px dashed rgba(75,203,255,.2);
+  border-radius:12px;
+  color:#819ab7;
+  text-align:center;
+  font-size:12px;
+}
+@media(max-width:680px) {
+  .bo-bento > .bo-t-recent { grid-column:1/-1!important; }
+  .bo-recent-list { grid-template-columns:minmax(0,1fr); }
+  .bo-recent-row { padding:11px; }
+}
