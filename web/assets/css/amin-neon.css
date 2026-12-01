@@ -175,7 +175,7 @@ body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-te
   0%,12%,14%,52%,54%,100% { opacity:.035; }
   13%,53% { opacity:.13; }
 }
-.bo-content { max-width:1680px; margin-inline:auto; padding:24px!important; }
+.bo-content { position:relative; z-index:1; max-width:1680px; margin-inline:auto; padding:24px!important; }
 .bo-page-title { color:#f3fbff!important; text-shadow:0 0 20px rgba(54,231,255,.18); }
 .bo-section-head { border-bottom:1px solid rgba(54,231,255,.16); padding-bottom:12px; }
 .bo-section-title,.bo-tile-title { color:#f2fbff!important; letter-spacing:.01em; }
