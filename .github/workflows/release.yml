@@ -6,14 +6,19 @@ on:
       - main
     tags:
       - "v*"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: vpn-ui-release-${{ github.ref }}
-  cancel-in-progress: false
+  # PR updates supersede stale builds for the same PR. Keep main/tag release
+  # workflows non-cancellable so a published release cannot be interrupted.
+  group: vpn-ui-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-linux-amd64:
@@ -54,6 +59,22 @@ jobs:
           test -s build/out/vpn-ui-amd64
           file build/out/vpn-ui-amd64
           install -m 0755 build/out/vpn-ui-amd64 ./vpn-ui-amd64
+
+      - name: Run Go unit tests
+        run: |
+          go test -count=1 ./...
+
+      - name: Set up Node.js for frontend model/export tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend model and export tests
+        run: |
+          node test_unit/export_test/export.test.js
+          node test_unit/export_test/model.test.js
+
+          node test_unit/export_test/amin-visual.test.js
 
       - name: Read panel version
         id: panel-version

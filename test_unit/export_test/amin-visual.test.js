@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+"use strict";
+
+// Static visual-contract checks inspect the shipped templates and stylesheet,
+// not copied fixtures, to catch regressions in the actual AMIN UI source.
+const fs = require("fs");
+const path = require("path");
+const root = path.resolve(__dirname, "..", "..");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const dashboard = read("web/html/index.html");
+const sharedHead = read("web/html/common/page.html");
+const neon = read("web/assets/css/amin-neon.css");
+const login = read("web/html/login.html");
+const subscription = read("web/html/settings/panel/subscription/subpage.html");
+const checks = [];
+const check = (name, pass, detail = "") => {
+  checks.push({ name, pass: !!pass, detail });
+  console.log("  [" + (pass ? "PASS" : "FAIL") + "] " + name + (detail ? " — " + detail : ""));
+};
+
+check("shared shell loads versioned AMIN neon stylesheet",
+  /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
+
+check("dashboard contains custom cyber guardian vector",
+  /class="amin-ident-guardian"[\s\S]*?<svg viewBox="0 0 220 270"/.test(dashboard));
+check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
+  neon.includes(".bo-bento {\n  direction:ltr;") &&
+  neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
+
+check("dashboard recent-connections tile uses caller-scoped live endpoints and is permission-gated",
+  dashboard.includes('v-for="connection in recentConnections"') &&
+  dashboard.includes("HttpUtil.post('/panel/api/inbounds/onlines')") &&
+  dashboard.includes("HttpUtil.post('/panel/api/inbounds/lastOnline')") &&
+  dashboard.includes("{{ if .perms.accessInbounds }}") &&
+  dashboard.includes(".filter(connection => connection.online || connection.lastOnlineMs > 0)") &&
+  neon.includes(".bo-bento > .bo-t-recent") &&
+  neon.includes(".bo-bento > .bo-t-recent { grid-column:span 6; }"));
+
+check("recent-connections labels are localized and online clients never receive a fabricated last-seen time",
+  dashboard.includes('{{ i18n "pages.index.recentConnections" }}') &&
+  dashboard.includes('{{ i18n "pages.index.connectionHistoryEmpty" }}') &&
+  dashboard.includes('{{ i18n "online" }}') &&
+  dashboard.includes('v-if="!connection.online && connection.lastOnlineMs > 0"') &&
+  dashboard.includes("rows.push({ email, online: true, lastOnlineMs: 0 });") &&
+  dashboard.includes("rawLastOnline < 10000000000") &&
+  dashboard.includes("rawLastOnline * 1000"));
+
+check("dashboard contains the world map and animated route layer",
+  /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
+  /class="amin-world-routes"/.test(dashboard));
+check("dashboard labels illustrative routes honestly",
+  /ILLUSTRATIVE GLOBAL ROUTES/.test(dashboard));
+check("live upload and download metrics remain bound to interface rates",
+  /ifaceRate\('up'\)/.test(dashboard) && /ifaceRate\('down'\)/.test(dashboard));
+check("online user metric remains connected to live stats",
+  /userStats\.online/.test(dashboard));
+check("guardian illustration has a clear text gutter at desktop, tablet and phone widths",
+  neon.includes(".bo-t-ident .bo-spec { padding-left:148px; }") &&
+  neon.includes(".bo-t-ident .bo-spec { padding-left:124px; }") &&
+  neon.includes(".bo-t-ident .bo-spec { padding-left:106px; }"));
+
+check("egress country flag is derived from detected ISO country code",
+  /countryFlag\(panelLoc\.countryCode\)/.test(dashboard) &&
+  /countryFlag\(countryCode\)/.test(dashboard));
+check("country name is separated from the dedicated flag tile to avoid duplicate flags",
+  /panelLocationText\(\)[\s\S]*?GeoUtil\.countryName\(this\.panelLoc\.countryCode\)/.test(dashboard) &&
+  !/panelLocationText\(\)[\s\S]*?GeoUtil\.label\(this\.panelLoc\.countryCode\)/.test(dashboard));
+check("country landmark lookup has two search passes and HTTPS image validation",
+  /filetype:bitmap landmark /.test(dashboard) &&
+  /filetype:bitmap .* architecture /.test(dashboard) &&
+  /imageUrl\s*=\s*String/.test(dashboard) && dashboard.includes("https:") && dashboard.includes("info.mime"));
+check("country photo exposes title, attribution and source/license",
+  /panelLandmark\.attribution/.test(dashboard) &&
+  /panelLandmark\.sourceUrl/.test(dashboard) && dashboard.includes("encodeURIComponent('File:'"));
+check("Commons search uses an English country name without a flag emoji",
+  /new Intl\.DisplayNames\(\['en'\], \{ type: 'region' \}\)/.test(dashboard) &&
+  !/const country = GeoUtil\.label\(code\)/.test(dashboard));
+
+check("login keeps AMIN branding and username, password and 2FA controls",
+  login.includes("[AMIN-UI]") && login.includes('id="lgt-user"') &&
+  login.includes('id="lgt-pass"') && login.includes('id="lgt-code"'));
+check("login neon styles cover the card, form fields, submit and settings popover",
+  neon.includes("#app.login-app .lgt-card") &&
+  neon.includes("#app.login-app .lgt-control") &&
+  neon.includes("#app.login-app .lgt-submit") &&
+  neon.includes("#app.login-app .lgt-pop") &&
+  neon.includes("#app.login-app .lgt-submit { background:linear-gradient(105deg,#20cde5,#548bff 60%,#a66bff)!important") &&
+  neon.includes("#app.login-app .lgt-card { background:linear-gradient(145deg,rgba(12,27,48,.98),rgba(5,14,28,.98))!important"));
+
+check("subscription page uses a wide responsive content column instead of a narrow half-width desktop card",
+  /class="subscription-main-col" :xs="24" :sm="24" :md="22" :lg="20" :xl="18"/.test(subscription) &&
+  neon.includes(".subscription-page .subscription-main-col") &&
+  neon.includes("max-width:1320px"));
+
+check("subscription QR panels and connection section receive dedicated neon card styling",
+  neon.includes("subscription-page tr-qr-box.qr-box") &&
+  neon.includes(".subscription-page .subscription-connection-section") &&
+  neon.includes(".subscription-page .subscription-link-box"));
+
+check("dashboard shows an IPv6 egress address when IPv4 is unavailable",
+  /panelLoc\.ipv4\s*\|\|\s*panelLoc\.ipv6/.test(dashboard));
+
+check("subscription usage and expiry details use two columns on desktop and one on mobile",
+  /<a-descriptions bordered :column="isMobile \? 1 : 2" size="small">/.test(subscription));
+
+check("subscription wrapper and neon main/connection cards remain present",
+  subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
+  subscription.includes('class="subscription-connection-card"'));
+check("subscription QR selector matches the actual custom-element markup",
+  subscription.includes("tr-qr-box.qr-box") &&
+  /<tr-qr-box class="qr-box">/.test(subscription));
+check("subscription connection fields, copy actions and link area are styled",
+  subscription.includes('class="connection-field"') &&
+  subscription.includes('class="connection-copy"') &&
+  subscription.includes('class="subscription-link-box"') &&
+  subscription.includes(".subscription-page .connection-field") &&
+  subscription.includes(".subscription-page .connection-copy"));
+
+check("dashboard has tablet and phone layout breakpoints",
+  /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
+  /@media\s*\(max-width:\s*680px\)/.test(neon));
+check("reduced-motion preference is respected",
+  /prefers-reduced-motion:\s*reduce/.test(neon) &&
+  /amin-ident-guardian svg/.test(neon));
+
+const failed = checks.filter((x) => !x.pass);
+console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
+if (failed.length) process.exit(1);

@@ -36,6 +36,53 @@
 
     <!-- ===== identity ===== -->
     <article class="bo-tile bo-t-ident" aria-label='{{ i18n "pages.index.systemStatus" }}'>
+      <span class="amin-ident-guardian" aria-hidden="true">
+        <svg viewBox="0 0 220 270" role="presentation" focusable="false">
+          <defs>
+            <linearGradient id="amin-guardian-hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5fbff"/><stop offset=".28" stop-color="#36e7ff"/><stop offset=".66" stop-color="#548bff"/><stop offset="1" stop-color="#a66bff"/></linearGradient>
+            <linearGradient id="amin-guardian-hair-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152a4a"/><stop offset=".55" stop-color="#10162f"/><stop offset="1" stop-color="#38245e"/></linearGradient>
+            <linearGradient id="amin-guardian-coat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173d61"/><stop offset=".48" stop-color="#101d39"/><stop offset="1" stop-color="#24143d"/></linearGradient>
+            <linearGradient id="amin-guardian-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2d8"/><stop offset=".55" stop-color="#e7b6b5"/><stop offset="1" stop-color="#b77e91"/></linearGradient>
+            <linearGradient id="amin-guardian-visor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07172c"/><stop offset=".5" stop-color="#123b59"/><stop offset="1" stop-color="#251b4c"/></linearGradient>
+            <linearGradient id="amin-guardian-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d5fbff"/><stop offset=".35" stop-color="#36e7ff"/><stop offset="1" stop-color="#4772d9"/></linearGradient>
+            <filter id="amin-guardian-glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <ellipse cx="111" cy="247" rx="83" ry="12" fill="#36e7ff" opacity=".10"/>
+          <circle cx="111" cy="113" r="94" fill="none" stroke="#36e7ff" stroke-opacity=".20" stroke-width="1.4" stroke-dasharray="3 8"/>
+          <circle cx="111" cy="113" r="82" fill="none" stroke="#a66bff" stroke-opacity=".14" stroke-width="1"/>
+          <path d="M24 264c7-47 30-73 69-82l18-4 20 4c39 9 61 35 67 82z" fill="url(#amin-guardian-coat)" stroke="#36e7ff" stroke-opacity=".78" stroke-width="2"/>
+          <path d="m75 181 36 31 37-31-13-24H88z" fill="#0b1830" stroke="#548bff" stroke-width="2"/>
+          <path d="m83 194 28 20 29-20-9 68H91z" fill="#101b35" stroke="#36e7ff" stroke-opacity=".5" stroke-width="1.5"/>
+          <path d="m111 214-13 18 13 13 13-13z" fill="#08182d" stroke="#36e7ff" stroke-width="2"/>
+          <path d="M34 257 58 207l25 15 28-13 28 13 25-15 24 50" fill="none" stroke="#36e7ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="m53 217 18 8 13-12m75 4-18 8-13-12" fill="none" stroke="#a66bff" stroke-width="2"/>
+          <path d="M85 160h53v30c-7 12-17 18-27 18s-20-6-26-18z" fill="url(#amin-guardian-skin)" stroke="#d99fa6" stroke-width="1.5"/>
+          <path d="M65 83c0-42 20-66 48-66 34 0 52 27 52 69v56c0 33-21 56-52 56-30 0-48-23-48-56z" fill="url(#amin-guardian-hair-dark)" stroke="#36e7ff" stroke-width="2.5"/>
+          <path d="M70 94c-8-30 2-59 24-72 27-16 65-5 78 22 10 20 6 46-1 67l-10-25-18-13c-20 18-42 26-72 25z" fill="url(#amin-guardian-hair)" stroke="#83f4ff" stroke-width="2"/>
+          <path d="M75 91c15-4 32-16 46-31 13 14 29 22 49 24l-8 29c-3 13-1 28-7 43-7 18-22 31-41 31-20 0-35-13-42-31-6-15-3-31-7-45z" fill="url(#amin-guardian-skin)" stroke="#f4c9c6" stroke-width="1.4"/>
+          <path d="M73 87c19-4 35-18 49-33 10 15 28 25 48 27l-5 19c-17-7-32-16-44-29-12 15-27 25-48 31z" fill="url(#amin-guardian-hair-dark)" stroke="#36e7ff" stroke-width="2"/>
+          <path d="M76 95c-6 18-5 40 1 57 4 11 11 21 20 28-20-5-33-22-36-44-3-20 1-42 7-57z" fill="#111a35" stroke="#548bff" stroke-width="2"/>
+          <path d="M151 94c8 19 8 42 1 59-4 11-11 20-20 27 20-5 33-22 36-44 3-20-1-42-7-57z" fill="#111a35" stroke="#a66bff" stroke-width="2"/>
+          <path d="M88 119q10-8 21 0m13 0q11-8 21 0" fill="none" stroke="#553c58" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M91 128q8 6 16 0m17 0q8 6 16 0" fill="none" stroke="#162b4c" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M96 128h7m19 0h7" stroke="#36e7ff" stroke-width="2.2" stroke-linecap="round" filter="url(#amin-guardian-glow)"/>
+          <circle cx="100" cy="128" r="2" fill="#fff"/><circle cx="127" cy="128" r="2" fill="#fff"/>
+          <path d="M112 129v16l-6 4m-9 9q15 9 30 0" fill="none" stroke="#a66b7d" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M82 144q-7 7-3 15m61-15q7 7 3 15" fill="none" stroke="#d58d9c" stroke-width="2"/>
+          <path d="M91 161q20 7 40 0" fill="none" stroke="#ff80ba" stroke-opacity=".55" stroke-width="2"/>
+          <path d="M78 108 88 99l20 1 5 7 5-7 20-1 10 9-4 23-10 8H91l-10-8z" fill="url(#amin-guardian-visor)" fill-opacity=".72" stroke="#36e7ff" stroke-width="2"/>
+          <path d="M86 111h19m13 0h19" stroke="#79f5ff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M111 107v22" stroke="#a66bff" stroke-opacity=".8" stroke-width="1.2"/>
+          <path d="M65 95c-13 0-20 10-18 24 1 11 8 18 18 18m98-42c13 0 20 10 18 24-1 11-8 18-18 18" fill="none" stroke="url(#amin-guardian-metal)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M51 113h13v23H51c-7-5-9-17 0-23zm120 0h-13v23h13c7-5 9-17 0-23z" fill="#0b203b" stroke="#36e7ff" stroke-width="2"/>
+          <circle cx="56" cy="125" r="4" fill="#ff55c8" filter="url(#amin-guardian-glow)"/><circle cx="166" cy="125" r="4" fill="#55f2ad" filter="url(#amin-guardian-glow)"/>
+          <path d="M78 78q-9-26 8-48m9 31q22-23 39-24m-47 8q28-16 47-8" fill="none" stroke="#36e7ff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M74 63q-11 20-7 40m92-44q8 20 4 40" fill="none" stroke="#a66bff" stroke-width="2"/>
+          <path d="M34 75 20 91l15 2m151-18 14 16-15 2M29 166l-12 8 15 2m153-10 12 8-15 2" fill="none" stroke="#36e7ff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M111 9v-7m-6 4h12M24 202l-8 5m180-5 8 5" stroke="#ff55c8" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="35" cy="48" r="3" fill="#55f2ad"/><circle cx="187" cy="54" r="3" fill="#ff55c8"/><circle cx="190" cy="190" r="2.5" fill="#a66bff"/>
+        </svg>
+      </span>
       <div class="bo-ident-top">
         <!-- The mark is painted as a CSS mask rather than an <svg><use>, so the
              brand colour lives in components.css (where dark mode can override
@@ -192,6 +239,78 @@
           <span class="bo-mini-stat-label">{{ i18n "pages.index.received" }}</span>
           <span class="bo-mini-stat-value num">[[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span>
         </div>
+      </div>
+    </article>
+
+    <!-- ===== AMIN global network map ===== -->
+    <article class="bo-tile bo-t-world" aria-label="AMIN global network map">
+      <div class="bo-tile-head bo-world-head">
+        <div>
+          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
+          <h3 class="bo-tile-title">Global Network Map</h3>
+        </div>
+        <span class="bo-world-live"><i></i> NETWORK VISUALIZATION</span>
+      </div>
+      <div class="bo-world-stage">
+        <div class="bo-world-grid" aria-hidden="true"></div>
+        <svg class="bo-world-svg" viewBox="0 0 1000 470" role="img" aria-label="Stylized world map with glowing network routes">
+          <defs>
+            <linearGradient id="amin-world-land" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#164e70"/><stop offset=".55" stop-color="#123456"/><stop offset="1" stop-color="#251b55"/></linearGradient>
+            <linearGradient id="amin-world-edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36e7ff"/><stop offset=".55" stop-color="#548bff"/><stop offset="1" stop-color="#b66cff"/></linearGradient>
+            <radialGradient id="amin-world-glow"><stop stop-color="#36e7ff" stop-opacity=".25"/><stop offset="1" stop-color="#36e7ff" stop-opacity="0"/></radialGradient>
+            <filter id="amin-world-blur"><feGaussianBlur stdDeviation="7"/></filter>
+          </defs>
+          <ellipse cx="500" cy="238" rx="440" ry="180" fill="url(#amin-world-glow)"/>
+          <g class="amin-world-graticule" fill="none" stroke="#43cfff" stroke-opacity=".15" stroke-width="1">
+            <ellipse cx="500" cy="235" rx="420" ry="165"/><ellipse cx="500" cy="235" rx="315" ry="165"/>
+            <ellipse cx="500" cy="235" rx="205" ry="165"/><path d="M80 235h840M112 170h776M112 300h776M500 70v330"/>
+            <path d="M500 70c-95 45-145 105-145 165s50 120 145 165M500 70c95 45 145 105 145 165s-50 120-145 165"/>
+          </g>
+          <g class="amin-world-continents" fill="url(#amin-world-land)" stroke="url(#amin-world-edge)" stroke-width="2.1" stroke-linejoin="round">
+            <path d="m105 132 28-30 52-14 30 12 23-8 22 17 42 5 20 24-12 21-29 5-12 23-25 7-11 30-22 12-10 38-24 13-18-19-4-31-22-20-9-33-30-10-10-25-23-17z"/>
+            <path d="m270 245 28 11 17 26-6 34-17 32-8 43-18 25-18-24-2-36-17-33 9-35 16-18z"/>
+            <path d="m410 105 34-21 43 8 18 18 31-4 24 18 35-5 24 17 35-7 32 19 34-2 30 21-10 22-34 2-17 19-33-7-17 20-29-4-14 22-24 1-13-24-25-5-8-25-26-8-13-22-32-3-18-24-28-3-13-20z"/>
+            <path d="m488 222 29-8 25 15 13 34-9 37-21 29-13 48-23 23-19-22-6-44-18-27 4-36 19-23z"/>
+            <path d="m676 286 32-18 42 8 34 22 20 34-18 22-43-4-24-19-34-4-22-21z"/>
+            <path d="m765 119 35-18 39 8 19 26-12 22-39 6-28-13z"/>
+            <path d="m850 173 25-9 20 18-9 25-26 5-18-17z"/>
+            <path d="m340 100 12-17 19 5 8 19-18 10z"/>
+          </g>
+          <g class="amin-world-routes" fill="none" stroke-linecap="round">
+            <path d="M225 172Q365 48 510 155T790 185" stroke="#36e7ff" stroke-width="2.5" stroke-dasharray="7 9"/>
+            <path d="M510 155Q475 250 530 300T710 315" stroke="#a66bff" stroke-width="2" stroke-dasharray="5 9"/>
+            <path d="M225 172Q320 300 510 155" stroke="#55f2ad" stroke-width="1.8" stroke-dasharray="4 10"/>
+          </g>
+          <g class="amin-world-points">
+            <g transform="translate(225 172)"><circle r="23" fill="#36e7ff" opacity=".12"/><circle r="10" fill="#36e7ff" opacity=".18"/><circle r="5.5" fill="#8ff7ff"/><circle r="2" fill="#fff"/></g>
+            <g transform="translate(510 155)"><circle r="28" fill="#a66bff" opacity=".13"/><circle r="12" fill="#a66bff" opacity=".2"/><circle r="6" fill="#c7a6ff"/><circle r="2" fill="#fff"/></g>
+            <g transform="translate(790 185)"><circle r="22" fill="#55f2ad" opacity=".12"/><circle r="9" fill="#55f2ad" opacity=".2"/><circle r="5" fill="#8dffd0"/><circle r="2" fill="#fff"/></g>
+            <g transform="translate(710 315)"><circle r="18" fill="#ff55c8" opacity=".12"/><circle r="7" fill="#ff55c8" opacity=".25"/><circle r="4" fill="#ff9bdd"/></g>
+          </g>
+        </svg>
+        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
+        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
+      </div>
+      <div class="bo-world-footer">
+        <div class="bo-world-location">
+          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
+          <span class="bo-world-location-icon">⌖</span>
+          <div class="bo-world-location-copy">
+            <small>PANEL EGRESS COUNTRY</small>
+            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
+            <strong v-else>Location unavailable</strong>
+            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
+          </div>
+          <figure class="bo-country-landmark" v-if="panelLandmark.url">
+            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
+            <figcaption>
+              <span>[[ panelLandmark.title ]]</span>
+              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
+              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
       </div>
     </article>
 
@@ -434,9 +553,9 @@
     {{ end }}
 
     <!-- ===== VPN-UI panel + updater ===== -->
-    <article class="bo-tile bo-t-vpnui" aria-label="VPN-UI">
+    <article class="bo-tile bo-t-vpnui" aria-label="AMIN-UI">
       <div class="bo-tile-head">
-        <h3 class="bo-tile-title">VPN-UI</h3>
+        <h3 class="bo-tile-title">AMIN-UI</h3>
         <button type="button" class="bo-icon-btn bo-icon-btn--accent"
           :disabled="panelUpdate.checking" @click="checkForUpdate(true)">
           <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-refresh"></use></svg>
@@ -445,7 +564,7 @@
       </div>
       <div class="bo-vpnui-body">
         <div>
-          <a rel="noopener" href="https://github.com/Sir-MmD/vpn-ui" target="_blank"
+          <a rel="noopener" href="https://github.com/amiinnoriizade-lang/amin-vpn-ui" target="_blank"
             :style="{ color: 'inherit', textDecoration: 'none' }">
             <div class="bo-vpnui-version num">v{{ .cur_ver }}</div>
           </a>
@@ -530,7 +649,26 @@
     </article>
 
 
-    <!-- ===== connections ===== -->
+    <!-- ===== recent connections ===== -->
+    {{ if .perms.accessInbounds }}
+    <article class="bo-tile bo-t-recent" aria-label="Recent connections">
+      <div class="bo-tile-head">
+        <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
+        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
+      </div>
+      <div class="bo-recent-list" v-if="recentConnections.length">
+        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
+          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
+          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
+          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
+            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
+          </span>
+          <time class="bo-recent-time" v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
+        </div>
+      </div>
+      <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
+    </article>
+    {{ end }}
 
   </div>
 </a-spin>
@@ -1827,6 +1965,9 @@
       // fetchPanelLocation). `checked` is what lets the row distinguish "still
       // looking" from "looked and failed".
       panelLoc: { checked: false, found: false, countryCode: '', ipv4: '', ipv6: '' },
+      // A representative Wikimedia Commons image for the detected country.
+      // Keep the author/license credit with the image; this is not city geolocation.
+      panelLandmark: { url: '', title: '', sourceUrl: '', attribution: '', countryCode: '' },
       // The release-notes dialog shown before an update is armed.
       updateModal: { visible: false },
       // Opened only by the server's one-shot post-update record; see
@@ -1899,6 +2040,7 @@
       // '' means every interface, which is what the aggregate netIO already is.
       ifaceFilter: '',
       userStats: { total: 0, online: 0, depleted: 0, expiring: 0 },
+      recentConnections: [],
     },
     computed: {
       // geofileStatus keyed by file name, for the Geofiles list. Empty until the
@@ -2014,16 +2156,18 @@
         closeList();
         return out.join('');
       },
-      // "United States <flag>". Empty (row hidden) until the background lookup
-      // lands or when the country could not be determined.
+      // Country name only: the world-map footer renders its flag in a
+      // separate, accessible flag tile. GeoUtil.label() also appends a flag,
+      // which would otherwise show the same flag twice in that footer.
+      // Empty (row hidden) until the lookup lands or when the country is unknown.
       panelLocationText() {
         if (!this.panelLoc.checked) return '';
-        const label = GeoUtil.label(this.panelLoc.countryCode);
-        return label || '{{ i18n "pages.index.panelLocationError" }}';
+        const name = GeoUtil.countryName(this.panelLoc.countryCode);
+        return name || '{{ i18n "pages.index.panelLocationError" }}';
       },
       // Dim the row when it is carrying the failure message rather than a place.
       panelLocationFailed() {
-        return this.panelLoc.checked && !GeoUtil.label(this.panelLoc.countryCode);
+        return this.panelLoc.checked && !GeoUtil.countryName(this.panelLoc.countryCode);
       },
       releaseDateText() {
         const d = this.panelUpdate.publishedAt ? new Date(this.panelUpdate.publishedAt) : null;
@@ -2268,6 +2412,98 @@
       // Runs once per overview load. Server-side it is cached for 5 minutes
       // (failures included), so revisiting the dashboard cannot hammer the
       // probe. Failure is recorded, not thrown: the row shows the error text.
+      countryFlag(countryCode) {
+        const code = String(countryCode || '').trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) return '';
+        return String.fromCodePoint(
+          ...Array.from(code, ch => 0x1F1E6 + ch.charCodeAt(0) - 65)
+        );
+      },
+      async fetchCountryLandmark(countryCode) {
+        const code = String(countryCode || '').trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) {
+          this.panelLandmark = { url: '', title: '', sourceUrl: '', attribution: '', countryCode: '' };
+          return;
+        }
+        if (!GeoUtil.countryName(code)) {
+          this.panelLandmark = { url: '', title: '', sourceUrl: '', attribution: '', countryCode: code };
+          return;
+        }
+        // Commons indexes country names primarily in English. Do not pass the
+        // UI-localized display label (which also contains the flag emoji) to search.
+        let country = code;
+        try {
+          country = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
+        } catch (e) {}
+
+        // Try a landmark-focused search first, then a country/architecture
+        // fallback. Commons occasionally has no file indexed for the first
+        // wording, so one empty result must not hide an otherwise available photo.
+        const searches = [
+          'filetype:bitmap landmark ' + country + ' -flag -map -logo',
+          'filetype:bitmap ' + country + ' architecture -flag -map -logo',
+        ];
+        const plainMeta = value => String(value || '')
+          // Metadata is untrusted HTML. Strip markup and encoded entities rather
+          // than decoding them: Vue will safely render the resulting plain text.
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/&(?:#\d+|#x[\da-f]+|[a-z][a-z0-9]+);/gi, ' ')
+          .replace(/\s+/g, ' ').trim();
+
+        for (const search of searches) {
+          try {
+            const params = new URLSearchParams({
+              action: 'query',
+              generator: 'search',
+              gsrsearch: search,
+              gsrnamespace: '6',
+              gsrlimit: '20',
+              prop: 'imageinfo',
+              iiprop: 'url|extmetadata',
+              iiurlwidth: '900',
+              format: 'json',
+              origin: '*',
+            });
+            const response = await fetch('https://commons.wikimedia.org/w/api.php?' + params.toString(), {
+              headers: { Accept: 'application/json' },
+              signal: AbortSignal.timeout(7000),
+            });
+            if (!response.ok) continue;
+            const payload = await response.json();
+            const pages = Object.values((payload && payload.query && payload.query.pages) || {});
+            // Only use a real image with an HTTPS source; never let a malformed
+            // Commons response inject a non-image URL into the dashboard.
+            const page = pages.find(item => {
+              const info = item && item.imageinfo && item.imageinfo[0];
+              const title = String((item && item.title) || '').toLowerCase();
+              const imageUrl = String((info && (info.thumburl || info.url)) || '');
+              return info && /^image\//i.test(String(info.mime || '')) &&
+                /^https:\/\//i.test(imageUrl) &&
+                !/(flag|map|logo|coat.of.arms|emblem|seal|outline)/i.test(title);
+            });
+            if (!page) continue;
+
+            const info = page.imageinfo[0];
+            const metadata = info.extmetadata || {};
+            const artist = plainMeta((metadata.Artist && metadata.Artist.value) ||
+              (metadata.Credit && metadata.Credit.value));
+            const license = plainMeta(metadata.LicenseShortName && metadata.LicenseShortName.value);
+            const fileTitle = String(page.title || '').replace(/^File:/, '');
+            this.panelLandmark = {
+              url: info.thumburl || info.url,
+              title: fileTitle.replace(/_/g, ' '),
+              sourceUrl: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent('File:' + fileTitle.replace(/ /g, '_')),
+              attribution: [artist ? 'Photo: ' + artist : 'Wikimedia Commons contributor',
+                license || 'See source for license'].join(' · '),
+              countryCode: code,
+            };
+            return;
+          } catch (e) {
+            // Try the fallback query after a timeout, network failure or bad response.
+          }
+        }
+        this.panelLandmark = { url: '', title: '', sourceUrl: '', attribution: '', countryCode: code };
+      },
       async fetchPanelLocation() {
         try {
           const msg = await HttpUtil.get('/panel/api/server/panelLocation');
@@ -2279,8 +2515,11 @@
             ipv4: o.ipv4 || '',
             ipv6: o.ipv6 || '',
           };
+          if (o.found && o.countryCode) await this.fetchCountryLandmark(o.countryCode);
+          else this.panelLandmark = { url: '', title: '', countryCode: '' };
         } catch (e) {
           this.panelLoc = { checked: true, found: false, countryCode: '', ipv4: '', ipv6: '' };
+          this.panelLandmark = { url: '', title: '', countryCode: '' };
         }
       },
       async fetchServerName() {
@@ -2294,6 +2533,50 @@
           const msg = await HttpUtil.get('/panel/api/server/userStats');
           if (msg && msg.success && msg.obj) this.userStats = msg.obj;
         } catch (e) { /* best-effort */ }
+      },
+      // Both endpoints are already permission-scoped by the inbound controller:
+      // online emails and last-seen timestamps are filtered to this admin/reseller.
+      // Keep only the six most recent rows for the dashboard; never infer or invent
+      // client IPs, which are not part of either response.
+      async fetchRecentConnections() {
+        try {
+          const [onlineMsg, lastMsg] = await Promise.all([
+            HttpUtil.post('/panel/api/inbounds/onlines'),
+            HttpUtil.post('/panel/api/inbounds/lastOnline')
+          ]);
+          const onlineEmails = new Set(
+            onlineMsg && onlineMsg.success && Array.isArray(onlineMsg.obj)
+              ? onlineMsg.obj.map(email => String(email))
+              : []
+          );
+          const lastSeen = lastMsg && lastMsg.success && lastMsg.obj && typeof lastMsg.obj === 'object'
+            ? lastMsg.obj
+            : {};
+          const rows = Object.keys(lastSeen).map(email => {
+            const rawLastOnline = Number(lastSeen[email]) || 0;
+            // ClientTraffic.LastOnline is stored in seconds on older records.
+            // IntlUtil.formatDate consumes milliseconds, just like subscription.js.
+            const lastOnlineMs = rawLastOnline > 0 && rawLastOnline < 10000000000
+              ? rawLastOnline * 1000
+              : rawLastOnline;
+            return {
+              email,
+              online: onlineEmails.has(email),
+              lastOnlineMs
+            };
+          }).filter(connection => connection.online || connection.lastOnlineMs > 0);
+          onlineEmails.forEach(email => {
+            if (!Object.prototype.hasOwnProperty.call(lastSeen, email)) {
+              rows.push({ email, online: true, lastOnlineMs: 0 });
+            }
+          });
+          rows.sort((a, b) => Number(b.online) - Number(a.online) || b.lastOnlineMs - a.lastOnlineMs);
+          this.recentConnections = rows.slice(0, 6);
+        } catch (e) {
+          // A dashboard without inbound-read permission, or a temporarily
+          // unavailable endpoint, should retain the rest of the overview.
+          this.recentConnections = [];
+        }
       },
       // The modal's row/level/syslog controls and its refresh icon go through
       // here, so they re-run the loader that opened it instead of always
@@ -3506,6 +3789,10 @@
       await this.getCoreStatuses();
       this.checkDistroSupport();
       this.fetchUserStats();
+      {{ if .perms.accessInbounds }}
+      this.fetchRecentConnections();
+      setInterval(() => this.fetchRecentConnections(), 60000);
+      {{ end }}
       this.fetchServerName();
       this.fetchPanelLocation();
       // Up front, not only in openGeofiles(), so the badges are already there when
