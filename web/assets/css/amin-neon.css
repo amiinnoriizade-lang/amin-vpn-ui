@@ -1405,6 +1405,19 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
     height:auto!important;
     align-self:stretch!important;
   }
+  /* Re-apply named areas after the legacy phone rule above resets grid-row.
+     Without this, CSS Grid falls back to DOM order (identity, traffic, map)
+     instead of the intentional phone order (identity, map, live counters...). */
+  .bo-bento>.bo-t-ident { grid-area:ident!important; }
+  .bo-bento>.bo-t-world { grid-area:world!important; }
+  .bo-bento>.bo-t-users { grid-area:users!important; }
+  .bo-bento>.bo-t-vit { grid-area:vit!important; }
+  .bo-bento>.bo-t-flow { grid-area:flow!important; }
+  .bo-bento>.bo-t-svc { grid-area:svc!important; }
+  .bo-bento>.bo-t-xray { grid-area:xray!important; }
+  .bo-bento>.bo-t-vpnui { grid-area:vpnui!important; }
+  .bo-bento>.bo-t-manage { grid-area:manage!important; }
+  .bo-bento>.bo-t-recent { grid-area:recent!important; }
   .bo-bento>.bo-t-ident { min-height:280px!important; }
   .bo-t-ident .bo-spec { padding-left:108px!important; padding-right:0!important; }
   .amin-ident-guardian { left:4px!important; right:auto!important; bottom:6px!important; width:98px!important; height:124px!important; }
