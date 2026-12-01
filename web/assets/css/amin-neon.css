@@ -688,3 +688,19 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
     font-size:11px;
   }
 }
+
+
+/* Reference composition: the identity/guardian card belongs on the left of the
+   dashboard canvas, with the global map occupying the broad center/right area.
+   Keep each tile's Persian/RTL content direction independent of grid placement. */
+.bo-bento {
+  direction:ltr;
+}
+.bo-bento > .bo-tile {
+  direction:rtl;
+}
+@media(max-width:680px) {
+  .bo-bento {
+    direction:ltr;
+  }
+}
