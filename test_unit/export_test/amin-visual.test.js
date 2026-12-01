@@ -119,6 +119,17 @@ check("subscription connection fields, copy actions and link area are styled",
 check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
   /@media\s*\(max-width:\s*680px\)/.test(neon));
+
+check("phone named grid areas are re-applied after legacy grid-row resets",
+  (() => {
+    const phone = neon.slice(neon.lastIndexOf("@media screen and (max-width:767px)"));
+    const reset = phone.indexOf(".bo-bento>.bo-tile {");
+    const identity = phone.indexOf(".bo-bento>.bo-t-ident { grid-area:ident!important; }");
+    const world = phone.indexOf(".bo-bento>.bo-t-world { grid-area:world!important; }");
+    const users = phone.indexOf(".bo-bento>.bo-t-users { grid-area:users!important; }");
+    const recent = phone.indexOf(".bo-bento>.bo-t-recent { grid-area:recent!important; }");
+    return reset >= 0 && identity > reset && world > reset && users > reset && recent > reset;
+  })());
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
   neon.includes(".bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }"));
