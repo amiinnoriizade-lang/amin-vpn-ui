@@ -387,12 +387,14 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 .bo-country-landmark img { display:block; width:100%; height:100%; object-fit:cover; }
 .bo-country-landmark figcaption {
   position:absolute; z-index:1; right:7px; bottom:5px; left:7px;
-  display:flex; align-items:center; justify-content:space-between; gap:5px;
+  display:flex; flex-direction:column; align-items:flex-start; gap:2px;
   overflow:hidden; color:#eaf7ff; font-size:8px; line-height:1.2;
   text-shadow:0 1px 5px #000;
 }
-.bo-country-landmark figcaption span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.bo-country-landmark figcaption a { flex:0 0 auto; color:#9cefff!important; text-decoration:underline; white-space:nowrap; }
+.bo-country-landmark figcaption span,
+.bo-country-landmark figcaption small { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bo-country-landmark figcaption small { color:#c8e8f5; font-size:7px; }
+.bo-country-landmark figcaption a { color:#9cefff!important; text-decoration:underline; white-space:nowrap; font-size:8px; }
 @media(max-width:680px) {
   .bo-country-landmark { flex-basis:132px; width:132px; height:74px; }
   .bo-world-location { flex-wrap:wrap; }
