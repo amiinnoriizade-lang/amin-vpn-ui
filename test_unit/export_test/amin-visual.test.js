@@ -119,6 +119,23 @@ check("subscription connection fields, copy actions and link area are styled",
 check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
   /@media\s*\(max-width:\s*680px\)/.test(neon));
+check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
+  neon.includes("flex: 0 0 54px !important") &&
+  neon.includes(".bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }"));
+check("phone identity facts use full available width instead of reserving desktop mascot gutter",
+  neon.includes(".bo-t-ident .bo-spec {") &&
+  neon.includes("padding:0 !important;") &&
+  neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
+check("phone guardian stays beside the identity heading and does not cover specification values",
+  neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
+check("phone world map uses a bounded responsive viewport instead of stretching with desktop grid rows",
+  neon.includes("height:clamp(220px, 62vw, 300px) !important;") &&
+  neon.includes(".bo-bento > .bo-t-world {") &&
+  neon.includes("grid-row:auto !important;"));
+check("very narrow phones have a dedicated 380px layout correction",
+  neon.includes("@media (max-width:380px)") &&
+  neon.includes("flex-basis:48px !important"));
+
 check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian svg/.test(neon));
