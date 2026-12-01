@@ -232,7 +232,7 @@
           <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
           <h3 class="bo-tile-title">Global Network Map</h3>
         </div>
-        <span class="bo-world-live"><i></i> LIVE OVERVIEW</span>
+        <span class="bo-world-live"><i></i> NETWORK VISUALIZATION</span>
       </div>
       <div class="bo-world-stage">
         <div class="bo-world-grid" aria-hidden="true"></div>
@@ -271,11 +271,12 @@
             <g transform="translate(710 315)"><circle r="18" fill="#ff55c8" opacity=".12"/><circle r="7" fill="#ff55c8" opacity=".25"/><circle r="4" fill="#ff9bdd"/></g>
           </g>
         </svg>
-        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> SECURE GLOBAL ROUTING</div>
+        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
         <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
       </div>
       <div class="bo-world-footer">
         <div class="bo-world-location">
+          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
           <span class="bo-world-location-icon">⌖</span>
           <div class="bo-world-location-copy">
             <small>PANEL EGRESS LOCATION</small>
@@ -2361,6 +2362,13 @@
       // Runs once per overview load. Server-side it is cached for 5 minutes
       // (failures included), so revisiting the dashboard cannot hammer the
       // probe. Failure is recorded, not thrown: the row shows the error text.
+      countryFlag(countryCode) {
+        const code = String(countryCode || '').trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) return '';
+        return String.fromCodePoint(
+          ...Array.from(code, ch => 0x1F1E6 + ch.charCodeAt(0) - 65)
+        );
+      },
       async fetchPanelLocation() {
         try {
           const msg = await HttpUtil.get('/panel/api/server/panelLocation');
