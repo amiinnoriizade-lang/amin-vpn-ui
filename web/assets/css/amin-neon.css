@@ -553,3 +553,138 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 @media(prefers-reduced-motion:reduce) {
   .amin-ident-guardian svg,.bo-country-landmark img { animation:none!important;transition:none!important; }
 }
+
+
+/* AMIN subscription layout correction: the old 12/24 desktop column made the
+   entire customer page look like a narrow sidebar and squeezed every QR/config card. */
+.subscription-page .subscription-main-col {
+  min-width:0;
+  max-width:1320px;
+}
+.subscription-page .subscription-card {
+  min-width:0;
+  width:100%;
+}
+.subscription-page .subscription-card > .ant-card-head {
+  min-height:62px;
+}
+.subscription-page .subscription-card > .ant-card-head .ant-card-head-title {
+  color:#f2fbff!important;
+  font-size:clamp(16px,1.35vw,20px);
+  font-weight:800;
+  letter-spacing:.01em;
+}
+.subscription-page .subscription-card > .ant-card-head .ant-card-extra {
+  color:#dcecff!important;
+}
+.subscription-page tr-qr-box.qr-box {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  width:min(100%,260px);
+  min-height:0;
+  padding:14px;
+  margin:8px auto 12px;
+  border:1px solid rgba(54,231,255,.25);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(13,31,53,.92),rgba(5,15,30,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 28px rgba(0,0,0,.24),0 0 20px rgba(54,231,255,.06);
+}
+.subscription-page tr-qr-box.qr-box .qr-tag {
+  margin:0!important;
+  padding:6px 14px!important;
+  font-size:11px;
+  letter-spacing:.04em;
+}
+.subscription-page tr-qr-box.qr-box .qr-bg-sub {
+  display:grid;
+  place-items:center;
+  padding:10px;
+  border:1px solid rgba(54,231,255,.18);
+  border-radius:13px;
+  background:#fff!important;
+  box-shadow:0 0 20px rgba(54,231,255,.10);
+}
+.subscription-page tr-qr-box.qr-box .qr-cv {
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+.subscription-page .subscription-connection-section {
+  margin-top:22px;
+  padding-top:20px;
+  border-top:1px solid rgba(75,203,255,.18);
+}
+.subscription-page .subscription-connection-heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 16px;
+  font-size:clamp(17px,1.5vw,21px);
+  font-weight:800;
+}
+.subscription-page .subscription-connection-heading:before {
+  content:"";
+  display:block;
+  width:4px;
+  height:22px;
+  flex:0 0 4px;
+  border-radius:4px;
+  background:linear-gradient(180deg,var(--amin-cyan),var(--amin-violet));
+  box-shadow:0 0 12px rgba(54,231,255,.38);
+}
+.subscription-page .subscription-connection-card {
+  min-width:0;
+  height:100%;
+}
+.subscription-page .connection-field {
+  min-height:62px;
+  align-items:center;
+}
+.subscription-page .connection-field-value {
+  display:block;
+  line-height:1.55;
+}
+.subscription-page .subscription-link-box {
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  padding:18px!important;
+  border-radius:13px!important;
+  line-height:1.7;
+  text-align:left;
+}
+.subscription-page .ant-descriptions-view {
+  overflow:hidden;
+  border-radius:12px;
+}
+.subscription-page .ant-descriptions-item-content {
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.subscription-page .sub-config-btn {
+  min-height:46px;
+  padding:11px 16px!important;
+  line-height:1.5!important;
+}
+@media(max-width:767px) {
+  .subscription-page .subscription-main-col {
+    width:100%;
+    max-width:100%;
+  }
+  .subscription-page tr-qr-box.qr-box {
+    width:min(100%,240px);
+    padding:12px;
+  }
+  .subscription-page .subscription-connection-section {
+    margin-top:16px;
+    padding-top:16px;
+  }
+  .subscription-page .subscription-link-box {
+    min-height:58px;
+    padding:14px!important;
+    font-size:11px;
+  }
+}
