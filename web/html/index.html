@@ -2136,16 +2136,18 @@
         closeList();
         return out.join('');
       },
-      // "United States <flag>". Empty (row hidden) until the background lookup
-      // lands or when the country could not be determined.
+      // Country name only: the world-map footer renders its flag in a
+      // separate, accessible flag tile. GeoUtil.label() also appends a flag,
+      // which would otherwise show the same flag twice in that footer.
+      // Empty (row hidden) until the lookup lands or when the country is unknown.
       panelLocationText() {
         if (!this.panelLoc.checked) return '';
-        const label = GeoUtil.label(this.panelLoc.countryCode);
-        return label || '{{ i18n "pages.index.panelLocationError" }}';
+        const name = GeoUtil.countryName(this.panelLoc.countryCode);
+        return name || '{{ i18n "pages.index.panelLocationError" }}';
       },
       // Dim the row when it is carrying the failure message rather than a place.
       panelLocationFailed() {
-        return this.panelLoc.checked && !GeoUtil.label(this.panelLoc.countryCode);
+        return this.panelLoc.checked && !GeoUtil.countryName(this.panelLoc.countryCode);
       },
       releaseDateText() {
         const d = this.panelUpdate.publishedAt ? new Date(this.panelUpdate.publishedAt) : null;
