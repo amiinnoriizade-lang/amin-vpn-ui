@@ -128,7 +128,12 @@ check("phone named grid areas are re-applied after legacy grid-row resets",
     const world = phone.indexOf(".bo-bento>.bo-t-world { grid-area:world!important; }");
     const users = phone.indexOf(".bo-bento>.bo-t-users { grid-area:users!important; }");
     const recent = phone.indexOf(".bo-bento>.bo-t-recent { grid-area:recent!important; }");
-    return reset >= 0 && identity > reset && world > reset && users > reset && recent > reset;
+    const areas = phone.match(/grid-template-areas:\\s*([\\s\\S]*?);/)?.[1] || "";
+    const order = ['"ident"', '"world"', '"users"', '"vit"', '"flow"', '"svc"', '"xray"', '"vpnui"', '"manage"', '"recent"'];
+    const ordered = order.every((name, i) =>
+      areas.indexOf(name) >= 0 && (i === 0 || areas.indexOf(name) > areas.indexOf(order[i - 1])));
+    return reset >= 0 && identity > reset && world > reset && users > reset &&
+      recent > reset && ordered;
   })());
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
