@@ -58,7 +58,9 @@ check("login neon styles cover the card, form fields, submit and settings popove
   neon.includes("#app.login-app .lgt-card") &&
   neon.includes("#app.login-app .lgt-control") &&
   neon.includes("#app.login-app .lgt-submit") &&
-  neon.includes("#app.login-app .lgt-pop"));
+  neon.includes("#app.login-app .lgt-pop") &&
+  /#app\\.login-app \\.lgt-submit \\{[^}]*background:[^;]+!important/.test(neon) &&
+  /#app\\.login-app \\.lgt-card \\{[^}]*background:[^;]+!important/.test(neon));
 
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
