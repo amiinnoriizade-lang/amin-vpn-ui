@@ -72,6 +72,8 @@ jobs:
           node test_unit/export_test/export.test.js
           node test_unit/export_test/model.test.js
 
+          node test_unit/export_test/amin-visual.test.js
+
       - name: Read panel version
         id: panel-version
         if: github.ref == 'refs/heads/main'
