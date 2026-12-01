@@ -649,7 +649,26 @@
     </article>
 
 
-    <!-- ===== connections ===== -->
+    <!-- ===== recent connections ===== -->
+    {{ if .perms.accessInbounds }}
+    <article class="bo-tile bo-t-recent" aria-label="Recent connections">
+      <div class="bo-tile-head">
+        <h3 class="bo-tile-title">Recent Connections</h3>
+        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ recentConnections.filter(c => c.online).length ]] ONLINE</span>
+      </div>
+      <div class="bo-recent-list" v-if="recentConnections.length">
+        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
+          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
+          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
+          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
+            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
+          </span>
+          <time class="bo-recent-time" v-if="connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
+        </div>
+      </div>
+      <div class="bo-recent-empty" v-else>Connection history will appear here when a client connects</div>
+    </article>
+    {{ end }}
 
   </div>
 </a-spin>
@@ -2021,6 +2040,7 @@
       // '' means every interface, which is what the aggregate netIO already is.
       ifaceFilter: '',
       userStats: { total: 0, online: 0, depleted: 0, expiring: 0 },
+      recentConnections: [],
     },
     computed: {
       // geofileStatus keyed by file name, for the Geofiles list. Empty until the
@@ -2513,6 +2533,42 @@
           const msg = await HttpUtil.get('/panel/api/server/userStats');
           if (msg && msg.success && msg.obj) this.userStats = msg.obj;
         } catch (e) { /* best-effort */ }
+      },
+      // Both endpoints are already permission-scoped by the inbound controller:
+      // online emails and last-seen timestamps are filtered to this admin/reseller.
+      // Keep only the six most recent rows for the dashboard; never infer or invent
+      // client IPs, which are not part of either response.
+      async fetchRecentConnections() {
+        try {
+          const [onlineMsg, lastMsg] = await Promise.all([
+            HttpUtil.post('/panel/api/inbounds/onlines'),
+            HttpUtil.post('/panel/api/inbounds/lastOnline')
+          ]);
+          const onlineEmails = new Set(
+            onlineMsg && onlineMsg.success && Array.isArray(onlineMsg.obj)
+              ? onlineMsg.obj.map(email => String(email))
+              : []
+          );
+          const lastSeen = lastMsg && lastMsg.success && lastMsg.obj && typeof lastMsg.obj === 'object'
+            ? lastMsg.obj
+            : {};
+          const rows = Object.keys(lastSeen).map(email => ({
+            email,
+            online: onlineEmails.has(email),
+            lastOnlineMs: Number(lastSeen[email]) || 0
+          }));
+          onlineEmails.forEach(email => {
+            if (!Object.prototype.hasOwnProperty.call(lastSeen, email)) {
+              rows.push({ email, online: true, lastOnlineMs: Date.now() });
+            }
+          });
+          rows.sort((a, b) => Number(b.online) - Number(a.online) || b.lastOnlineMs - a.lastOnlineMs);
+          this.recentConnections = rows.slice(0, 6);
+        } catch (e) {
+          // A dashboard without inbound-read permission, or a temporarily
+          // unavailable endpoint, should retain the rest of the overview.
+          this.recentConnections = [];
+        }
       },
       // The modal's row/level/syslog controls and its refresh icon go through
       // here, so they re-run the loader that opened it instead of always
@@ -3725,6 +3781,10 @@
       await this.getCoreStatuses();
       this.checkDistroSupport();
       this.fetchUserStats();
+      {{ if .perms.accessInbounds }}
+      this.fetchRecentConnections();
+      setInterval(() => this.fetchRecentConnections(), 60000);
+      {{ end }}
       this.fetchServerName();
       this.fetchPanelLocation();
       // Up front, not only in openGeofiles(), so the badges are already there when
