@@ -299,7 +299,7 @@
             <small>PANEL EGRESS COUNTRY</small>
             <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
             <strong v-else>Location unavailable</strong>
-            <em v-if="panelLoc.ipv4">[[ panelLoc.ipv4 ]]</em>
+            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
           </div>
           <figure class="bo-country-landmark" v-if="panelLandmark.url">
             <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
