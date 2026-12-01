@@ -32,6 +32,7 @@ check("dashboard recent-connections tile uses caller-scoped live endpoints and i
   dashboard.includes("HttpUtil.post('/panel/api/inbounds/onlines')") &&
   dashboard.includes("HttpUtil.post('/panel/api/inbounds/lastOnline')") &&
   dashboard.includes("{{ if .perms.accessInbounds }}") &&
+  dashboard.includes(".filter(connection => connection.online || connection.lastOnlineMs > 0)") &&
   neon.includes(".bo-bento > .bo-t-recent"));
 
 check("dashboard contains the world map and animated route layer",
