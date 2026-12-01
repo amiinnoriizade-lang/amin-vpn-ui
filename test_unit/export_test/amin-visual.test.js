@@ -46,7 +46,7 @@ check("country landmark lookup has two search passes and HTTPS image validation"
   /imageUrl\s*=\s*String/.test(dashboard) && dashboard.includes('https:') && dashboard.includes('info.mime'));
 check("country photo exposes title, attribution and source/license",
   /panelLandmark\.attribution/.test(dashboard) &&
-  /panelLandmark\\.sourceUrl/.test(dashboard) && dashboard.includes("encodeURIComponent('File:'"));
+  /panelLandmark\.sourceUrl/.test(dashboard) && dashboard.includes("encodeURIComponent('File:'"));
 
 // Subscription remains a real customer page with its QR/config controls intact.
 check("subscription wrapper and main card remain present",
