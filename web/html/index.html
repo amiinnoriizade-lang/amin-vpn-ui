@@ -654,7 +654,7 @@
     <article class="bo-tile bo-t-recent" aria-label="Recent connections">
       <div class="bo-tile-head">
         <h3 class="bo-tile-title">Recent Connections</h3>
-        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ recentConnections.filter(c => c.online).length ]] ONLINE</span>
+        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] ONLINE</span>
       </div>
       <div class="bo-recent-list" v-if="recentConnections.length">
         <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
