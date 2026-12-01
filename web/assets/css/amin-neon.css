@@ -308,3 +308,60 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .bo-stat-grid,.bo-users-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
 }
 @media(prefers-reduced-motion:reduce) { .bo-shell:after,.bo-main:before { animation:none!important; } }
+
+
+/* === AMIN global world map and hero identity === */
+.bo-bento>.bo-t-world { grid-column:span 8; grid-row:span 2; min-height:420px; --tile-accent:var(--amin-cyan); }
+.bo-t-world { position:relative; display:flex; flex-direction:column; gap:10px; }
+.bo-world-head { position:relative; z-index:2; align-items:flex-start!important; }
+.bo-world-kicker { display:block; margin-bottom:5px; color:#71dff7; font-size:9px; font-weight:800; letter-spacing:.19em; }
+.bo-world-live { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid rgba(85,242,173,.28); border-radius:999px; color:#8dffd0; background:rgba(35,180,132,.08); font:700 9px/1 system-ui,sans-serif; letter-spacing:.1em; white-space:nowrap; }
+.bo-world-live i,.bo-world-legend i { width:7px; height:7px; display:inline-block; border-radius:50%; background:#55f2ad; box-shadow:0 0 10px #55f2ad; }
+.bo-world-stage { position:relative; flex:1; min-height:275px; overflow:hidden; border:1px solid rgba(54,231,255,.14); border-radius:15px; background:radial-gradient(ellipse at 50% 48%,rgba(28,108,155,.17),transparent 65%),linear-gradient(145deg,rgba(5,16,31,.7),rgba(8,15,34,.55)); }
+.bo-world-grid { position:absolute; inset:0; opacity:.34; background-image:linear-gradient(rgba(54,231,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(54,231,255,.07) 1px,transparent 1px); background-size:32px 32px; mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%); }
+.bo-world-svg { position:absolute; inset:0; width:100%; height:100%; min-height:275px; overflow:visible; }
+.amin-world-continents path { filter:drop-shadow(0 0 5px rgba(54,231,255,.16)); }
+.amin-world-routes path { animation:amin-route-flow 12s linear infinite; }
+.amin-world-routes path:nth-child(2) { animation-delay:-4s; }
+.amin-world-routes path:nth-child(3) { animation-delay:-8s; }
+.amin-world-points g { transform-box:fill-box; transform-origin:center; animation:amin-map-pulse 3.2s ease-in-out infinite; }
+.amin-world-points g:nth-child(2) { animation-delay:.8s; }
+.amin-world-points g:nth-child(3) { animation-delay:1.6s; }
+.amin-world-points g:nth-child(4) { animation-delay:2.4s; }
+@keyframes amin-route-flow { to { stroke-dashoffset:-160; } }
+@keyframes amin-map-pulse { 0%,100% { opacity:.76; } 50% { opacity:1; } }
+.bo-world-caption { position:absolute; bottom:10px; color:#80a9c5; font:700 8px/1.2 system-ui,sans-serif; letter-spacing:.12em; }
+.bo-world-caption--left { left:12px; display:flex; align-items:center; gap:6px; }
+.bo-world-caption--right { right:12px; text-align:right; }
+.bo-world-caption-dot { width:6px; height:6px; border-radius:50%; background:#36e7ff; box-shadow:0 0 8px #36e7ff; }
+.bo-world-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:3px 2px 0; }
+.bo-world-location { display:flex; align-items:center; gap:9px; min-width:0; }
+.bo-world-location-icon { display:grid; place-items:center; width:30px; height:30px; border:1px solid rgba(54,231,255,.25); border-radius:9px; color:#36e7ff; font-size:20px; background:rgba(54,231,255,.07); }
+.bo-world-location small { display:block; margin-bottom:3px; color:#7897b3; font-size:8px; font-weight:800; letter-spacing:.13em; }
+.bo-world-location strong { display:block; max-width:240px; overflow:hidden; color:#e7f8ff; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.bo-world-legend { display:flex; align-items:center; gap:12px; flex-wrap:wrap; color:#9bb2c9; font-size:9px; }
+.bo-world-legend span { display:inline-flex; align-items:center; gap:5px; }
+.bo-world-legend-cyan { background:#36e7ff!important; box-shadow:0 0 8px #36e7ff!important; }
+.bo-world-legend-purple { background:#a66bff!important; box-shadow:0 0 8px #a66bff!important; }
+.bo-world-legend-green { background:#55f2ad!important; box-shadow:0 0 8px #55f2ad!important; }
+.amin-ident-guardian { width:132px; height:184px; left:4px; bottom:5px; opacity:1; }
+.bo-t-ident .bo-spec { padding-left:112px; }
+@media(max-width:1100px) {
+  .bo-bento>.bo-t-world { grid-column:span 6; grid-row:span 2; }
+  .bo-world-stage { min-height:245px; }
+  .amin-ident-guardian { width:112px; height:158px; }
+  .bo-t-ident .bo-spec { padding-left:96px; }
+}
+@media(max-width:680px) {
+  .bo-bento>.bo-t-world { grid-column:1/-1!important; grid-row:auto!important; min-height:340px; }
+  .bo-world-stage { min-height:225px; }
+  .bo-world-svg { min-height:225px; }
+  .bo-world-caption { font-size:7px; }
+  .bo-world-footer { align-items:flex-start; }
+  .bo-world-legend { gap:8px; }
+  .amin-ident-guardian { width:96px; height:136px; left:2px; bottom:2px; opacity:.88; }
+  .bo-t-ident .bo-spec { padding-left:82px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .amin-world-routes path,.amin-world-points g { animation:none!important; }
+}
