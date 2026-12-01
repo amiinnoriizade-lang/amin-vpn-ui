@@ -369,6 +369,32 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 }
 
 
+
+/* Country-level landmark photo: representative of the detected egress country,
+   intentionally not a city-level geolocation claim. */
+.bo-world-location { gap:10px; }
+.bo-country-landmark {
+  position:relative; flex:0 0 154px; width:154px; height:82px; margin:0 4px 0 0;
+  overflow:hidden; border:1px solid rgba(54,231,255,.34); border-radius:11px;
+  background:linear-gradient(135deg,#10233b,#091426);
+  box-shadow:0 0 18px rgba(54,231,255,.12),inset 0 0 12px rgba(54,231,255,.08);
+}
+.bo-country-landmark:after {
+  content:""; position:absolute; inset:45% 0 0;
+  background:linear-gradient(180deg,transparent,rgba(3,9,20,.88));
+  pointer-events:none;
+}
+.bo-country-landmark img { display:block; width:100%; height:100%; object-fit:cover; }
+.bo-country-landmark figcaption {
+  position:absolute; z-index:1; right:7px; bottom:5px; left:7px;
+  overflow:hidden; color:#eaf7ff; font-size:8px; line-height:1.2;
+  text-overflow:ellipsis; white-space:nowrap; text-shadow:0 1px 5px #000;
+}
+@media(max-width:680px) {
+  .bo-country-landmark { flex-basis:132px; width:132px; height:74px; }
+  .bo-world-location { flex-wrap:wrap; }
+}
+
 /* Verified egress-country flag: only rendered when the panel's own IP lookup succeeds. */
 .bo-world-flag { display:grid; place-items:center; flex:0 0 34px; width:34px; height:26px; overflow:hidden; border:1px solid rgba(120,210,255,.32); border-radius:6px; background:rgba(255,255,255,.07); font-size:23px; line-height:1; box-shadow:0 0 15px rgba(54,231,255,.13); }
 .bo-world-location { gap:10px; }
