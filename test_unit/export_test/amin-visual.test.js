@@ -40,6 +40,9 @@ check("guardian illustration has a clear text gutter at desktop, tablet and phon
 check("egress country flag is derived from detected ISO country code",
   /countryFlag\(panelLoc\.countryCode\)/.test(dashboard) &&
   /countryFlag\(countryCode\)/.test(dashboard));
+check("country name is separated from the dedicated flag tile to avoid duplicate flags",
+  /panelLocationText\(\)[\s\S]*?GeoUtil\.countryName\(this\.panelLoc\.countryCode\)/.test(dashboard) &&
+  !/panelLocationText\(\)[\s\S]*?GeoUtil\.label\(this\.panelLoc\.countryCode\)/.test(dashboard));
 check("country landmark lookup has two search passes and HTTPS image validation",
   /filetype:bitmap landmark /.test(dashboard) &&
   /filetype:bitmap .* architecture /.test(dashboard) &&
