@@ -367,3 +367,10 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 @media(prefers-reduced-motion:reduce) {
   .amin-world-routes path,.amin-world-points g { animation:none!important; }
 }
+
+
+/* Verified egress-country flag: only rendered when the panel's own IP lookup succeeds. */
+.bo-world-flag { display:grid; place-items:center; flex:0 0 34px; width:34px; height:26px; overflow:hidden; border:1px solid rgba(120,210,255,.32); border-radius:6px; background:rgba(255,255,255,.07); font-size:23px; line-height:1; box-shadow:0 0 15px rgba(54,231,255,.13); }
+.bo-world-location { gap:10px; }
+.bo-world-location strong { text-shadow:0 0 12px rgba(54,231,255,.16); }
+@media(max-width:680px) { .bo-world-flag { width:30px; height:23px; flex-basis:30px; font-size:20px; } }
