@@ -193,6 +193,20 @@ body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-te
 .bo-t-vit { --tile-accent:var(--amin-violet); }
 .bo-t-svc { --tile-accent:var(--amin-pink); }
 .bo-ident-logo { box-shadow:0 0 24px rgba(54,231,255,.16); }
+.bo-t-ident { position:relative; }
+.amin-ident-guardian {
+  position:absolute; z-index:1; left:10px; bottom:7px; width:94px; height:132px;
+  display:block; pointer-events:none; opacity:.94;
+  filter:drop-shadow(0 0 10px rgba(54,231,255,.28)) drop-shadow(0 0 18px rgba(166,107,255,.16));
+}
+.amin-ident-guardian svg { display:block; width:100%; height:100%; overflow:visible; }
+.bo-t-ident .bo-spec { position:relative; z-index:2; padding-left:88px; }
+.bo-t-ident .bo-ident-top { position:relative; z-index:2; }
+.bo-t-ident .bo-spec-row:last-child { border-bottom:0; }
+@media(max-width:680px) {
+  .amin-ident-guardian { width:78px; height:112px; left:5px; bottom:5px; opacity:.78; }
+  .bo-t-ident .bo-spec { padding-left:70px; }
+}
 .bo-spec-row { border-bottom:1px solid rgba(90,190,235,.09); padding-block:7px; }
 .bo-spec-ico { filter:drop-shadow(0 0 6px currentColor); }
 .bo-flow-value { text-shadow:0 0 18px rgba(54,231,255,.25); }
