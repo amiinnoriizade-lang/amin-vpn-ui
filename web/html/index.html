@@ -267,7 +267,12 @@
       <div class="bo-world-footer">
         <div class="bo-world-location">
           <span class="bo-world-location-icon">⌖</span>
-          <div><small>PANEL EGRESS LOCATION</small><strong v-if="panelLocationText">[[ panelLocationText ]]</strong><strong v-else>Location unavailable</strong></div>
+          <div class="bo-world-location-copy">
+            <small>PANEL EGRESS LOCATION</small>
+            <strong v-if="panelLocationText"><span v-if="panelCountryFlag" class="bo-world-flag" aria-label="Country flag">[[ panelCountryFlag ]]</span>[[ panelLocationText ]]</strong>
+            <strong v-else>Location unavailable</strong>
+            <em v-if="panelLoc.ipv4">[[ panelLoc.ipv4 ]]</em>
+          </div>
         </div>
         <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
       </div>
@@ -2098,6 +2103,11 @@
         if (!this.panelLoc.checked) return '';
         const label = GeoUtil.label(this.panelLoc.countryCode);
         return label || '{{ i18n "pages.index.panelLocationError" }}';
+      },
+      panelCountryFlag() {
+        const code = String(this.panelLoc.countryCode || '').toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) return '';
+        return String.fromCodePoint(...Array.from(code, c => 127397 + c.charCodeAt(0)));
       },
       // Dim the row when it is carrying the failure message rather than a place.
       panelLocationFailed() {
