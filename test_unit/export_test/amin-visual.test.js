@@ -64,5 +64,5 @@ check("reduced-motion preference is respected",
   /amin-ident-guardian svg/.test(neon));
 
 const failed = checks.filter((x) => !x.pass);
-console.log(`\\nAMIN visual contract: ${checks.length - failed.length}/${checks.length} passed`);
+console.log(`\nAMIN visual contract: ${checks.length - failed.length}/${checks.length} passed`);
 if (failed.length) process.exit(1);
