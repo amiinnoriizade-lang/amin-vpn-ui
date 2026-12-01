@@ -6,20 +6,20 @@
 <script src="{{ .base_path }}assets/js/util/index.js?{{ .asset_ver }}"></script>
 <script src="{{ .base_path }}assets/qrcode/qrious2.min.js?{{ .asset_ver }}"></script>
 <style>
-    .subscription-page .qr-box {
+    .subscription-page tr-qr-box.qr-box {
         display: inline-flex;
         flex-direction: column;
         align-items: center;
         width: 220px;
     }
 
-    .subscription-page .qr-box .qr-tag {
+    .subscription-page tr-qr-box.qr-box .qr-tag {
         width: 100%;
         justify-content: center;
     }
 
-    .subscription-page .qr-box .qr-bg,
-    .subscription-page .qr-box .qr-bg-sub {
+    .subscription-page tr-qr-box.qr-box .qr-bg,
+    .subscription-page tr-qr-box.qr-box .qr-bg-sub {
         margin-inline: auto;
     }
 
@@ -103,7 +103,7 @@
 .subscription-page .subscription-card>.ant-card-head{background:linear-gradient(110deg,#0f9f9a 0%,#3978d6 52%,#8556d8 100%);border-bottom:0}
 .subscription-page .subscription-card>.ant-card-head .ant-card-head-title,.subscription-page .subscription-card>.ant-card-head .ant-card-extra{color:#fff}
 .subscription-page .subscription-card>.ant-card-head .ant-tag{color:#164e63;background:rgba(255,255,255,.88);border:0;border-radius:20px}
-.subscription-page .qr-box .qr-tag{border:0;border-radius:20px;padding:4px 14px;color:#fff;background:linear-gradient(90deg,#0eaaa0,#5578e8);font-weight:700}
+.subscription-page tr-qr-box.qr-box .qr-tag{border:0;border-radius:20px;padding:4px 14px;color:#fff;background:linear-gradient(90deg,#0eaaa0,#5578e8);font-weight:700}
 .subscription-page .subscription-connection-heading{margin:8px 0 14px;color:#172554;font-size:19px;font-weight:800}
 .subscription-page .subscription-connection-card{height:100%;overflow:hidden;border:1px solid #dbeafe;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f0fdfa 54%,#f5f3ff 100%);box-shadow:0 10px 24px rgba(36,68,120,.09)}
 .subscription-page .subscription-connection-card .ant-card-head{color:#fff;background:linear-gradient(105deg,#0f9f9a,#4776df 65%,#8b5bd6);border-bottom:0}
