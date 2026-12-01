@@ -43,7 +43,7 @@ check("egress country flag is derived from detected ISO country code",
 check("country landmark lookup has two search passes and HTTPS image validation",
   /filetype:bitmap landmark /.test(dashboard) &&
   /filetype:bitmap .* architecture /.test(dashboard) &&
-  /imageUrl\\s*=\\s*String/.test(dashboard) && dashboard.includes('https:') && dashboard.includes('info.mime'));
+  /imageUrl\s*=\s*String/.test(dashboard) && dashboard.includes('https:') && dashboard.includes('info.mime'));
 check("country photo exposes title, attribution and source/license",
   /panelLandmark\.attribution/.test(dashboard) &&
   /panelLandmark\.sourceUrl/.test(dashboard));
