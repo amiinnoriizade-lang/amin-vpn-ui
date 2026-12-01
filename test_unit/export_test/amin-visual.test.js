@@ -47,6 +47,9 @@ check("country landmark lookup has two search passes and HTTPS image validation"
 check("country photo exposes title, attribution and source/license",
   /panelLandmark\.attribution/.test(dashboard) &&
   /panelLandmark\.sourceUrl/.test(dashboard) && dashboard.includes("encodeURIComponent('File:'"));
+check("Commons search uses an English country name without a flag emoji",
+  /new Intl\.DisplayNames\(\['en'\], \{ type: 'region' \}\)/.test(dashboard) &&
+  !/const country = GeoUtil\.label\(code\)/.test(dashboard));
 
 // Subscription remains a real customer page with its QR/config controls intact.
 check("subscription wrapper and main card remain present",
