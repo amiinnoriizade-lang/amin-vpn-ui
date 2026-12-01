@@ -2465,7 +2465,7 @@
             this.panelLandmark = {
               url: info.thumburl || info.url,
               title: fileTitle.replace(/_/g, ' '),
-              sourceUrl: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(fileTitle.replace(/ /g, '_')),
+              sourceUrl: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent('File:' + fileTitle.replace(/ /g, '_')),
               attribution: [artist ? 'Photo: ' + artist : 'Wikimedia Commons contributor',
                 license || 'See source for license'].join(' · '),
               countryCode: code,
