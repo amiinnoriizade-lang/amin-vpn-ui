@@ -123,7 +123,15 @@ func TestWgcXrayConfig(t *testing.T) {
 	if _, err := os.Stat(xrayBin); err != nil {
 		t.Skipf("xray binary not found at %s: %v", xrayBin, err)
 	}
-	out, err := exec.Command(xrayBin, "-test", "-c", cfgPath).CombinedOutput()
+	assetDir, err := filepath.Abs("../../corebundle/core")
+	if err != nil {
+		t.Fatalf("resolve Xray asset directory: %v", err)
+	}
+	cmd := exec.Command(xrayBin, "-test", "-c", cfgPath)
+	// The core bundle stores shared geoip/geosite files beside the architecture
+	// directories, not inside amd64/. Point Xray at that shared asset directory.
+	cmd.Env = append(os.Environ(), "XRAY_LOCATION_ASSET="+assetDir)
+	out, err := cmd.CombinedOutput()
 	t.Logf("xray -test output:\n%s", string(out))
 	if err != nil {
 		// dump the routing + dokodemo portion of the config for diagnosis
