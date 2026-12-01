@@ -59,8 +59,8 @@ check("login neon styles cover the card, form fields, submit and settings popove
   neon.includes("#app.login-app .lgt-control") &&
   neon.includes("#app.login-app .lgt-submit") &&
   neon.includes("#app.login-app .lgt-pop") &&
-  /#app\\.login-app \\.lgt-submit \\{[^}]*background:[^;]+!important/.test(neon) &&
-  /#app\\.login-app \\.lgt-card \\{[^}]*background:[^;]+!important/.test(neon));
+  neon.includes("#app.login-app .lgt-submit { background:linear-gradient(105deg,#20cde5,#548bff 60%,#a66bff)!important") &&
+  neon.includes("#app.login-app .lgt-card { background:linear-gradient(145deg,rgba(12,27,48,.98),rgba(5,14,28,.98))!important"));
 
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
