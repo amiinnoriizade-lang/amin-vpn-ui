@@ -265,6 +265,8 @@
 "customGeoErrDownload" = "Tải xuống thất bại"
 "customGeoErrUpdateAllIncomplete" = "Một hoặc nhiều nguồn geo tùy chỉnh không cập nhật được"
 
+"recentConnections" = "Kết nối gần đây"
+"connectionHistoryEmpty" = "Lịch sử kết nối sẽ hiển thị tại đây sau khi máy khách kết nối"
 [pages.inbounds]
 "inboundMembership" = "Inbounds"
 "inboundMembershipDesc" = "The inbounds this one account is served on. It keeps the same email, the same traffic allowance and the same expiry on every one of them. Unticking an inbound removes the account from it. The inbound this form was opened from stays ticked."
