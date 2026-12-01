@@ -23,6 +23,10 @@ check("shared shell loads versioned AMIN neon stylesheet",
 
 check("dashboard contains custom cyber guardian vector",
   /class="amin-ident-guardian"[\s\S]*?<svg viewBox="0 0 220 270"/.test(dashboard));
+check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
+  neon.includes(".bo-bento {\n  direction:ltr;") &&
+  neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
+
 check("dashboard contains the world map and animated route layer",
   /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
   /class="amin-world-routes"/.test(dashboard));
