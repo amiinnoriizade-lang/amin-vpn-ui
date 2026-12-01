@@ -86,11 +86,10 @@ func TestEditedTemplatesParse(t *testing.T) {
 	}
 }
 
-// TestSidebarLogoSrcResolves renders the sidebar component with data and asserts the
-// brand logo <img> src is prefixed with base_path. The mark lives in the nested
-// "component/sidebar/content" template, which must be included WITH data ({{template
-// ... .}}) — otherwise .base_path is nil and the src renders empty, so the logo 404s.
-func TestSidebarLogoSrcResolves(t *testing.T) {
+// TestSidebarBrandingResolvesBasePath renders the sidebar component with data and
+// asserts that the AMIN-UI wordmark and its panel link are rendered with base_path.
+// The custom neon wordmark intentionally replaces the upstream logo image.
+func TestSidebarBrandingResolvesBasePath(t *testing.T) {
 	funcMap := template.FuncMap{
 		"i18n": func(key string, args ...string) (string, error) { return "", nil },
 	}
@@ -107,12 +106,12 @@ func TestSidebarLogoSrcResolves(t *testing.T) {
 	if err := tpl.ExecuteTemplate(&buf, "component/aSidebar", data); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	// The component is a Vue template string inside <script>, so html/template
-	// JS-escapes the dynamic base_path (/ -> \/); the browser un-escapes it at
-	// parse time. Normalise before matching.
-	out := strings.ReplaceAll(buf.String(), `\/`, "/")
-	if !strings.Contains(out, "/test/assets/img/logo.png") {
-		t.Errorf("logo src not resolved with base_path (nil-data bug?); output:\n%s", out)
+	out := strings.ReplaceAll(buf.String(), `\\/`, "/")
+	if !strings.Contains(out, `href="/test/panel/"`) {
+		t.Errorf("sidebar brand link not resolved with base_path; output:\n%s", out)
+	}
+	if !strings.Contains(out, "[AMIN-UI]") {
+		t.Errorf("AMIN-UI wordmark missing from sidebar; output:\n%s", out)
 	}
 	if strings.Contains(out, "<no value>") {
 		t.Errorf("template produced <no value> — data not threaded into the component")
