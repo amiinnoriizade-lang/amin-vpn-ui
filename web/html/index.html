@@ -2556,7 +2556,7 @@
             email,
             online: onlineEmails.has(email),
             lastOnlineMs: Number(lastSeen[email]) || 0
-          }));
+          })).filter(connection => connection.online || connection.lastOnlineMs > 0);
           onlineEmails.forEach(email => {
             if (!Object.prototype.hasOwnProperty.call(lastSeen, email)) {
               rows.push({ email, online: true, lastOnlineMs: Date.now() });
