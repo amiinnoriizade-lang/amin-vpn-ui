@@ -33,7 +33,8 @@ check("dashboard recent-connections tile uses caller-scoped live endpoints and i
   dashboard.includes("HttpUtil.post('/panel/api/inbounds/lastOnline')") &&
   dashboard.includes("{{ if .perms.accessInbounds }}") &&
   dashboard.includes(".filter(connection => connection.online || connection.lastOnlineMs > 0)") &&
-  neon.includes(".bo-bento > .bo-t-recent"));
+  neon.includes(".bo-bento > .bo-t-recent") &&
+  neon.includes(".bo-bento > .bo-t-recent { grid-column:span 6; }"));
 
 check("dashboard contains the world map and animated route layer",
   /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
