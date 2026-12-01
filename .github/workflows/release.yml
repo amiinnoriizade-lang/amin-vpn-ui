@@ -50,6 +50,10 @@ jobs:
           fi
           test -s third_party/telemt/Cargo.toml
 
+      - name: Run Go unit tests
+        run: |
+          go test ./...
+
       - name: Build complete amd64 binary
         run: |
           chmod +x ./build.sh
