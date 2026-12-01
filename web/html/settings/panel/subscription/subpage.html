@@ -274,7 +274,7 @@
                         </a-form-item>
 
                         <a-form-item>
-                            <a-descriptions bordered :column="1" size="small">
+                            <a-descriptions bordered :column="isMobile ? 1 : 2" size="small">
                                 <a-descriptions-item label='{{ i18n "subscription.subId" }}'>[[
                                     app.sId
                                     ]]</a-descriptions-item>
