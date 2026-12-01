@@ -27,6 +27,13 @@ check("dashboard grid places the guardian identity tile on the left while preser
   neon.includes(".bo-bento {\n  direction:ltr;") &&
   neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
 
+check("dashboard recent-connections tile uses caller-scoped live endpoints and is permission-gated",
+  dashboard.includes('v-for="connection in recentConnections"') &&
+  dashboard.includes("HttpUtil.post('/panel/api/inbounds/onlines')") &&
+  dashboard.includes("HttpUtil.post('/panel/api/inbounds/lastOnline')") &&
+  dashboard.includes("{{ if .perms.accessInbounds }}") &&
+  neon.includes(".bo-bento > .bo-t-recent"));
+
 check("dashboard contains the world map and animated route layer",
   /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
   /class="amin-world-routes"/.test(dashboard));
