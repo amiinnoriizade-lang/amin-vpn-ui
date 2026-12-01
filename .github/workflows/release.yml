@@ -62,6 +62,16 @@ jobs:
         run: |
           go test -count=1 ./...
 
+      - name: Set up Node.js for frontend model/export tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend model and export tests
+        run: |
+          node test_unit/export_test/export.test.js
+          node test_unit/export_test/model.test.js
+
       - name: Read panel version
         id: panel-version
         if: github.ref == 'refs/heads/main'
