@@ -127,7 +127,7 @@ check("phone identity facts use full available width instead of reserving deskto
   neon.includes("padding:0 !important;") &&
   neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
 check("dashboard loads the supplied transparent neon guardian image asset",
-  html.includes("/assets/img/amin-guardian.webp") && html.includes("<img src=\"/assets/img/amin-guardian.webp\""));
+  dashboard.includes("/assets/img/amin-guardian.webp") && dashboard.includes("<img src=\"/assets/img/amin-guardian.webp\""));
 
 check("phone guardian stays beside the identity heading and does not cover specification values",
   neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
