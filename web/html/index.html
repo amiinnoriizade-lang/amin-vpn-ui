@@ -2414,9 +2414,9 @@
             title: String(page.title || '').replace(/^File:/, '').replace(/_/g, ' '),
             sourceUrl: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(String(page.title || '').replace(/ /g, '_')),
             countryCode: code,
-          } : { url: '', title: '', countryCode: code };
+          } : { url: '', title: '', sourceUrl: '', countryCode: code };
         } catch (e) {
-          this.panelLandmark = { url: '', title: '', countryCode: code };
+          this.panelLandmark = { url: '', title: '', sourceUrl: '', countryCode: code };
         }
       },
       async fetchPanelLocation() {
