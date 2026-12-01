@@ -36,53 +36,7 @@
 
     <!-- ===== identity ===== -->
     <article class="bo-tile bo-t-ident" aria-label='{{ i18n "pages.index.systemStatus" }}'>
-      <span class="amin-ident-guardian" aria-hidden="true">
-        <svg viewBox="0 0 220 270" role="presentation" focusable="false">
-          <defs>
-            <linearGradient id="amin-guardian-hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5fbff"/><stop offset=".28" stop-color="#36e7ff"/><stop offset=".66" stop-color="#548bff"/><stop offset="1" stop-color="#a66bff"/></linearGradient>
-            <linearGradient id="amin-guardian-hair-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152a4a"/><stop offset=".55" stop-color="#10162f"/><stop offset="1" stop-color="#38245e"/></linearGradient>
-            <linearGradient id="amin-guardian-coat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173d61"/><stop offset=".48" stop-color="#101d39"/><stop offset="1" stop-color="#24143d"/></linearGradient>
-            <linearGradient id="amin-guardian-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2d8"/><stop offset=".55" stop-color="#e7b6b5"/><stop offset="1" stop-color="#b77e91"/></linearGradient>
-            <linearGradient id="amin-guardian-visor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07172c"/><stop offset=".5" stop-color="#123b59"/><stop offset="1" stop-color="#251b4c"/></linearGradient>
-            <linearGradient id="amin-guardian-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d5fbff"/><stop offset=".35" stop-color="#36e7ff"/><stop offset="1" stop-color="#4772d9"/></linearGradient>
-            <filter id="amin-guardian-glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-          <ellipse cx="111" cy="247" rx="83" ry="12" fill="#36e7ff" opacity=".10"/>
-          <circle cx="111" cy="113" r="94" fill="none" stroke="#36e7ff" stroke-opacity=".20" stroke-width="1.4" stroke-dasharray="3 8"/>
-          <circle cx="111" cy="113" r="82" fill="none" stroke="#a66bff" stroke-opacity=".14" stroke-width="1"/>
-          <path d="M24 264c7-47 30-73 69-82l18-4 20 4c39 9 61 35 67 82z" fill="url(#amin-guardian-coat)" stroke="#36e7ff" stroke-opacity=".78" stroke-width="2"/>
-          <path d="m75 181 36 31 37-31-13-24H88z" fill="#0b1830" stroke="#548bff" stroke-width="2"/>
-          <path d="m83 194 28 20 29-20-9 68H91z" fill="#101b35" stroke="#36e7ff" stroke-opacity=".5" stroke-width="1.5"/>
-          <path d="m111 214-13 18 13 13 13-13z" fill="#08182d" stroke="#36e7ff" stroke-width="2"/>
-          <path d="M34 257 58 207l25 15 28-13 28 13 25-15 24 50" fill="none" stroke="#36e7ff" stroke-width="2" stroke-linejoin="round"/>
-          <path d="m53 217 18 8 13-12m75 4-18 8-13-12" fill="none" stroke="#a66bff" stroke-width="2"/>
-          <path d="M85 160h53v30c-7 12-17 18-27 18s-20-6-26-18z" fill="url(#amin-guardian-skin)" stroke="#d99fa6" stroke-width="1.5"/>
-          <path d="M65 83c0-42 20-66 48-66 34 0 52 27 52 69v56c0 33-21 56-52 56-30 0-48-23-48-56z" fill="url(#amin-guardian-hair-dark)" stroke="#36e7ff" stroke-width="2.5"/>
-          <path d="M70 94c-8-30 2-59 24-72 27-16 65-5 78 22 10 20 6 46-1 67l-10-25-18-13c-20 18-42 26-72 25z" fill="url(#amin-guardian-hair)" stroke="#83f4ff" stroke-width="2"/>
-          <path d="M75 91c15-4 32-16 46-31 13 14 29 22 49 24l-8 29c-3 13-1 28-7 43-7 18-22 31-41 31-20 0-35-13-42-31-6-15-3-31-7-45z" fill="url(#amin-guardian-skin)" stroke="#f4c9c6" stroke-width="1.4"/>
-          <path d="M73 87c19-4 35-18 49-33 10 15 28 25 48 27l-5 19c-17-7-32-16-44-29-12 15-27 25-48 31z" fill="url(#amin-guardian-hair-dark)" stroke="#36e7ff" stroke-width="2"/>
-          <path d="M76 95c-6 18-5 40 1 57 4 11 11 21 20 28-20-5-33-22-36-44-3-20 1-42 7-57z" fill="#111a35" stroke="#548bff" stroke-width="2"/>
-          <path d="M151 94c8 19 8 42 1 59-4 11-11 20-20 27 20-5 33-22 36-44 3-20-1-42-7-57z" fill="#111a35" stroke="#a66bff" stroke-width="2"/>
-          <path d="M88 119q10-8 21 0m13 0q11-8 21 0" fill="none" stroke="#553c58" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M91 128q8 6 16 0m17 0q8 6 16 0" fill="none" stroke="#162b4c" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M96 128h7m19 0h7" stroke="#36e7ff" stroke-width="2.2" stroke-linecap="round" filter="url(#amin-guardian-glow)"/>
-          <circle cx="100" cy="128" r="2" fill="#fff"/><circle cx="127" cy="128" r="2" fill="#fff"/>
-          <path d="M112 129v16l-6 4m-9 9q15 9 30 0" fill="none" stroke="#a66b7d" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M82 144q-7 7-3 15m61-15q7 7 3 15" fill="none" stroke="#d58d9c" stroke-width="2"/>
-          <path d="M91 161q20 7 40 0" fill="none" stroke="#ff80ba" stroke-opacity=".55" stroke-width="2"/>
-          <path d="M78 108 88 99l20 1 5 7 5-7 20-1 10 9-4 23-10 8H91l-10-8z" fill="url(#amin-guardian-visor)" fill-opacity=".72" stroke="#36e7ff" stroke-width="2"/>
-          <path d="M86 111h19m13 0h19" stroke="#79f5ff" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M111 107v22" stroke="#a66bff" stroke-opacity=".8" stroke-width="1.2"/>
-          <path d="M65 95c-13 0-20 10-18 24 1 11 8 18 18 18m98-42c13 0 20 10 18 24-1 11-8 18-18 18" fill="none" stroke="url(#amin-guardian-metal)" stroke-width="7" stroke-linecap="round"/>
-          <path d="M51 113h13v23H51c-7-5-9-17 0-23zm120 0h-13v23h13c7-5 9-17 0-23z" fill="#0b203b" stroke="#36e7ff" stroke-width="2"/>
-          <circle cx="56" cy="125" r="4" fill="#ff55c8" filter="url(#amin-guardian-glow)"/><circle cx="166" cy="125" r="4" fill="#55f2ad" filter="url(#amin-guardian-glow)"/>
-          <path d="M78 78q-9-26 8-48m9 31q22-23 39-24m-47 8q28-16 47-8" fill="none" stroke="#36e7ff" stroke-width="2" stroke-linecap="round"/>
-          <path d="M74 63q-11 20-7 40m92-44q8 20 4 40" fill="none" stroke="#a66bff" stroke-width="2"/>
-          <path d="M34 75 20 91l15 2m151-18 14 16-15 2M29 166l-12 8 15 2m153-10 12 8-15 2" fill="none" stroke="#36e7ff" stroke-width="2" stroke-linecap="round"/>
-          <path d="M111 9v-7m-6 4h12M24 202l-8 5m180-5 8 5" stroke="#ff55c8" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="35" cy="48" r="3" fill="#55f2ad"/><circle cx="187" cy="54" r="3" fill="#ff55c8"/><circle cx="190" cy="190" r="2.5" fill="#a66bff"/>
-        </svg>
-      </span>
+      <span class="amin-ident-guardian" aria-hidden="true"><img src="/assets/img/amin-guardian.webp" alt="" loading="eager" decoding="async"></span>
       <div class="bo-ident-top">
         <!-- The mark is painted as a CSS mask rather than an <svg><use>, so the
              brand colour lives in components.css (where dark mode can override
