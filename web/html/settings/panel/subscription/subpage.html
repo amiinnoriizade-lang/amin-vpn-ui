@@ -185,6 +185,90 @@
       .subscription-page .subscription-card { border-radius:16px!important; }
       .subscription-page .subscription-card .ant-card-body { padding:14px!important; }
     }
+
+
+    /* AMIN customer subscription — same living RGB lightning identity as login.
+       Keep the QR, copy, download and language/theme controls fully functional. */
+    .subscription-page {
+      position:relative;isolation:isolate;overflow:hidden;
+      color:#eaf7ff!important;
+      background:
+        radial-gradient(ellipse at 12% 8%,rgba(54,231,255,.2),transparent 32%),
+        radial-gradient(ellipse at 90% 16%,rgba(255,85,200,.17),transparent 30%),
+        radial-gradient(ellipse at 70% 92%,rgba(166,107,255,.2),transparent 34%),
+        linear-gradient(135deg,#030711 0%,#071326 48%,#10091e 100%)!important;
+    }
+    .subscription-page:before,.subscription-page:after {
+      content:"";position:fixed;z-index:-1;pointer-events:none;
+      width:clamp(150px,24vw,310px);height:76vh;opacity:.34;
+      clip-path:polygon(55% 0,43% 29%,62% 29%,27% 68%,42% 45%,22% 45%);
+      background:linear-gradient(180deg,#fff 0%,#52f0ff 18%,#438bff 48%,#a66bff 72%,#ff55c8 100%);
+      filter:drop-shadow(0 0 12px rgba(54,231,255,.9)) drop-shadow(0 0 28px rgba(166,107,255,.7));
+      animation:amin-sub-lightning 8s steps(1,end) infinite;
+    }
+    .subscription-page:before {top:-8%;left:2%;transform:rotate(-8deg)}
+    .subscription-page:after {right:2%;bottom:-10%;transform:rotate(172deg) scale(.8);animation-delay:3.1s;opacity:.26}
+    @keyframes amin-sub-lightning {
+      0%,11%,13%,58%,60%,100% {opacity:.025}
+      12%,59% {opacity:.72}
+      12.2%,59.2% {opacity:.16}
+    }
+    .subscription-page .subscription-main-col {position:relative;z-index:1}
+    .subscription-page .subscription-card,
+    .subscription-page .subscription-connection-card {
+      position:relative;
+      border:1px solid rgba(75,220,255,.38)!important;
+      background:linear-gradient(145deg,rgba(9,22,42,.97),rgba(7,12,30,.98))!important;
+      box-shadow:0 22px 65px rgba(0,0,0,.48),0 0 26px rgba(54,231,255,.11),inset 0 1px 0 rgba(255,255,255,.06)!important;
+      backdrop-filter:blur(16px);
+      transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease;
+    }
+    .subscription-page .subscription-card:hover,
+    .subscription-page .subscription-connection-card:hover {
+      border-color:rgba(255,85,200,.58)!important;
+      box-shadow:0 24px 70px rgba(0,0,0,.52),0 0 30px rgba(54,231,255,.16),0 0 20px rgba(255,85,200,.08)!important;
+    }
+    .subscription-page .subscription-card>.ant-card-head,
+    .subscription-page .subscription-connection-card>.ant-card-head {
+      background:linear-gradient(105deg,#087d9a 0%,#315fbd 48%,#8145a9 100%)!important;
+      background-size:220% 220%!important;
+      animation:amin-sub-gradient 14s ease infinite;
+      border-bottom:1px solid rgba(117,229,255,.34)!important;
+    }
+    @keyframes amin-sub-gradient {0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    .subscription-page .ant-card-head-title,
+    .subscription-page .ant-card-extra {color:#fff!important}
+    .subscription-page .ant-card-head-title {text-shadow:0 0 12px rgba(54,231,255,.28)}
+    .subscription-page .qr-box {padding:14px 12px;border:1px solid rgba(54,231,255,.25);border-radius:18px;background:linear-gradient(145deg,rgba(7,24,44,.84),rgba(15,13,39,.84));box-shadow:0 0 22px rgba(54,231,255,.08)}
+    .subscription-page .qr-bg,.subscription-page .qr-bg-sub {box-shadow:0 0 0 5px rgba(54,231,255,.07),0 0 26px rgba(54,231,255,.2)!important;border-radius:12px}
+    .subscription-page .qr-tag {background:linear-gradient(90deg,#16b9d1,#6579f2,#b05de2)!important;color:#fff!important;box-shadow:0 0 16px rgba(54,231,255,.18)}
+    .subscription-page .subscription-link-box {border-color:rgba(54,231,255,.36)!important;box-shadow:inset 0 0 24px rgba(54,231,255,.06),0 0 16px rgba(54,231,255,.05)!important}
+    .subscription-page .connection-field {border-color:rgba(75,203,255,.26)!important;box-shadow:inset 0 0 18px rgba(54,231,255,.035)}
+    .subscription-page .sub-config-btn,.subscription-page .connection-copy {
+      background:linear-gradient(105deg,#36e7ff,#628dff 55%,#c05bdf)!important;
+      color:#04111d!important;box-shadow:0 0 18px rgba(54,231,255,.2),0 0 22px rgba(166,107,255,.1)!important;
+      transition:filter .2s ease,transform .2s ease,box-shadow .2s ease;
+    }
+    .subscription-page .sub-config-btn:hover,.subscription-page .connection-copy:hover {
+      filter:brightness(1.13);transform:translateY(-1px);
+      box-shadow:0 0 24px rgba(54,231,255,.32),0 0 25px rgba(255,85,200,.12)!important;
+    }
+    .subscription-page .ant-progress-bg {background:linear-gradient(90deg,#36e7ff,#548bff,#b56bff)!important;box-shadow:0 0 12px rgba(54,231,255,.28)}
+    .subscription-page .ant-progress-inner {background:rgba(54,231,255,.12)!important}
+    .subscription-page .ant-btn-primary {background:linear-gradient(105deg,#36e7ff,#628dff 58%,#b56bff)!important;color:#04111d!important;border:0!important;box-shadow:0 0 18px rgba(54,231,255,.2)!important}
+    .subscription-page .ant-input,.subscription-page .ant-select-selection {background:rgba(3,13,27,.92)!important;color:#eaf7ff!important;border-color:rgba(75,203,255,.3)!important}
+    .subscription-page .ant-input::placeholder {color:#789bb8!important}
+    @media(max-width:575px) {
+      .subscription-page:before {left:-18%;opacity:.18}
+      .subscription-page:after {right:-20%;opacity:.14}
+      .subscription-page .qr-box {max-width:100%;width:100%}
+      .subscription-page .subscription-card,.subscription-page .subscription-connection-card {border-radius:16px!important}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .subscription-page:before,.subscription-page:after,.subscription-page .ant-card-head {animation:none!important}
+      .subscription-page .subscription-card,.subscription-page .subscription-connection-card,.subscription-page .sub-config-btn {transition:none!important}
+    }
+
 </style>
 {{ template "page/head_end" .}}
 
