@@ -21,8 +21,8 @@ const check = (name, pass, detail = "") => {
 check("shared shell loads versioned AMIN neon stylesheet",
   /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
 
-check("dashboard contains custom cyber guardian vector",
-  /class="amin-ident-guardian"[\s\S]*?<svg viewBox="0 0 220 270"/.test(dashboard));
+check("dashboard renders the supplied neon guardian artwork",
+  /class="amin-ident-guardian"[\s\S]*?<img src="\/assets\/img\/amin-guardian\.webp"/.test(dashboard));
 check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
   neon.includes(".bo-bento {\n  direction:ltr;") &&
   neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
@@ -119,9 +119,29 @@ check("subscription connection fields, copy actions and link area are styled",
 check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
   /@media\s*\(max-width:\s*680px\)/.test(neon));
+check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
+  neon.includes("flex: 0 0 54px !important") &&
+  neon.includes(".bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }"));
+check("phone identity facts use full available width instead of reserving desktop mascot gutter",
+  neon.includes(".bo-t-ident .bo-spec {") &&
+  neon.includes("padding:0 !important;") &&
+  neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
+check("dashboard loads the supplied transparent neon guardian image asset",
+  dashboard.includes("/assets/img/amin-guardian.webp") && dashboard.includes("<img src=\"/assets/img/amin-guardian.webp\""));
+
+check("phone guardian stays beside the identity heading and does not cover specification values",
+  neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
+check("phone world map uses a bounded responsive viewport instead of stretching with desktop grid rows",
+  neon.includes("height:clamp(220px, 62vw, 300px) !important;") &&
+  neon.includes(".bo-bento > .bo-t-world {") &&
+  neon.includes("grid-row:auto !important;"));
+check("very narrow phones have a dedicated 380px layout correction",
+  neon.includes("@media (max-width:380px)") &&
+  neon.includes("flex-basis:48px !important"));
+
 check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
-  /amin-ident-guardian svg/.test(neon));
+  /amin-ident-guardian img/.test(neon));
 
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");

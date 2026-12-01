@@ -211,7 +211,7 @@ body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-te
   display:block; pointer-events:none; opacity:.94;
   filter:drop-shadow(0 0 10px rgba(54,231,255,.28)) drop-shadow(0 0 18px rgba(166,107,255,.16));
 }
-.amin-ident-guardian svg { display:block; width:100%; height:100%; overflow:visible; }
+.amin-ident-guardian img { display:block; width:100%; height:100%; overflow:visible; }
 .bo-t-ident .bo-spec { position:relative; z-index:2; padding-left:88px; }
 .bo-t-ident .bo-ident-top { position:relative; z-index:2; }
 .bo-t-ident .bo-spec-row:last-child { border-bottom:0; }
@@ -420,7 +420,7 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   filter:drop-shadow(0 0 12px rgba(54,231,255,.32))
          drop-shadow(0 0 24px rgba(166,107,255,.20));
 }
-.amin-ident-guardian svg {
+.amin-ident-guardian img {
   transform-origin:50% 72%;
   animation:amin-guardian-float 6.5s ease-in-out infinite;
 }
@@ -551,7 +551,7 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .subscription-page .subscription-connection-card .ant-card-body { padding:12px!important; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .amin-ident-guardian svg,.bo-country-landmark img { animation:none!important;transition:none!important; }
+  .amin-ident-guardian img,.bo-country-landmark img { animation:none!important;transition:none!important; }
 }
 
 
@@ -802,3 +802,270 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .bo-recent-list { grid-template-columns:minmax(0,1fr); }
   .bo-recent-row { padding:11px; }
 }
+
+
+/* === Mobile repair: prevent the desktop identity/map proportions from
+   collapsing the actual dashboard at phone widths. Keep desktop composition. */
+@media (max-width: 560px) {
+  /* Recover horizontal room for the content without removing navigation. */
+  .bo-rail {
+    flex: 0 0 54px !important;
+    width: 54px !important;
+    min-width: 54px !important;
+    padding: 12px 0 !important;
+    gap: 12px !important;
+  }
+  .bo-rail-item {
+    width: 46px !important;
+    min-height: 44px;
+    margin: 2px 0 !important;
+    justify-content: center;
+    padding-inline: 0 !important;
+  }
+  .bo-rail-item span, .bo-rail-brand span { display:none !important; }
+  .bo-rail-brand { padding-inline:5px !important; }
+  .bo-rail-brand img { max-width:42px !important; }
+  .bo-rail-foot { gap:7px !important; }
+
+  .bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }
+  .bo-content { width:100%; min-width:0; padding:10px !important; }
+  .bo-bento {
+    display:grid !important;
+    width:100%;
+    min-width:0;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-auto-rows:auto;
+    grid-auto-flow:row;
+    gap:11px !important;
+  }
+  .bo-bento > .bo-tile {
+    grid-column:1 / -1 !important;
+    grid-row:auto !important;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:auto;
+    min-height:0;
+    overflow:hidden;
+    padding:13px !important;
+  }
+
+  /* The 106px left reservation was intended for the large desktop mascot.
+     It left too little room for values and caused every word to wrap. */
+  .bo-t-ident { min-height:0 !important; }
+  .bo-t-ident .bo-spec {
+    display:flex !important;
+    flex-direction:column;
+    gap:0;
+    width:100%;
+    padding:0 !important;
+    margin-top:12px;
+  }
+  .bo-t-ident .bo-spec-row {
+    display:grid !important;
+    grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;
+    align-items:center;
+    column-gap:7px !important;
+    width:100%;
+    min-width:0;
+    padding:8px 0 !important;
+  }
+  .bo-t-ident .bo-spec-key {
+    min-width:0;
+    font-size:11px !important;
+    line-height:1.35;
+    white-space:normal;
+    overflow-wrap:normal;
+  }
+  .bo-t-ident .bo-spec-val {
+    min-width:0;
+    width:100%;
+    font-size:13px !important;
+    line-height:1.45;
+    text-align:end;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  .amin-ident-guardian {
+    position:absolute !important;
+    display:block;
+    float:none !important;
+    width:64px !important;
+    height:78px !important;
+    left:7px !important;
+    right:auto !important;
+    top:10px !important;
+    bottom:auto !important;
+    margin:0;
+    opacity:.95 !important;
+  }
+  .amin-ident-guardian img { width:100%; height:100%; }
+  .bo-t-ident:after { display:none !important; }
+  .bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }
+
+  /* The map is a compact visual panel on phones, not a flex child stretched
+     to the height of a two-row desktop grid item. */
+  .bo-bento > .bo-t-world {
+    min-height:0 !important;
+    height:auto !important;
+    grid-row:auto !important;
+  }
+  .bo-t-world { display:flex; flex-direction:column; min-height:0 !important; }
+  .bo-world-stage {
+    display:block;
+    flex:0 0 auto !important;
+    width:100%;
+    height:clamp(220px, 62vw, 300px) !important;
+    min-height:0 !important;
+    max-height:300px;
+  }
+  .bo-world-svg {
+    width:100%;
+    height:100%;
+    min-height:0 !important;
+    object-fit:contain;
+  }
+  .bo-world-footer { width:100%; min-width:0; }
+  .bo-world-location { flex:1 1 100%; min-width:0; }
+  .bo-country-landmark { flex:1 1 100% !important; width:100% !important; height:112px !important; }
+
+  /* Charts and data grids must shrink inside the phone viewport. */
+  .bo-tile :is(canvas,svg) { max-width:100%; }
+  .bo-stat-grid,.bo-users-grid,.bo-cards { min-width:0; }
+  .bo-recent-list { grid-template-columns:minmax(0,1fr) !important; }
+  .bo-topbar-inner { min-width:0; padding:9px 10px !important; }
+  .bo-topbar-title { min-width:0; font-size:14px; }
+}
+
+@media (max-width:380px) {
+  .bo-rail { flex-basis:48px !important; width:48px !important; min-width:48px !important; }
+  .bo-main { width:calc(100% - 48px) !important; }
+  .bo-content { padding:8px !important; }
+  .bo-t-ident .bo-spec-row {
+    grid-template-columns:18px minmax(66px, .4fr) minmax(0, 1fr) !important;
+    column-gap:5px !important;
+  }
+  .bo-t-ident .bo-spec-val { font-size:12px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amin-ident-guardian img { animation:none !important; }
+}
+
+
+/* Final phone viewport correction: the map SVG is absolutely positioned by
+   the desktop rule, so mobile must size its containing stage explicitly.
+   Keep the map visually dominant and put the egress/landmark block directly
+   below it instead of allowing the footer to collapse beside the legend. */
+@media (max-width:560px) {
+  .bo-bento > .bo-t-world {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:12px !important;
+  }
+  .bo-t-world .bo-world-head {
+    display:flex !important;
+    align-items:flex-start !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    flex-wrap:wrap !important;
+  }
+  .bo-t-world .bo-world-stage {
+    position:relative !important;
+    display:block !important;
+    flex:0 0 250px !important;
+    width:100% !important;
+    height:250px !important;
+    min-height:250px !important;
+    max-height:250px !important;
+    overflow:hidden !important;
+  }
+  .bo-t-world .bo-world-svg {
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    max-height:none !important;
+    object-fit:fill !important;
+  }
+  .bo-t-world .bo-world-footer {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:12px !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding-top:4px !important;
+  }
+  .bo-t-world .bo-world-location {
+    display:grid !important;
+    grid-template-columns:30px minmax(0,1fr) !important;
+    align-items:center !important;
+    gap:9px !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+  .bo-t-world .bo-world-location-copy {
+    min-width:0 !important;
+  }
+  .bo-t-world .bo-world-location strong {
+    max-width:100% !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+  .bo-t-world .bo-country-landmark {
+    grid-column:1 / -1 !important;
+    display:block !important;
+    width:100% !important;
+    height:126px !important;
+    min-height:126px !important;
+    margin:4px 0 0 !important;
+    overflow:hidden !important;
+  }
+  .bo-t-world .bo-country-landmark img {
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    object-fit:cover !important;
+  }
+  .bo-t-world .bo-country-landmark figcaption {
+    max-width:100% !important;
+  }
+  .bo-t-world .bo-world-legend {
+    justify-content:flex-start !important;
+    width:100% !important;
+  }
+  .bo-t-ident .bo-spec-row {
+    grid-template-columns:18px minmax(68px,.38fr) minmax(0,1fr) !important;
+  }
+  .bo-t-ident .bo-spec-key {
+    overflow-wrap:normal !important;
+    word-break:keep-all !important;
+  }
+  .bo-t-ident .bo-spec-val {
+    overflow-wrap:anywhere !important;
+    word-break:normal !important;
+  }
+}
+@media (max-width:380px) {
+  .bo-t-world .bo-world-stage {
+    flex-basis:220px !important;
+    height:220px !important;
+    min-height:220px !important;
+    max-height:220px !important;
+  }
+  .bo-t-ident .bo-spec-row {
+    grid-template-columns:16px minmax(62px,.36fr) minmax(0,1fr) !important;
+    column-gap:5px !important;
+  }
+}
+
+
+/* Supplied AMIN neon guardian artwork */
+.amin-ident-guardian img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(54,231,255,.62)) drop-shadow(0 0 18px rgba(166,107,255,.42));animation:amin-guardian-neon 5s ease-in-out infinite alternate;}
+@keyframes amin-guardian-neon{from{filter:drop-shadow(0 0 6px rgba(54,231,255,.48)) drop-shadow(0 0 12px rgba(166,107,255,.3));}to{filter:drop-shadow(0 0 12px rgba(54,231,255,.8)) drop-shadow(0 0 24px rgba(255,85,200,.55));}}
+@media(prefers-reduced-motion:reduce){.amin-ident-guardian img{animation:none!important;}}
