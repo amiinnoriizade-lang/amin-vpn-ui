@@ -91,6 +91,9 @@ check("subscription QR panels and connection section receive dedicated neon card
 check("dashboard shows an IPv6 egress address when IPv4 is unavailable",
   /panelLoc\.ipv4\s*\|\|\s*panelLoc\.ipv6/.test(dashboard));
 
+check("subscription usage and expiry details use two columns on desktop and one on mobile",
+  /<a-descriptions bordered :column="isMobile \? 1 : 2" size="small">/.test(subscription));
+
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
