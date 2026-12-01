@@ -533,12 +533,12 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 }
 @media(max-width:1100px) {
   .amin-ident-guardian { width:112px;height:138px; }
-  .bo-t-ident .bo-spec { padding-left:96px; }
+  .bo-t-ident .bo-spec { padding-left:124px; }
   .bo-country-landmark { flex-basis:154px;width:154px;height:86px; }
 }
 @media(max-width:680px) {
   .amin-ident-guardian { width:96px;height:118px;left:2px;bottom:2px;opacity:.92; }
-  .bo-t-ident .bo-spec { padding-left:82px; }
+  .bo-t-ident .bo-spec { padding-left:106px; }
   .bo-t-ident:after { width:88px;height:112px;left:5px; }
   .bo-world-location { flex-wrap:wrap;align-items:flex-start; }
   .bo-world-location-copy { flex:1 1 120px; }
