@@ -163,6 +163,18 @@ body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-te
 }
 @keyframes amin-atmosphere { from{transform:translate3d(-1%,0,0) scale(1)} to{transform:translate3d(1%,1%,0) scale(1.04)} }
 .bo-main,.bo-rail { position:relative; z-index:1; }
+.bo-main:before {
+  content:""; position:fixed; z-index:0; pointer-events:none;
+  top:12vh; right:24%; width:104px; height:66vh; opacity:.085;
+  background:linear-gradient(180deg,rgba(54,231,255,.15),rgba(54,231,255,.95) 38%,rgba(166,107,255,.8) 72%,rgba(255,85,200,.12));
+  clip-path:polygon(57% 0,35% 31%,53% 31%,19% 68%,42% 68%,29% 100%,79% 55%,57% 55%,86% 20%,61% 20%);
+  filter:drop-shadow(0 0 14px rgba(54,231,255,.8));
+  animation:amin-electric-flash 8.5s steps(1,end) infinite;
+}
+@keyframes amin-electric-flash {
+  0%,12%,14%,52%,54%,100% { opacity:.035; }
+  13%,53% { opacity:.13; }
+}
 .bo-content { max-width:1680px; margin-inline:auto; padding:24px!important; }
 .bo-page-title { color:#f3fbff!important; text-shadow:0 0 20px rgba(54,231,255,.18); }
 .bo-section-head { border-bottom:1px solid rgba(54,231,255,.16); padding-bottom:12px; }
@@ -295,4 +307,4 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .bo-topbar-inner { padding-inline:12px!important; }
   .bo-stat-grid,.bo-users-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
 }
-@media(prefers-reduced-motion:reduce) { .bo-shell:after { animation:none!important; } }
+@media(prefers-reduced-motion:reduce) { .bo-shell:after,.bo-main:before { animation:none!important; } }
