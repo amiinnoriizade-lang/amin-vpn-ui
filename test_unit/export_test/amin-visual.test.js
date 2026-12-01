@@ -65,6 +65,19 @@ check("login neon styles cover the card, form fields, submit and settings popove
   neon.includes("#app.login-app .lgt-submit { background:linear-gradient(105deg,#20cde5,#548bff 60%,#a66bff)!important") &&
   neon.includes("#app.login-app .lgt-card { background:linear-gradient(145deg,rgba(12,27,48,.98),rgba(5,14,28,.98))!important"));
 
+check("subscription page uses a wide responsive content column instead of a narrow half-width desktop card",
+  /class="subscription-main-col" :xs="24" :sm="24" :md="22" :lg="20" :xl="18"/.test(subscription) &&
+  neon.includes(".subscription-page .subscription-main-col") &&
+  neon.includes("max-width:1320px"));
+
+check("subscription QR panels and connection section receive dedicated neon card styling",
+  neon.includes("subscription-page tr-qr-box.qr-box") &&
+  neon.includes(".subscription-page .subscription-connection-section") &&
+  neon.includes(".subscription-page .subscription-link-box"));
+
+check("dashboard shows an IPv6 egress address when IPv4 is unavailable",
+  /panelLoc\.ipv4\s*\|\|\s*panelLoc\.ipv6/.test(dashboard));
+
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
