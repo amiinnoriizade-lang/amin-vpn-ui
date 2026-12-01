@@ -341,7 +341,6 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 .bo-world-location strong { display:block; max-width:240px; overflow:hidden; color:#e7f8ff; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
 .bo-world-location-copy { min-width:0; }
 .bo-world-location em { display:block; margin-top:3px; color:#75a3c4; font:500 9px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.04em; }
-.bo-world-flag { display:inline-block; margin-right:6px; font-size:16px; vertical-align:-1px; filter:drop-shadow(0 0 5px rgba(54,231,255,.2)); }
 .bo-world-legend { display:flex; align-items:center; gap:12px; flex-wrap:wrap; color:#9bb2c9; font-size:9px; }
 .bo-world-legend span { display:inline-flex; align-items:center; gap:5px; }
 .bo-world-legend-cyan { background:#36e7ff!important; box-shadow:0 0 8px #36e7ff!important; }
