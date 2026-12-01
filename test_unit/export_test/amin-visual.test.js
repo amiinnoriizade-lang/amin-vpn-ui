@@ -21,8 +21,8 @@ const check = (name, pass, detail = "") => {
 check("shared shell loads versioned AMIN neon stylesheet",
   /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
 
-check("dashboard contains custom cyber guardian vector",
-  /class="amin-ident-guardian"[\s\S]*?<svg viewBox="0 0 220 270"/.test(dashboard));
+check("dashboard renders the supplied neon guardian artwork",
+  /class="amin-ident-guardian"[\s\S]*?<img src="\/assets\/img\/amin-guardian\.webp"/.test(dashboard));
 check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
   neon.includes(".bo-bento {\n  direction:ltr;") &&
   neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
