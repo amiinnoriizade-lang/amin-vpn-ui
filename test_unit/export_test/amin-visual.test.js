@@ -36,6 +36,13 @@ check("dashboard recent-connections tile uses caller-scoped live endpoints and i
   neon.includes(".bo-bento > .bo-t-recent") &&
   neon.includes(".bo-bento > .bo-t-recent { grid-column:span 6; }"));
 
+check("recent-connections labels are localized and online clients never receive a fabricated last-seen time",
+  dashboard.includes('{{ i18n "pages.index.recentConnections" }}') &&
+  dashboard.includes('{{ i18n "pages.index.connectionHistoryEmpty" }}') &&
+  dashboard.includes('{{ i18n "online" }}') &&
+  dashboard.includes('v-if="!connection.online && connection.lastOnlineMs > 0"') &&
+  dashboard.includes("rows.push({ email, online: true, lastOnlineMs: 0 });"));
+
 check("dashboard contains the world map and animated route layer",
   /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
   /class="amin-world-routes"/.test(dashboard));
