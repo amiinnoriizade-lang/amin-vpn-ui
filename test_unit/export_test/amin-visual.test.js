@@ -41,7 +41,9 @@ check("recent-connections labels are localized and online clients never receive 
   dashboard.includes('{{ i18n "pages.index.connectionHistoryEmpty" }}') &&
   dashboard.includes('{{ i18n "online" }}') &&
   dashboard.includes('v-if="!connection.online && connection.lastOnlineMs > 0"') &&
-  dashboard.includes("rows.push({ email, online: true, lastOnlineMs: 0 });"));
+  dashboard.includes("rows.push({ email, online: true, lastOnlineMs: 0 });") &&
+  dashboard.includes("rawLastOnline < 10000000000") &&
+  dashboard.includes("rawLastOnline * 1000"));
 
 check("dashboard contains the world map and animated route layer",
   /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
