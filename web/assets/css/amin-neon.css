@@ -802,3 +802,149 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .bo-recent-list { grid-template-columns:minmax(0,1fr); }
   .bo-recent-row { padding:11px; }
 }
+
+
+/* === Mobile repair: prevent the desktop identity/map proportions from
+   collapsing the actual dashboard at phone widths. Keep desktop composition. */
+@media (max-width: 560px) {
+  /* Recover horizontal room for the content without removing navigation. */
+  .bo-rail {
+    flex: 0 0 54px !important;
+    width: 54px !important;
+    min-width: 54px !important;
+    padding: 12px 0 !important;
+    gap: 12px !important;
+  }
+  .bo-rail-item {
+    width: 46px !important;
+    min-height: 44px;
+    margin: 2px 0 !important;
+    justify-content: center;
+    padding-inline: 0 !important;
+  }
+  .bo-rail-item span, .bo-rail-brand span { display:none !important; }
+  .bo-rail-brand { padding-inline:5px !important; }
+  .bo-rail-brand img { max-width:42px !important; }
+  .bo-rail-foot { gap:7px !important; }
+
+  .bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }
+  .bo-content { width:100%; min-width:0; padding:10px !important; }
+  .bo-bento {
+    display:grid !important;
+    width:100%;
+    min-width:0;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-auto-rows:auto;
+    grid-auto-flow:row;
+    gap:11px !important;
+  }
+  .bo-bento > .bo-tile {
+    grid-column:1 / -1 !important;
+    grid-row:auto !important;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:auto;
+    min-height:0;
+    overflow:hidden;
+    padding:13px !important;
+  }
+
+  /* The 106px left reservation was intended for the large desktop mascot.
+     It left too little room for values and caused every word to wrap. */
+  .bo-t-ident { min-height:0 !important; }
+  .bo-t-ident .bo-spec {
+    display:flex !important;
+    flex-direction:column;
+    gap:0;
+    width:100%;
+    padding:0 !important;
+    margin-top:12px;
+  }
+  .bo-t-ident .bo-spec-row {
+    display:grid !important;
+    grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;
+    align-items:center;
+    column-gap:7px !important;
+    width:100%;
+    min-width:0;
+    padding:8px 0 !important;
+  }
+  .bo-t-ident .bo-spec-key {
+    min-width:0;
+    font-size:11px !important;
+    line-height:1.35;
+    white-space:normal;
+    overflow-wrap:normal;
+  }
+  .bo-t-ident .bo-spec-val {
+    min-width:0;
+    width:100%;
+    font-size:13px !important;
+    line-height:1.45;
+    text-align:end;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  .amin-ident-guardian {
+    position:relative !important;
+    display:block;
+    float:inline-start;
+    width:64px !important;
+    height:78px !important;
+    inset:auto !important;
+    margin:0 0 5px 9px;
+    opacity:.95 !important;
+  }
+  .amin-ident-guardian svg { width:100%; height:100%; }
+  .bo-t-ident:after { display:none !important; }
+  .bo-t-ident .bo-ident-top { min-width:0; }
+
+  /* The map is a compact visual panel on phones, not a flex child stretched
+     to the height of a two-row desktop grid item. */
+  .bo-bento > .bo-t-world {
+    min-height:0 !important;
+    height:auto !important;
+    grid-row:auto !important;
+  }
+  .bo-t-world { display:flex; flex-direction:column; min-height:0 !important; }
+  .bo-world-stage {
+    display:block;
+    flex:0 0 auto !important;
+    width:100%;
+    height:clamp(220px, 62vw, 300px) !important;
+    min-height:0 !important;
+    max-height:300px;
+  }
+  .bo-world-svg {
+    width:100%;
+    height:100%;
+    min-height:0 !important;
+    object-fit:contain;
+  }
+  .bo-world-footer { width:100%; min-width:0; }
+  .bo-world-location { flex:1 1 100%; min-width:0; }
+  .bo-country-landmark { flex:1 1 100% !important; width:100% !important; height:112px !important; }
+
+  /* Charts and data grids must shrink inside the phone viewport. */
+  .bo-tile :is(canvas,svg) { max-width:100%; }
+  .bo-stat-grid,.bo-users-grid,.bo-cards { min-width:0; }
+  .bo-recent-list { grid-template-columns:minmax(0,1fr) !important; }
+  .bo-topbar-inner { min-width:0; padding:9px 10px !important; }
+  .bo-topbar-title { min-width:0; font-size:14px; }
+}
+
+@media (max-width:380px) {
+  .bo-rail { flex-basis:48px !important; width:48px !important; min-width:48px !important; }
+  .bo-main { width:calc(100% - 48px) !important; }
+  .bo-content { padding:8px !important; }
+  .bo-t-ident .bo-spec-row {
+    grid-template-columns:18px minmax(66px, .4fr) minmax(0, 1fr) !important;
+    column-gap:5px !important;
+  }
+  .bo-t-ident .bo-spec-val { font-size:12px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amin-ident-guardian svg { animation:none !important; }
+}
