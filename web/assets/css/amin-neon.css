@@ -13,6 +13,18 @@
   --amin-text:#eaf7ff;
   --amin-muted:#91a9c5;
 }
+
+.bo-shell,.login-app {
+  --bg:#050914; --surface:#0b192c; --surface-2:#10213a; --surface-3:#142944;
+  --border:rgba(75,203,255,.20); --border-strong:rgba(54,231,255,.42);
+  --text:#eaf7ff; --text-2:#a9bfd8; --text-3:#819ab7;
+  --accent:#36e7ff; --accent-strong:#087e9d; --on-accent:#03111b;
+  --ok:#55f2ad; --info:#548bff; --warn:#ffc96b; --error:#ff6688;
+  --shadow-sm:0 4px 14px rgba(0,0,0,.24);
+  --shadow-md:0 12px 34px rgba(0,0,0,.32),0 0 20px rgba(54,231,255,.05);
+  --shadow-lg:0 18px 55px rgba(0,0,0,.52),0 0 24px rgba(54,231,255,.08);
+}
+
 html, body { background:var(--amin-bg)!important; }
 body.dark, body.light { background:var(--amin-bg)!important; color:var(--amin-text); }
 .bo-shell {
