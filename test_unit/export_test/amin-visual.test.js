@@ -143,8 +143,8 @@ check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*680px\)/.test(neon));
 
 check("phone dashboard uses explicit semantic section order and single-column cards",
-  neon.includes('.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}') &&
-  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}') &&
+  neon.includes('.amin-dashboard-hero{grid-template-areas:"identity" "world"!important}') &&
+  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "vitals" "traffic"!important}') &&
   neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
   neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
@@ -179,8 +179,8 @@ check("desktop hero composition places identity and map in separate real section
   dashboard.includes('<section class="amin-dashboard-hero"') &&
   neon.includes('.amin-dashboard-hero{grid-template-columns:minmax(300px,4fr) minmax(0,8fr)!important;grid-template-areas:"identity world"!important}'));
 check("mobile composition has an explicit stacked order for every dashboard region",
-  neon.includes('.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}') &&
-  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}') &&
+  neon.includes('.amin-dashboard-hero{grid-template-areas:"identity" "world"!important}') &&
+  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "vitals" "traffic"!important}') &&
   neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
   neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
 check("live metrics remain inside their semantic live section",
