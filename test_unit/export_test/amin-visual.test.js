@@ -10,6 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const dashboard = read("web/html/index.html");
 const sharedHead = read("web/html/common/page.html");
 const neon = read("web/assets/css/amin-neon.css");
+const cyberstorm = read("web/assets/css/amin-cyberstorm.css");
 const login = read("web/html/login.html");
 const subscription = read("web/html/settings/panel/subscription/subpage.html");
 const checks = [];
@@ -17,6 +18,17 @@ const check = (name, pass, detail = "") => {
   checks.push({ name, pass: !!pass, detail });
   console.log("  [" + (pass ? "PASS" : "FAIL") + "] " + name + (detail ? " — " + detail : ""));
 };
+
+check("dashboard loads the additive Cyberstorm layer from its base path",
+  /@import\\s+url\\("\\{\\{\\s*\\.base_path\\s*\\}\\}assets\\/css\\/amin-cyberstorm\\.css"\\);/.test(dashboard));
+check("Cyberstorm styling preserves the four semantic dashboard grid definitions",
+  !/\\.amin-dashboard-(?:hero|live|activity|operations)[^{]*\\{[^}]*grid-template/.test(cyberstorm) &&
+  !cyberstorm.includes("grid-template-areas") &&
+  dashboard.split('<section class="amin-dashboard-').length - 1 === 4);
+check("Cyberstorm styling retains the bundled AMIN artwork",
+  dashboard.includes('assets/img/amin-character.png') &&
+  dashboard.includes('assets/img/amin-world-map.png') &&
+  dashboard.includes('assets/img/amin-server-rack.png'));
 
 check("shared shell loads versioned AMIN neon stylesheet",
   /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
