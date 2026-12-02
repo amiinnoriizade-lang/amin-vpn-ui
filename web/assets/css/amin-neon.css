@@ -1566,3 +1566,65 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
  .bo-t-users .bo-person-key{font-size:10px!important}
 }
 @media(max-width:360px){.bo-t-users .bo-people{grid-template-columns:1fr}.bo-t-users .bo-person{min-height:72px;display:grid!important;grid-template-columns:24px 1fr auto;align-items:center}.bo-t-users .bo-person-key{grid-column:2}.bo-t-users .bo-person--online:after{grid-column:3;grid-row:1/3}}
+
+
+/* === AMIN reference dashboard: actual image-backed hero composition ===
+   The dashboard markup uses raster assets (not the older inline SVG map).
+   Keep every image inside the stage and preserve the original artwork ratio. */
+.bo-t-world .bo-world-stage{
+  position:relative!important;isolation:isolate!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;min-height:300px!important;
+  overflow:hidden!important;background:
+    radial-gradient(ellipse at 50% 48%,rgba(54,231,255,.17),transparent 58%),
+    radial-gradient(ellipse at 82% 22%,rgba(166,107,255,.12),transparent 38%),
+    linear-gradient(145deg,#061225 0%,#091a31 55%,#090f23 100%)!important;
+}
+.bo-t-world .bo-world-grid{z-index:0;opacity:.42}
+.bo-t-world .bo-world-image{
+  position:absolute!important;z-index:1!important;inset:2% 5% 3% 5%!important;
+  display:block!important;width:90%!important;height:95%!important;max-width:90%!important;
+  object-fit:contain!important;object-position:center!important;opacity:.98!important;
+  filter:drop-shadow(0 0 16px rgba(54,231,255,.24)) drop-shadow(0 0 32px rgba(166,107,255,.14));
+  pointer-events:none;
+}
+.bo-t-world .bo-world-rack{
+  position:absolute!important;z-index:2!important;right:2%!important;bottom:2%!important;
+  display:block!important;width:clamp(88px,17%,168px)!important;height:75%!important;
+  max-width:30%!important;object-fit:contain!important;object-position:right bottom!important;
+  filter:drop-shadow(0 0 15px rgba(54,231,255,.26));pointer-events:none;
+}
+.bo-t-world .bo-world-caption{z-index:3!important}
+.bo-t-world .bo-world-caption--left{left:14px!important;bottom:12px!important}
+.bo-t-world .bo-world-caption--right{right:14px!important;bottom:12px!important}
+.bo-t-ident{overflow:hidden!important;isolation:isolate}
+.bo-t-ident .amin-ident-guardian{
+  position:absolute!important;z-index:0!important;left:2px!important;right:auto!important;
+  bottom:0!important;width:clamp(112px,38%,174px)!important;height:86%!important;
+  display:block!important;pointer-events:none;opacity:1!important;
+}
+.bo-t-ident .amin-ident-guardian img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+  object-position:left bottom!important;
+  filter:drop-shadow(0 0 11px rgba(54,231,255,.48)) drop-shadow(0 0 22px rgba(166,107,255,.28));
+}
+.bo-t-ident .bo-ident-top,.bo-t-ident .bo-spec{position:relative;z-index:1}
+.bo-t-ident .bo-spec{padding-left:clamp(112px,38%,174px)!important}
+.bo-t-world .bo-world-footer{position:relative;z-index:2}
+@media(min-width:1101px){
+ .bo-bento{grid-template-rows:minmax(180px,auto) minmax(180px,auto) auto auto auto!important}
+ .bo-bento>.bo-t-ident{min-height:430px!important}
+ .bo-bento>.bo-t-world{min-height:430px!important}
+}
+@media(max-width:767px){
+ .bo-t-world .bo-world-stage{min-height:0!important;height:clamp(220px,64vw,300px)!important}
+ .bo-t-world .bo-world-image{inset:4% 2%!important;width:96%!important;height:90%!important;max-width:96%!important}
+ .bo-t-world .bo-world-rack{right:0!important;bottom:3%!important;width:25%!important;height:54%!important;max-width:28%!important}
+ .bo-t-ident{min-height:270px!important}
+ .bo-t-ident .amin-ident-guardian{left:0!important;bottom:0!important;width:112px!important;height:150px!important}
+ .bo-t-ident .bo-spec{padding-left:108px!important}
+}
+@media(max-width:390px){
+ .bo-t-world .bo-world-caption--right{display:none}
+ .bo-t-ident .amin-ident-guardian{width:88px!important;height:120px!important}
+ .bo-t-ident .bo-spec{padding-left:88px!important}
+}
