@@ -126,7 +126,7 @@ check("phone named grid areas are re-applied after legacy grid-row resets",
     const phone = phoneStart >= 0 ? neon.slice(phoneStart, phoneStart + 5000) : "";
     const reset = phone.includes(".bo-bento>.bo-tile{") &&
       phone.includes("grid-area:auto!important");
-    const areas = phone.match(/grid-template-areas:\\s*([\\s\\S]*?);/)?.[1] || "";
+    const areas = phone.match(/grid-template-areas:\s*([\s\S]*?);/)?.[1] || "";
     const order = ['"world"', '"users"', '"flow"', '"ident"', '"vit"', '"recent"', '"svc"', '"xray"', '"vpnui"', '"manage"'];
     const ordered = order.every((name, i) =>
       areas.indexOf(name) >= 0 && (i === 0 || areas.indexOf(name) > areas.indexOf(order[i - 1])));
