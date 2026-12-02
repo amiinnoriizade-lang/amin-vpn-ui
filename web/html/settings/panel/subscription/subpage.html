@@ -161,6 +161,77 @@
 </style>
 
 
+<style id="amin-subscription-cyberstorm">
+/* Keep the subscription page's existing content and responsive geometry; align its surfaces with AMIN Cyberstorm. */
+.subscription-page{
+  --sub-ink:#eaf5ff;--sub-muted:#91a7c3;--sub-line:rgba(75,190,230,.24);--sub-paper:rgba(8,17,34,.96);
+  --sub-canvas:#040812;--sub-teal:#36e5ff;--sub-blue:#5487ff;--sub-gold:#ffd36a;
+  color:var(--sub-ink)!important;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(35,111,190,.18),transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(144,58,210,.15),transparent 32%),
+    linear-gradient(145deg,#040812 0%,#071226 52%,#09091b 100%)!important;
+}
+.subscription-page .amin-sub-hero{
+  border:1px solid rgba(54,229,255,.32);
+  background:linear-gradient(112deg,rgba(8,17,34,.98),rgba(9,20,42,.94) 55%,rgba(27,15,48,.94));
+  box-shadow:0 16px 46px rgba(0,0,0,.38),0 0 34px rgba(54,229,255,.10),inset 0 1px rgba(255,255,255,.05);
+}
+.subscription-page .amin-sub-hero:before{
+  width:52%;background:linear-gradient(90deg,rgba(54,229,255,.13),rgba(168,117,255,.08),transparent);
+}
+.subscription-page .amin-sub-hero img{filter:drop-shadow(0 0 22px rgba(54,229,255,.28)) drop-shadow(0 12px 20px rgba(0,0,0,.35))}
+.subscription-page .amin-sub-hero-kicker{background:rgba(54,229,255,.12);color:#65edff!important;border:1px solid rgba(54,229,255,.25)}
+.subscription-page .amin-sub-hero-kicker:before{background:#45f2b1;box-shadow:0 0 12px #45f2b1}
+.subscription-page .amin-sub-hero-title{color:#f2f8ff!important;text-shadow:0 0 22px rgba(54,229,255,.18)!important}
+.subscription-page .amin-sub-hero-caption{color:#9bb0ca!important}
+.subscription-page .subscription-card,.subscription-page .subscription-connection-card{
+  border:1px solid rgba(69,204,245,.27)!important;border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(13,25,47,.97),rgba(5,11,25,.98))!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 26px rgba(54,229,255,.065)!important;color:#eaf5ff!important;
+}
+.subscription-page .subscription-card>.ant-card-head,.subscription-page .subscription-connection-card>.ant-card-head{
+  background:rgba(8,17,34,.94)!important;border-bottom:1px solid rgba(94,159,205,.18)!important;
+}
+.subscription-page .ant-card-head-title,.subscription-page .ant-card-extra{color:#eaf5ff!important}
+.subscription-page .ant-tag,.subscription-page .qr-tag{
+  border:1px solid rgba(54,229,255,.25)!important;background:rgba(54,229,255,.10)!important;color:#75edff!important;
+}
+.subscription-page .qr-box{border:1px solid rgba(54,229,255,.24);background:rgba(4,12,27,.82);box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 22px rgba(54,229,255,.06)}
+/* QR codes remain on a white field so every client can scan them reliably. */
+.subscription-page .qr-bg,.subscription-page .qr-bg-sub,.subscription-page .qr-bg-sub-inner,.subscription-page .qr-cv{background:#fff!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-view,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-row,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{border-color:rgba(94,159,205,.22)!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label{background:rgba(54,229,255,.08)!important;color:#9bb0ca!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{background:rgba(4,12,27,.72)!important;color:#eaf5ff!important}
+.subscription-page .subscription-connection-heading{color:#eaf5ff!important;text-shadow:0 0 16px rgba(54,229,255,.15)!important}
+.subscription-page .connection-field{border-color:rgba(94,159,205,.22);background:rgba(4,12,27,.72)}
+.subscription-page .connection-field-label,.subscription-page .connection-help{color:#91a7c3!important}
+.subscription-page .connection-field-value{color:#eaf5ff!important}
+.subscription-page .connection-copy{border-color:rgba(54,229,255,.28)!important;background:rgba(54,229,255,.10)!important;color:#75edff!important}
+.subscription-page .subscription-link-box{border-color:rgba(54,229,255,.24);background:rgba(4,12,27,.88)!important;color:#aeefff!important}
+.subscription-page .subscription-link-box:hover{border-color:rgba(54,229,255,.55)!important;background:rgba(8,22,42,.96)!important}
+.subscription-page .sub-config-btn,.subscription-page .ant-btn-primary{
+  border:1px solid transparent!important;background:linear-gradient(110deg,#36e5ff,#8a9cff 58%,#a875ff)!important;
+  color:#04111c!important;box-shadow:0 0 20px rgba(54,229,255,.20)!important;font-weight:850;
+}
+.subscription-page .sub-config-btn:hover,.subscription-page .ant-btn-primary:hover{filter:brightness(1.08)}
+.subscription-page .ant-btn:not(.ant-btn-primary):not(.connection-copy){border-color:rgba(94,159,205,.28)!important;background:rgba(8,17,34,.86)!important;color:#dcecff!important}
+.subscription-page .ant-progress-inner{background:rgba(94,159,205,.18)!important}
+.subscription-page .ant-progress-bg{background:linear-gradient(90deg,#36e5ff,#45f2b1)!important;box-shadow:0 0 12px rgba(54,229,255,.28)}
+.subscription-page .ant-input,.subscription-page .ant-select-selection{border-color:rgba(72,185,225,.30)!important;background:rgba(4,12,27,.82)!important;color:#eaf5ff!important}
+.subscription-page .ant-input::placeholder{color:#7188a5!important}
+.subscription-page .ant-divider{border-color:rgba(94,159,205,.20)!important;color:#9bb0ca!important}
+.subscription-page .ant-popover-inner{border:1px solid rgba(54,229,255,.28)!important;background:rgba(8,17,34,.98)!important}
+.subscription-page .ant-popover-inner-content{color:#eaf5ff!important}
+@media(max-width:767px){
+ .subscription-page .amin-sub-hero{box-shadow:0 12px 30px rgba(0,0,0,.34),0 0 20px rgba(54,229,255,.08)}
+ .subscription-page .subscription-card,.subscription-page .subscription-connection-card{box-shadow:0 10px 28px rgba(0,0,0,.30)!important}
+}
+</style>
+
 {{ template "page/body_start" .}}
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' subscription-page'">
     <a-layout-content class="p-2">
