@@ -445,6 +445,64 @@
   .subscription-page .qr-box:after{animation:none!important}
 }
 
+
+    /* Customer-first readability pass: calm background, clear hierarchy and no
+       lightning/animated decoration beneath or around account cards. */
+    .subscription-page:before,.subscription-page:after{display:none!important;animation:none!important;content:none!important}
+    .subscription-page{
+      background:
+        radial-gradient(ellipse at 8% 5%,rgba(54,231,255,.12),transparent 34%),
+        radial-gradient(ellipse at 92% 14%,rgba(166,107,255,.11),transparent 32%),
+        linear-gradient(145deg,#050b17 0%,#091629 54%,#0b1020 100%)!important;
+      padding:clamp(12px,2.4vw,28px) clamp(8px,2vw,20px) 32px!important;
+      line-height:1.65;
+    }
+    .subscription-page .subscription-card{
+      border:1px solid rgba(88,207,239,.28)!important;
+      border-radius:20px!important;
+      box-shadow:0 16px 42px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035)!important;
+    }
+    .subscription-page .subscription-card>.ant-card-head{
+      min-height:58px;background:linear-gradient(100deg,#123b58,#17466b 58%,#44336f)!important;
+    }
+    .subscription-page .subscription-card>.ant-card-head .ant-card-head-title{
+      color:#fff!important;font-size:clamp(16px,2vw,20px);font-weight:800;white-space:normal;
+    }
+    .subscription-page .subscription-card>.ant-card-body{padding:clamp(14px,2.2vw,26px)!important}
+    .subscription-page .ant-descriptions{border-radius:13px;overflow:hidden}
+    .subscription-page .ant-descriptions-item-label{
+      color:#b7cbe0!important;font-weight:700!important;line-height:1.55;
+    }
+    .subscription-page .ant-descriptions-item-content{
+      color:#f1f8ff!important;font-weight:650!important;overflow-wrap:anywhere;
+    }
+    .subscription-page .ant-statistic-title,.subscription-page .ant-form-item-label>label{color:#b7cbe0!important;font-weight:700}
+    .subscription-page .subscription-connection-heading{font-size:clamp(17px,2vw,21px);line-height:1.4;margin:22px 0 14px;color:#f3f9ff!important}
+    .subscription-page .subscription-connection-card{border-color:rgba(87,204,238,.28)!important}
+    .subscription-page .connection-field{gap:12px;min-height:62px}
+    .subscription-page .connection-field-value{font-size:14px;line-height:1.55}
+    .subscription-page .connection-help{font-size:12px;line-height:1.7}
+    .subscription-page .subscription-link-box{
+      padding:17px!important;margin-top:-8px!important;font-size:12px!important;
+      line-height:1.7!important;max-height:132px;overflow:auto;overflow-wrap:anywhere;
+    }
+    .subscription-page .sub-config-btn,.subscription-page .ant-btn-primary{
+      min-height:44px;font-weight:750!important;letter-spacing:.01em;
+    }
+    .subscription-page .ant-divider{color:#c3d7eb!important;font-weight:750}
+    @media(max-width:575px){
+      .subscription-page{padding:8px 6px 24px!important}
+      .subscription-page .subscription-card{border-radius:15px!important}
+      .subscription-page .subscription-card>.ant-card-head{padding-inline:14px}
+      .subscription-page .subscription-card .ant-card-body{padding:13px!important}
+      .subscription-page .ant-descriptions-item-label,.subscription-page .ant-descriptions-item-content{padding:9px 8px!important;font-size:12px}
+      .subscription-page .connection-field{align-items:flex-start;padding:10px!important}
+      .subscription-page .connection-field-value{font-size:13px}
+      .subscription-page .subscription-link-box{font-size:11px!important;max-height:110px}
+      .subscription-page .ant-form-item{margin-bottom:12px}
+    }
+    @media(prefers-reduced-motion:reduce){.subscription-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
 </style>
 {{ template "page/head_end" .}}
 
