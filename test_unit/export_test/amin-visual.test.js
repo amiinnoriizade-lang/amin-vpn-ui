@@ -23,7 +23,7 @@ check("shared shell loads Cyberstorm styling on every panel page",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}'));
 check("subscription page keeps its layout but uses the AMIN Cyberstorm palette",
   read("web/html/settings/panel/subscription/subpage.html").includes('id="amin-subscription-cyberstorm"') &&
-  read("web/html/settings/panel/subscription/subpage.html").includes('background:linear-gradient(145deg,rgba(8,17,34,.98)') &&
+  read("web/html/settings/panel/subscription/subpage.html").includes('rgba(13,25,47,.97)') &&
   read("web/html/settings/panel/subscription/subpage.html").includes('QR codes remain on a white field'));
 check("dashboard loads the additive Cyberstorm layer from its base path",
   dashboard.includes('@import url("{{ .base_path }}assets/css/amin-cyberstorm.css");'));
