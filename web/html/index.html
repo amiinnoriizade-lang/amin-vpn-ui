@@ -36,7 +36,7 @@
 
     <!-- ===== identity ===== -->
     <article class="bo-tile bo-t-ident" aria-label='{{ i18n "pages.index.systemStatus" }}'>
-      <span class="amin-ident-guardian amin-ident-character" aria-hidden="true"><img src="/assets/img/amin-character.png" alt="" loading="eager" decoding="async"></span>
+      <span class="amin-ident-guardian amin-ident-character" aria-hidden="true"><img src="{{ .base_path }}assets/img/amin-character.png" alt="" loading="eager" decoding="async"></span>
       <div class="bo-ident-top">
         <!-- The mark is painted as a CSS mask rather than an <svg><use>, so the
              brand colour lives in components.css (where dark mode can override
@@ -207,8 +207,8 @@
       </div>
       <div class="bo-world-stage">
         <div class="bo-world-grid" aria-hidden="true"></div>
-        <img class="bo-world-image" src="/assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
-        <img class="bo-world-rack" src="/assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
+        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
+        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
         <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
         <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
       </div>
@@ -2361,7 +2361,7 @@
         // The landmark is served from this panel's own assets. VPN node
         // selection never affects this country code or image.
         this.panelLandmark = {
-          url: '/assets/img/countries/' + code + '.png',
+          url: basePath + 'assets/img/countries/' + code + '.png',
           title: titles[code] || (GeoUtil.countryName(code.toUpperCase()) + ' landmark'),
           sourceUrl: '',
           attribution: 'AMIN UI local country asset',
