@@ -158,6 +158,22 @@ check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian img/.test(neon));
 
+check("dashboard markup has four balanced semantic sections",
+  dashboard.includes('<div class="bo-bento amin-dashboard-layout" v-else>') &&
+  dashboard.split('<section class="amin-dashboard-').length - 1 === 4 &&
+  dashboard.split("</section>").length - 1 === 4);
+check("desktop hero composition places identity and map in separate real sections",
+  dashboard.includes('<section class="amin-dashboard-hero"') &&
+  neon.includes('.amin-dashboard-hero{grid-template-columns:minmax(300px,4fr) minmax(0,8fr)!important;grid-template-areas:"identity world"!important}'));
+check("mobile composition has an explicit stacked order for every dashboard region",
+  neon.includes('.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}') &&
+  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}') &&
+  neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
+  neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
+check("live metrics remain inside their semantic live section",
+  dashboard.includes('<section class="amin-dashboard-live"') &&
+  dashboard.includes("userStats.online") && dashboard.includes("ifaceRate(\'up\')") &&
+  dashboard.includes("ifaceRate(\'down\')"));
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
 if (failed.length) process.exit(1);
