@@ -187,6 +187,10 @@ check("live metrics remain inside their semantic live section",
   dashboard.includes('<section class="amin-dashboard-live"') &&
   dashboard.includes("userStats.online") && dashboard.includes("ifaceRate(\'up\')") &&
   dashboard.includes("ifaceRate(\'down\')"));
+check("narrow phones preserve the three live user counters in a compact row",
+  neon.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important") &&
+  neon.includes("font-size:9px!important;line-height:1.25!important"));
+
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
 if (failed.length) process.exit(1);
