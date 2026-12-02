@@ -357,6 +357,53 @@ body:has(#app.login-app) {
   #app.login-app .lgt-ground::after { animation:none !important; opacity:.2; }
 }
 
+
+/* === AMIN supplied hero artwork: cinematic split login composition === */
+#app.login-app .lgt-main{padding:42px 24px!important}
+#app.login-app .lgt-stage{
+  width:min(100%,1080px)!important;max-width:1080px!important;
+  min-height:min(760px,calc(100vh - 84px));
+  display:flex;align-items:center;justify-content:flex-end;
+}
+#app.login-app .lgt-stage:before{
+  content:"";position:absolute;z-index:0;left:-1.5%;top:50%;
+  width:62%;height:112%;transform:translateY(-50%);
+  background-image:linear-gradient(90deg,rgba(3,6,17,.02) 55%,rgba(3,6,17,.7) 100%),url("{{ .base_path }}assets/img/amin-hero.png");
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+  filter:drop-shadow(0 0 24px rgba(54,231,255,.32)) drop-shadow(0 0 42px rgba(166,107,255,.2));
+  animation:amin-login-hero-float 7s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+#app.login-app .lgt-card{width:min(430px,44%);flex:0 0 auto;z-index:2}
+#app.login-app .lgt-card:before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+  background:linear-gradient(135deg,rgba(54,231,255,.9),rgba(166,107,255,.18) 48%,rgba(255,85,200,.78));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+}
+#app.login-app .lgt-greet{margin-top:28px}
+#app.login-app .lgt-title{font-size:clamp(25px,3vw,34px)!important}
+#app.login-app .lgt-submit{height:48px!important;font-weight:800!important;letter-spacing:.04em}
+#app.login-app .lgt-control{min-height:50px;border-radius:13px!important}
+#app.login-app .lgt-control input{height:46px!important}
+@keyframes amin-login-hero-float{from{transform:translateY(-48%) scale(.985)}to{transform:translateY(-52%) scale(1.015)}}
+@media(max-width:760px){
+  #app.login-app .lgt-main{padding:22px 14px 34px!important}
+  #app.login-app .lgt-stage{display:block;min-height:0;width:100%!important;max-width:460px!important;margin:0 auto}
+  #app.login-app .lgt-stage:before{
+    left:50%;top:-24px;width:min(100%,390px);height:clamp(210px,64vw,290px);
+    transform:translateX(-50%);opacity:.92;
+    background-image:linear-gradient(180deg,rgba(3,6,17,.02) 45%,rgba(3,6,17,.9) 100%),url("{{ .base_path }}assets/img/amin-hero.png");
+  }
+  #app.login-app .lgt-card{position:relative;width:100%;max-width:430px;margin:clamp(150px,43vw,205px) auto 0;padding:24px 20px!important}
+}
+@media(max-width:380px){
+  #app.login-app .lgt-card{margin-top:145px;padding:20px 16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app.login-app .lgt-stage:before{animation:none!important}
+}
+
 </style>
 {{ template "page/head_end" .}}
 
