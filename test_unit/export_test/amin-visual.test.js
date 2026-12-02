@@ -103,6 +103,12 @@ check("dashboard shows an IPv6 egress address when IPv4 is unavailable",
 check("subscription usage and expiry details use two columns on desktop and one on mobile",
   /<a-descriptions bordered :column="isMobile \? 1 : 2" size="small">/.test(subscription));
 
+check("subscription uses a light readable surface with RGB accents and no lightning overlays",
+  subscription.includes("AMIN LIGHT CUSTOMER SUBSCRIPTION") &&
+  subscription.includes("subscription-page:before") &&
+  subscription.includes("content:none!important") &&
+  subscription.includes("#ffffff") &&
+  subscription.includes("linear-gradient(105deg,#20cde5,#548bff,#c05bdf)"));
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
