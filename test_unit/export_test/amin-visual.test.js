@@ -120,20 +120,11 @@ check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
   /@media\s*\(max-width:\s*680px\)/.test(neon));
 
-check("phone named grid areas are re-applied after legacy grid-row resets",
-  (() => {
-    const phoneStart = neon.lastIndexOf("@media screen and (max-width:767px)");
-    const phone = phoneStart >= 0 ? neon.slice(phoneStart, phoneStart + 5000) : "";
-    const reset = phone.includes(".bo-bento>.bo-tile{") &&
-      phone.includes("grid-area:auto!important");
-    const areas = phone.match(/grid-template-areas:\s*([\s\S]*?);/)?.[1] || "";
-    const order = ['"world"', '"users"', '"flow"', '"ident"', '"vit"', '"recent"', '"svc"', '"xray"', '"vpnui"', '"manage"'];
-    const ordered = order.every((name, i) =>
-      areas.indexOf(name) >= 0 && (i === 0 || areas.indexOf(name) > areas.indexOf(order[i - 1])));
-    const restored = ["world","users","flow","ident","vit","recent","svc","xray","vpnui","manage"]
-      .every(name => new RegExp("\\.bo-bento>\\.bo-t-" + name + "\\s*\\{\\s*grid-area:" + name + "!important").test(phone));
-    return phoneStart >= 0 && reset && ordered && restored;
-  })());
+check("phone dashboard uses explicit semantic section order and single-column cards",
+  neon.includes('.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}') &&
+  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}') &&
+  neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
+  neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
   neon.includes(".bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }"));
