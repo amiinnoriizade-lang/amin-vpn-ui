@@ -34,6 +34,7 @@
 
   <div class="bo-bento" v-else>
 
+    <section class="amin-dashboard-hero" aria-label="AMIN server identity and global network">
     <!-- ===== identity ===== -->
     <article class="bo-tile bo-t-ident" aria-label='{{ i18n "pages.index.systemStatus" }}'>
       <span class="amin-ident-guardian amin-ident-character" aria-hidden="true"><img src="{{ .base_path }}assets/img/amin-character.png" alt="" loading="eager" decoding="async"></span>
@@ -176,6 +177,9 @@
 
     
 
+    </section>
+
+    <section class="amin-dashboard-live" aria-label="Live users, traffic and system resources">
     <!-- ===== user status ===== -->
     <article class="bo-tile bo-t-users" aria-label='{{ i18n "clients" }}'>
       <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "clients" }}</h3></div>
@@ -350,6 +354,9 @@
 
     
 
+    </section>
+
+    <section class="amin-dashboard-activity" aria-label="Recent connections and VPN services">
     <!-- ===== recent connections ===== -->
     {{ if .perms.accessInbounds }}
     <article class="bo-tile bo-t-recent" aria-label="Recent connections">
@@ -398,6 +405,9 @@
 
     
 
+    </section>
+
+    <section class="amin-dashboard-operations" aria-label="VPN engine and AMIN panel controls">
     <!-- ===== Xray ===== -->
     <article class="bo-tile bo-t-xray" aria-label='{{ i18n "pages.index.xrayStatus" }}'>
       <div class="bo-tile-head">
@@ -611,6 +621,7 @@
     
   </div>
 </a-spin>
+    </section>
   <!-- Panel update confirmation. The release notes are the whole point of the
        dialog: replacing the running binary and restarting is not something to
        agree to from a one-line popconfirm. -->
