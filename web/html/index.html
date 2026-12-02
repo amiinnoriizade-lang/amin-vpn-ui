@@ -144,7 +144,7 @@
           <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
           <h3 class="bo-tile-title">Global Network Map</h3>
         </div>
-        <span class="bo-world-live"><i></i> NETWORK VISUALIZATION</span>
+        <span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLocationText">PANEL EGRESS · [[ panelLocationText ]]</template><template v-else>LOCATION PENDING</template></span>
       </div>
       <div class="bo-world-stage">
         <div class="bo-world-grid" aria-hidden="true"></div>
@@ -172,7 +172,7 @@
             </figcaption>
           </figure>
         </div>
-        <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
+        <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Egress country detected</span><span v-else><i class="bo-world-legend-cyan"></i> Awaiting verified egress location</span></div>
       </div>
     </article>
 
