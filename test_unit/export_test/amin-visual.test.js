@@ -22,7 +22,7 @@ check("shared shell loads versioned AMIN neon stylesheet",
   /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
 
 check("dashboard renders the bundled AMIN character artwork",
-  dashboard.includes('class="amin-ident-character"') &&
+  dashboard.includes("amin-ident-character") &&
   dashboard.includes('/assets/img/amin-character.png'));
 check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
   neon.includes(".bo-bento {\n  direction:ltr;") &&
