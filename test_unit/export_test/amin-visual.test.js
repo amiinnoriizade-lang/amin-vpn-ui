@@ -20,10 +20,10 @@ const check = (name, pass, detail = "") => {
 };
 
 check("dashboard loads the additive Cyberstorm layer from its base path",
-  /@import\\s+url\\("\\{\\{\\s*\\.base_path\\s*\\}\\}assets\\/css\\/amin-cyberstorm\\.css"\\);/.test(dashboard));
+  dashboard.includes('@import url("{{ .base_path }}assets/css/amin-cyberstorm.css");'));
 check("Cyberstorm styling preserves the four semantic dashboard grid definitions",
-  !/\\.amin-dashboard-(?:hero|live|activity|operations)[^{]*\\{[^}]*grid-template/.test(cyberstorm) &&
-  !cyberstorm.includes("grid-template-areas") &&
+  !cyberstorm.includes("grid-template") &&
+  !cyberstorm.includes(".amin-dashboard-") &&
   dashboard.split('<section class="amin-dashboard-').length - 1 === 4);
 check("Cyberstorm styling retains the bundled AMIN artwork",
   dashboard.includes('assets/img/amin-character.png') &&
