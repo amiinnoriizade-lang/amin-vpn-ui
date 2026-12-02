@@ -101,7 +101,7 @@ check("subscription uses a light readable surface with RGB accents and no lightn
   subscription.includes("subscription-page:before") &&
   subscription.includes("content:none!important") &&
   subscription.includes("#ffffff") &&
-  subscription.includes("linear-gradient(105deg,#20cde5,#548bff,#c05bdf)"));
+  subscription.includes("linear-gradient(105deg,#20cde5,#548bff,#c05bdf,#ff65bd)"));
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
