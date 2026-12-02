@@ -89,9 +89,32 @@ fi
 # apk archives. Point pkg-config at our static GnuTLS in /usr/local and force
 # --static so gnutls.pc emits its whole transitive static graph (nettle/gmp/…).
 cd /tmp
-wget -q "https://www.infradead.org/ocserv/download/ocserv-${OCSERV_VER}.tar.xz" \
-  || wget -q "https://ftp.infradead.org/pub/ocserv/ocserv-${OCSERV_VER}.tar.xz"
-tar xf "ocserv-${OCSERV_VER}.tar.xz"
+OCSERV_ARCHIVE="ocserv-${OCSERV_VER}.tar.xz"
+rm -f "$OCSERV_ARCHIVE"
+# The upstream mirrors occasionally reset or time out during the long bundle
+# build. Retry each HTTPS mirror explicitly; do not let one transient wget
+# failure abort the complete release build without a useful diagnostic.
+downloaded=0
+for url in \
+    "https://www.infradead.org/ocserv/download/$OCSERV_ARCHIVE" \
+    "https://ftp.infradead.org/pub/ocserv/$OCSERV_ARCHIVE"; do
+  attempt=1
+  while [ "$attempt" -le 4 ]; do
+    if wget -q -O "$OCSERV_ARCHIVE" "$url" && [ -s "$OCSERV_ARCHIVE" ]; then
+      downloaded=1
+      break 2
+    fi
+    echo "WARN: ocserv download attempt $attempt failed from $url" >&2
+    rm -f "$OCSERV_ARCHIVE"
+    attempt=$((attempt + 1))
+    sleep 3
+  done
+done
+if [ "$downloaded" -ne 1 ]; then
+  echo "FATAL: could not download $OCSERV_ARCHIVE from either official HTTPS mirror" >&2
+  exit 1
+fi
+tar xf "$OCSERV_ARCHIVE"
 cd "ocserv-${OCSERV_VER}"
 
 export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
