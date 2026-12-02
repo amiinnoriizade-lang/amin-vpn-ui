@@ -1500,3 +1500,21 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
   .bo-bento > .bo-t-recent:before{animation:none}
   .bo-recent-row{transition:none}
 }
+
+
+/* AMIN reference artwork integration: use the exact bundled assets, not remote
+   search thumbnails. The dashboard remains responsive and respects reduced motion. */
+.bo-world-stage{position:relative;isolation:isolate;overflow:hidden;min-height:250px}
+.bo-world-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:1;opacity:.94;filter:drop-shadow(0 0 16px rgba(54,231,255,.25)) drop-shadow(0 0 28px rgba(166,107,255,.18))}
+.bo-world-rack{position:absolute;right:clamp(8px,2vw,24px);bottom:8px;width:clamp(64px,12%,132px);height:auto;max-height:46%;object-fit:contain;z-index:2;filter:drop-shadow(0 0 12px rgba(54,231,255,.35));opacity:.9;pointer-events:none}
+.bo-world-grid{z-index:0}
+.bo-world-caption{z-index:3}
+.bo-country-landmark{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(54,231,255,.52)!important;border-radius:14px!important;background:linear-gradient(135deg,rgba(5,16,34,.96),rgba(22,10,42,.96));box-shadow:0 0 0 1px rgba(189,98,255,.18),0 0 22px rgba(54,231,255,.16),inset 0 0 20px rgba(166,107,255,.08)}
+.bo-country-landmark:before{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;background:conic-gradient(from 0deg,#36e7ff,#5c7cff,#bd62ff,#ff55c8,#55f2ad,#36e7ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:2;animation:amin-client-rgb-sweep 10s linear infinite}
+.bo-country-landmark img{display:block;width:100%;height:100%;min-height:90px;object-fit:cover;filter:saturate(1.12) contrast(1.04)}
+.bo-country-landmark figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 9px;background:linear-gradient(transparent,rgba(2,7,20,.94));color:#f4fbff;text-shadow:0 1px 5px #000;z-index:1}
+.bo-country-landmark figcaption span{display:block;font-weight:700;font-size:12px}
+.bo-country-landmark figcaption small{display:block;font-size:9px;opacity:.78}
+.amin-ident-character img{width:100%;height:100%;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 0 13px rgba(54,231,255,.25))}
+@media(max-width:700px){.bo-world-stage{min-height:190px}.bo-world-rack{width:68px;right:6px;bottom:5px}.bo-country-landmark{max-width:100%}.bo-country-landmark img{min-height:76px}}
+@media(prefers-reduced-motion:reduce){.bo-country-landmark:before{animation:none}}
