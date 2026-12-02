@@ -21,8 +21,9 @@ const check = (name, pass, detail = "") => {
 check("shared shell loads versioned AMIN neon stylesheet",
   /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
 
-check("dashboard renders the supplied neon guardian artwork",
-  /class="amin-ident-guardian"[\s\S]*?<img src="\/assets\/img\/amin-guardian\.webp"/.test(dashboard));
+check("dashboard renders the bundled AMIN character artwork",
+  dashboard.includes('class="amin-ident-character"') &&
+  dashboard.includes('/assets/img/amin-character.png'));
 check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
   neon.includes(".bo-bento {\n  direction:ltr;") &&
   neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
@@ -45,11 +46,10 @@ check("recent-connections labels are localized and online clients never receive 
   dashboard.includes("rawLastOnline < 10000000000") &&
   dashboard.includes("rawLastOnline * 1000"));
 
-check("dashboard contains the world map and animated route layer",
-  /class="bo-world-stage"[\s\S]*?class="bo-world-svg"/.test(dashboard) &&
-  /class="amin-world-routes"/.test(dashboard));
-check("dashboard labels illustrative routes honestly",
-  /ILLUSTRATIVE GLOBAL ROUTES/.test(dashboard));
+check("dashboard uses the bundled world map and server rack artwork",
+  dashboard.includes('class="bo-world-stage"') &&
+  dashboard.includes('class="bo-world-image" src="/assets/img/amin-world-map.png"') &&
+  dashboard.includes('class="bo-world-rack" src="/assets/img/amin-server-rack.png'));
 check("live upload and download metrics remain bound to interface rates",
   /ifaceRate\('up'\)/.test(dashboard) && /ifaceRate\('down'\)/.test(dashboard));
 check("online user metric remains connected to live stats",
@@ -65,17 +65,10 @@ check("egress country flag is derived from detected ISO country code",
 check("country name is separated from the dedicated flag tile to avoid duplicate flags",
   /panelLocationText\(\)[\s\S]*?GeoUtil\.countryName\(this\.panelLoc\.countryCode\)/.test(dashboard) &&
   !/panelLocationText\(\)[\s\S]*?GeoUtil\.label\(this\.panelLoc\.countryCode\)/.test(dashboard));
-check("country landmark lookup has two search passes and HTTPS image validation",
-  /filetype:bitmap landmark /.test(dashboard) &&
-  /filetype:bitmap .* architecture /.test(dashboard) &&
-  /imageUrl\s*=\s*String/.test(dashboard) && dashboard.includes("https:") && dashboard.includes("info.mime"));
-check("country photo exposes title, attribution and source/license",
-  /panelLandmark\.attribution/.test(dashboard) &&
-  /panelLandmark\.sourceUrl/.test(dashboard) && dashboard.includes("encodeURIComponent('File:'"));
-check("Commons search uses an English country name without a flag emoji",
-  /new Intl\.DisplayNames\(\['en'\], \{ type: 'region' \}\)/.test(dashboard) &&
-  !/const country = GeoUtil\.label\(code\)/.test(dashboard));
-
+check("country landmark uses the bundled ISO-code image directory",
+  dashboard.includes("/assets/img/countries/") &&
+  dashboard.includes("panelLandmark.url") &&
+  dashboard.includes("countryCode"));
 check("login keeps AMIN branding and username, password and 2FA controls",
   login.includes("[AMIN-UI]") && login.includes('id="lgt-user"') &&
   login.includes('id="lgt-pass"') && login.includes('id="lgt-code"'));
@@ -148,8 +141,8 @@ check("phone identity facts use full available width instead of reserving deskto
   neon.includes(".bo-t-ident .bo-spec {") &&
   neon.includes("padding:0 !important;") &&
   neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
-check("dashboard loads the supplied transparent neon guardian image asset",
-  dashboard.includes("/assets/img/amin-guardian.webp") && dashboard.includes("<img src=\"/assets/img/amin-guardian.webp\""));
+check("dashboard loads the bundled AMIN character image asset",
+  dashboard.includes("/assets/img/amin-character.png"));
 
 check("phone guardian stays beside the identity heading and does not cover specification values",
   neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
