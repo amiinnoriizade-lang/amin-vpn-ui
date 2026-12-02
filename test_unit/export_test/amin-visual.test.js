@@ -25,6 +25,12 @@ check("Cyberstorm styling preserves the four semantic dashboard grid definitions
   !cyberstorm.includes("grid-template") &&
   !cyberstorm.includes(".amin-dashboard-") &&
   dashboard.split('<section class="amin-dashboard-').length - 1 === 4);
+check("global map status is bound to the verified panel egress lookup",
+  dashboard.includes('PANEL EGRESS · [[ panelLocationText ]]') &&
+  dashboard.includes('v-if="panelLoc.found && panelLoc.countryCode"') &&
+  dashboard.includes('Awaiting verified egress location') &&
+  !dashboard.includes('NETWORK VISUALIZATION'));
+
 check("Cyberstorm styling retains the bundled AMIN artwork",
   dashboard.includes('assets/img/amin-character.png') &&
   dashboard.includes('assets/img/amin-world-map.png') &&
