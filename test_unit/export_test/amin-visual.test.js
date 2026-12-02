@@ -26,9 +26,13 @@ check("Cyberstorm styling preserves the four semantic dashboard grid definitions
   !cyberstorm.includes(".amin-dashboard-") &&
   dashboard.split('<section class="amin-dashboard-').length - 1 === 4);
 check("global map status is bound to the verified panel egress lookup",
+  dashboard.includes('v-if="panelLoc.found && panelLocationText"') &&
   dashboard.includes('PANEL EGRESS · [[ panelLocationText ]]') &&
+  dashboard.includes('v-else-if="panelLoc.checked">EGRESS LOCATION UNAVAILABLE') &&
+  dashboard.includes('CHECKING PANEL EGRESS') &&
   dashboard.includes('v-if="panelLoc.found && panelLoc.countryCode"') &&
   dashboard.includes('Awaiting verified egress location') &&
+  dashboard.includes('ILLUSTRATIVE GLOBAL ROUTES') &&
   !dashboard.includes('NETWORK VISUALIZATION'));
 
 check("Cyberstorm styling retains the bundled AMIN artwork",
