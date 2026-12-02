@@ -133,6 +133,73 @@
       </dl>
     </article>
 
+    
+
+    <!-- ===== AMIN global network map ===== -->
+    <article class="bo-tile bo-t-world" aria-label="AMIN global network map">
+      <div class="bo-tile-head bo-world-head">
+        <div>
+          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
+          <h3 class="bo-tile-title">Global Network Map</h3>
+        </div>
+        <span class="bo-world-live"><i></i> NETWORK VISUALIZATION</span>
+      </div>
+      <div class="bo-world-stage">
+        <div class="bo-world-grid" aria-hidden="true"></div>
+        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
+        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
+        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
+        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
+      </div>
+      <div class="bo-world-footer">
+        <div class="bo-world-location">
+          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
+          <span class="bo-world-location-icon">⌖</span>
+          <div class="bo-world-location-copy">
+            <small>PANEL EGRESS COUNTRY</small>
+            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
+            <strong v-else>Location unavailable</strong>
+            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
+          </div>
+          <figure class="bo-country-landmark" v-if="panelLandmark.url">
+            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
+            <figcaption>
+              <span>[[ panelLandmark.title ]]</span>
+              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
+              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
+      </div>
+    </article>
+
+    
+
+    <!-- ===== user status ===== -->
+    <article class="bo-tile bo-t-users" aria-label='{{ i18n "clients" }}'>
+      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "clients" }}</h3></div>
+      <div class="bo-people">
+        <div class="bo-person bo-person--total">
+          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
+          <span class="bo-person-val num">[[ userStats.total ]]</span>
+          <span class="bo-person-key">{{ i18n "pages.inbounds.totalUsers" }}</span>
+        </div>
+        <div class="bo-person bo-person--online">
+          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
+          <span class="bo-person-val num">[[ userStats.online ]]</span>
+          <span class="bo-person-key">{{ i18n "online" }}</span>
+        </div>
+        <div class="bo-person bo-person--depleted">
+          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
+          <span class="bo-person-val num">[[ userStats.depleted ]]</span>
+          <span class="bo-person-key">{{ i18n "depleted" }}</span>
+        </div>
+      </div>
+    </article>
+
+    
+
     <!-- ===== throughput ===== -->
     <article class="bo-tile bo-t-flow" aria-label='{{ i18n "pages.index.overallSpeed" }}'>
       <div class="bo-tile-head">
@@ -196,66 +263,7 @@
       </div>
     </article>
 
-    <!-- ===== AMIN global network map ===== -->
-    <article class="bo-tile bo-t-world" aria-label="AMIN global network map">
-      <div class="bo-tile-head bo-world-head">
-        <div>
-          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
-          <h3 class="bo-tile-title">Global Network Map</h3>
-        </div>
-        <span class="bo-world-live"><i></i> NETWORK VISUALIZATION</span>
-      </div>
-      <div class="bo-world-stage">
-        <div class="bo-world-grid" aria-hidden="true"></div>
-        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
-        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
-        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
-        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
-      </div>
-      <div class="bo-world-footer">
-        <div class="bo-world-location">
-          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
-          <span class="bo-world-location-icon">⌖</span>
-          <div class="bo-world-location-copy">
-            <small>PANEL EGRESS COUNTRY</small>
-            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
-            <strong v-else>Location unavailable</strong>
-            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
-          </div>
-          <figure class="bo-country-landmark" v-if="panelLandmark.url">
-            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
-            <figcaption>
-              <span>[[ panelLandmark.title ]]</span>
-              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
-              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
-      </div>
-    </article>
-
-    <!-- ===== user status ===== -->
-    <article class="bo-tile bo-t-users" aria-label='{{ i18n "clients" }}'>
-      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "clients" }}</h3></div>
-      <div class="bo-people">
-        <div class="bo-person bo-person--total">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.total ]]</span>
-          <span class="bo-person-key">{{ i18n "pages.inbounds.totalUsers" }}</span>
-        </div>
-        <div class="bo-person bo-person--online">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.online ]]</span>
-          <span class="bo-person-key">{{ i18n "online" }}</span>
-        </div>
-        <div class="bo-person bo-person--depleted">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.depleted ]]</span>
-          <span class="bo-person-key">{{ i18n "depleted" }}</span>
-        </div>
-      </div>
-    </article>
+    
 
     <!-- ===== vitals ===== -->
     <article class="bo-tile bo-t-vit" aria-label='{{ i18n "pages.index.systemStatus" }}'>
@@ -340,6 +348,30 @@
       </div>
     </article>
 
+    
+
+    <!-- ===== recent connections ===== -->
+    {{ if .perms.accessInbounds }}
+    <article class="bo-tile bo-t-recent" aria-label="Recent connections">
+      <div class="bo-tile-head">
+        <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
+        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
+      </div>
+      <div class="bo-recent-list" v-if="recentConnections.length">
+        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
+          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
+          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
+          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
+            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
+          </span>
+          <time class="bo-recent-time" v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
+        </div>
+      </div>
+      <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
+    </article>
+    {{ end }}
+
+
     <!-- ===== VPN services =====
          Core Settings only. The daemon states come from /panel/core/status,
          which that permission gates, and every chip navigates to the Core page,
@@ -363,6 +395,8 @@
       </div>
     </article>
     {{ end }}
+
+    
 
     <!-- ===== Xray ===== -->
     <article class="bo-tile bo-t-xray" aria-label='{{ i18n "pages.index.xrayStatus" }}'>
@@ -441,37 +475,7 @@
       </div>
     </article>
 
-    <!-- ===== manage ===== -->
-    <!-- Every button here is escalation-class: the logs name other admins'
-         inbounds, clients and IPs; config.json carries every inbound's secrets;
-         backup and restore are the whole database, users table and bcrypt hashes
-         included. It used to answer only to the super admin role for exactly that
-         reason.
-
-         The operator chose otherwise on 2026-07-31, with the consequence stated:
-         manageOverview now opens this tile, so whoever holds that bit can take the
-         panel. It is a deliberate delegation, not an oversight. The server agrees
-         (requireOverviewManage on each route), so this gate hides what the caller
-         cannot do rather than being the only thing stopping them. -->
-    {{ if .perms.manageOverview }}
-    <article class="bo-tile bo-t-manage" aria-label='{{ i18n "menu.link" }}'>
-      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "menu.link" }}</h3></div>
-      <div class="bo-btn-row bo-btn-row--compact">
-        <button type="button" class="bo-icon-btn" @click="openAllLogs()">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-file"></use></svg>{{ i18n "pages.index.logs" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openConfig">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-sliders"></use></svg>{{ i18n "pages.index.config" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openBackup">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-download"></use></svg>{{ i18n "pages.index.backup" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openRestore">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-refresh"></use></svg>{{ i18n "pages.index.restore" }}
-        </button>
-      </div>
-    </article>
-    {{ end }}
+    
 
     <!-- ===== VPN-UI panel + updater ===== -->
     <article class="bo-tile bo-t-vpnui" aria-label="AMIN-UI">
@@ -570,27 +574,41 @@
     </article>
 
 
-    <!-- ===== recent connections ===== -->
-    {{ if .perms.accessInbounds }}
-    <article class="bo-tile bo-t-recent" aria-label="Recent connections">
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
-        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
+    
+
+    <!-- ===== manage ===== -->
+    <!-- Every button here is escalation-class: the logs name other admins'
+         inbounds, clients and IPs; config.json carries every inbound's secrets;
+         backup and restore are the whole database, users table and bcrypt hashes
+         included. It used to answer only to the super admin role for exactly that
+         reason.
+
+         The operator chose otherwise on 2026-07-31, with the consequence stated:
+         manageOverview now opens this tile, so whoever holds that bit can take the
+         panel. It is a deliberate delegation, not an oversight. The server agrees
+         (requireOverviewManage on each route), so this gate hides what the caller
+         cannot do rather than being the only thing stopping them. -->
+    {{ if .perms.manageOverview }}
+    <article class="bo-tile bo-t-manage" aria-label='{{ i18n "menu.link" }}'>
+      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "menu.link" }}</h3></div>
+      <div class="bo-btn-row bo-btn-row--compact">
+        <button type="button" class="bo-icon-btn" @click="openAllLogs()">
+          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-file"></use></svg>{{ i18n "pages.index.logs" }}
+        </button>
+        <button type="button" class="bo-icon-btn" @click="openConfig">
+          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-sliders"></use></svg>{{ i18n "pages.index.config" }}
+        </button>
+        <button type="button" class="bo-icon-btn" @click="openBackup">
+          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-download"></use></svg>{{ i18n "pages.index.backup" }}
+        </button>
+        <button type="button" class="bo-icon-btn" @click="openRestore">
+          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-refresh"></use></svg>{{ i18n "pages.index.restore" }}
+        </button>
       </div>
-      <div class="bo-recent-list" v-if="recentConnections.length">
-        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
-          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
-          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
-          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
-            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
-          </span>
-          <time class="bo-recent-time" v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
-        </div>
-      </div>
-      <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
     </article>
     {{ end }}
 
+    
   </div>
 </a-spin>
   <!-- Panel update confirmation. The release notes are the whole point of the
