@@ -76,6 +76,15 @@ jobs:
 
           node test_unit/export_test/amin-visual.test.js
 
+      - name: Upload verified pull request build
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v6
+        with:
+          name: amin-ui-linux-amd64-${{ github.sha }}
+          path: vpn-ui-amd64
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Read panel version
         id: panel-version
         if: github.ref == 'refs/heads/main'
