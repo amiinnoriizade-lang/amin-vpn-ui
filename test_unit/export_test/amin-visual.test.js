@@ -122,7 +122,9 @@ check("dashboard has tablet and phone layout breakpoints",
 
 check("phone named grid areas are re-applied after legacy grid-row resets",
   (() => {
-    const phone = neon.slice(neon.lastIndexOf("@media screen and (max-width:767px)"));
+    const phoneAnchor = neon.lastIndexOf(".bo-content{min-width:0!important}");
+    const phoneStart = neon.lastIndexOf("@media screen and (max-width:767px)", phoneAnchor);
+    const phone = phoneStart >= 0 ? neon.slice(phoneStart, phoneAnchor + 2000) : "";
     const reset = phone.indexOf(".bo-bento>.bo-tile");
     const hasArea = (name) => new RegExp("\\.bo-bento>\\.bo-t-" + name + "\\s*\\{[^}]*grid-area:" + name + "!important").test(phone);
     const areas = phone.match(/grid-template-areas:\\s*([\\s\\S]*?);/)?.[1] || "";
