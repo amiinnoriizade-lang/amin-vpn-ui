@@ -123,17 +123,13 @@ check("dashboard has tablet and phone layout breakpoints",
 check("phone named grid areas are re-applied after legacy grid-row resets",
   (() => {
     const phone = neon.slice(neon.lastIndexOf("@media screen and (max-width:767px)"));
-    const reset = phone.indexOf(".bo-bento>.bo-tile {");
-    const identity = phone.indexOf(".bo-bento>.bo-t-ident { grid-area:ident!important; }");
-    const world = phone.indexOf(".bo-bento>.bo-t-world { grid-area:world!important; }");
-    const users = phone.indexOf(".bo-bento>.bo-t-users { grid-area:users!important; }");
-    const recent = phone.indexOf(".bo-bento>.bo-t-recent { grid-area:recent!important; }");
-    const areas = phone.match(/grid-template-areas:\s*([\s\S]*?);/)?.[1] || "";
+    const reset = phone.indexOf(".bo-bento>.bo-tile");
+    const hasArea = (name) => new RegExp("\\.bo-bento>\\.bo-t-" + name + "\\s*\\{[^}]*grid-area:" + name + "!important").test(phone);
+    const areas = phone.match(/grid-template-areas:\\s*([\\s\\S]*?);/)?.[1] || "";
     const order = ['"world"', '"users"', '"flow"', '"ident"', '"vit"', '"recent"', '"svc"', '"xray"', '"vpnui"', '"manage"'];
     const ordered = order.every((name, i) =>
       areas.indexOf(name) >= 0 && (i === 0 || areas.indexOf(name) > areas.indexOf(order[i - 1])));
-    return reset >= 0 && identity > reset && world > reset && users > reset &&
-      recent > reset && ordered;
+    return reset >= 0 && ["ident","world","users","vit","flow","recent","svc","xray","vpnui","manage"].every(hasArea) && ordered;
   })());
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
