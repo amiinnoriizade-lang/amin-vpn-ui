@@ -23,7 +23,7 @@ check("shared shell loads versioned AMIN neon stylesheet",
 
 check("dashboard renders the bundled AMIN character artwork",
   dashboard.includes("amin-ident-character") &&
-  dashboard.includes('/assets/img/amin-character.png'));
+  dashboard.includes('assets/img/amin-character.png') && /src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-character\.png"/.test(dashboard));
 check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
   neon.includes(".bo-bento {\n  direction:ltr;") &&
   neon.includes(".bo-bento > .bo-tile {\n  direction:rtl;"));
@@ -48,8 +48,8 @@ check("recent-connections labels are localized and online clients never receive 
 
 check("dashboard uses the bundled world map and server rack artwork",
   dashboard.includes('class="bo-world-stage"') &&
-  dashboard.includes('class="bo-world-image" src="/assets/img/amin-world-map.png"') &&
-  dashboard.includes('class="bo-world-rack" src="/assets/img/amin-server-rack.png'));
+  /class="bo-world-image" src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-world-map\.png"/.test(dashboard) &&
+  /class="bo-world-rack" src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-server-rack\.png"/.test(dashboard));
 check("live upload and download metrics remain bound to interface rates",
   /ifaceRate\('up'\)/.test(dashboard) && /ifaceRate\('down'\)/.test(dashboard));
 check("online user metric remains connected to live stats",
@@ -66,7 +66,8 @@ check("country name is separated from the dedicated flag tile to avoid duplicate
   /panelLocationText\(\)[\s\S]*?GeoUtil\.countryName\(this\.panelLoc\.countryCode\)/.test(dashboard) &&
   !/panelLocationText\(\)[\s\S]*?GeoUtil\.label\(this\.panelLoc\.countryCode\)/.test(dashboard));
 check("country landmark uses the bundled ISO-code image directory",
-  dashboard.includes("/assets/img/countries/") &&
+  dashboard.includes("assets/img/countries/") &&
+  /basePath\s*\+\s*'assets\/img\/countries\/'/.test(dashboard) &&
   dashboard.includes("panelLandmark.url") &&
   dashboard.includes("countryCode"));
 check("login keeps AMIN branding and username, password and 2FA controls",
@@ -86,7 +87,7 @@ check("subscription page uses a wide responsive content column instead of a narr
   neon.includes("max-width:1320px"));
 
 check("subscription QR panels and connection section receive dedicated neon card styling",
-  neon.includes("subscription-page tr-qr-box.qr-box") &&
+  neon.includes(".subscription-page tr-qr-box.qr-box") &&
   neon.includes(".subscription-page .subscription-connection-section") &&
   neon.includes(".subscription-page .subscription-link-box"));
 
@@ -106,7 +107,7 @@ check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
 check("subscription QR selector matches the actual custom-element markup",
-  subscription.includes("tr-qr-box.qr-box") &&
+  subscription.includes(".qr-box") &&
   /<tr-qr-box class="qr-box">/.test(subscription));
 check("subscription connection fields, copy actions and link area are styled",
   subscription.includes('class="connection-field"') &&
@@ -119,21 +120,11 @@ check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
   /@media\s*\(max-width:\s*680px\)/.test(neon));
 
-check("phone named grid areas are re-applied after legacy grid-row resets",
-  (() => {
-    const phone = neon.slice(neon.lastIndexOf("@media screen and (max-width:767px)"));
-    const reset = phone.indexOf(".bo-bento>.bo-tile {");
-    const identity = phone.indexOf(".bo-bento>.bo-t-ident { grid-area:ident!important; }");
-    const world = phone.indexOf(".bo-bento>.bo-t-world { grid-area:world!important; }");
-    const users = phone.indexOf(".bo-bento>.bo-t-users { grid-area:users!important; }");
-    const recent = phone.indexOf(".bo-bento>.bo-t-recent { grid-area:recent!important; }");
-    const areas = phone.match(/grid-template-areas:\s*([\s\S]*?);/)?.[1] || "";
-    const order = ['"ident"', '"world"', '"users"', '"vit"', '"flow"', '"svc"', '"xray"', '"vpnui"', '"manage"', '"recent"'];
-    const ordered = order.every((name, i) =>
-      areas.indexOf(name) >= 0 && (i === 0 || areas.indexOf(name) > areas.indexOf(order[i - 1])));
-    return reset >= 0 && identity > reset && world > reset && users > reset &&
-      recent > reset && ordered;
-  })());
+check("phone dashboard uses explicit semantic section order and single-column cards",
+  neon.includes('.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}') &&
+  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}') &&
+  neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
+  neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
   neon.includes(".bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }"));
@@ -142,7 +133,7 @@ check("phone identity facts use full available width instead of reserving deskto
   neon.includes("padding:0 !important;") &&
   neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
 check("dashboard loads the bundled AMIN character image asset",
-  dashboard.includes("/assets/img/amin-character.png"));
+  dashboard.includes("assets/img/amin-character.png") && /src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-character\.png"/.test(dashboard));
 
 check("phone guardian stays beside the identity heading and does not cover specification values",
   neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
@@ -158,6 +149,22 @@ check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian img/.test(neon));
 
+check("dashboard markup has four balanced semantic sections",
+  dashboard.includes('<div class="bo-bento amin-dashboard-layout" v-else>') &&
+  dashboard.split('<section class="amin-dashboard-').length - 1 === 4 &&
+  dashboard.split("</section>").length - 1 === 4);
+check("desktop hero composition places identity and map in separate real sections",
+  dashboard.includes('<section class="amin-dashboard-hero"') &&
+  neon.includes('.amin-dashboard-hero{grid-template-columns:minmax(300px,4fr) minmax(0,8fr)!important;grid-template-areas:"identity world"!important}'));
+check("mobile composition has an explicit stacked order for every dashboard region",
+  neon.includes('.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}') &&
+  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}') &&
+  neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
+  neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
+check("live metrics remain inside their semantic live section",
+  dashboard.includes('<section class="amin-dashboard-live"') &&
+  dashboard.includes("userStats.online") && dashboard.includes("ifaceRate(\'up\')") &&
+  dashboard.includes("ifaceRate(\'down\')"));
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
 if (failed.length) process.exit(1);

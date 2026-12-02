@@ -5,506 +5,161 @@
 <script src="{{ .base_path }}assets/ant-design-vue/antd.min.js"></script>
 <script src="{{ .base_path }}assets/js/util/index.js?{{ .asset_ver }}"></script>
 <script src="{{ .base_path }}assets/qrcode/qrious2.min.js?{{ .asset_ver }}"></script>
-<style>
-    .subscription-page tr-qr-box.qr-box {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        width: 220px;
-    }
 
-    .subscription-page tr-qr-box.qr-box .qr-tag {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .subscription-page tr-qr-box.qr-box .qr-bg,
-    .subscription-page tr-qr-box.qr-box .qr-bg-sub {
-        margin-inline: auto;
-    }
-
-    /* Config-file downloads. Secondary to the Android/iOS buttons (which stay the one
-       accent-filled action on the page), so these are a neutral surface with the accent
-       kept for the icon and hover. Tokens carry the theme, so there is no dark/light pair
-       to keep in sync. Labels can be long ("AmneziaWG Device 2 cdn (my-inbound)"), hence
-       wrapping and an auto height instead of ant's nowrap single line. */
-    .subscription-page .sub-config-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: var(--sp-2);
-        width: 100%;
-        max-width: 340px;
-        height: auto;
-        min-height: 40px;
-        padding: var(--sp-2) var(--sp-4);
-        white-space: normal;
-        line-height: var(--lh-tight);
-        text-align: center;
-        border-radius: var(--radius-sm);
-        background: var(--surface-2);
-        border: 1px solid var(--border);
-        color: var(--text);
-        box-shadow: none;
-        transition: background var(--dur-fast) var(--ease),
-            border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-    }
-
-    .subscription-page .sub-config-btn:hover,
-    .subscription-page .sub-config-btn:focus {
-        background: var(--surface);
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-
-    .subscription-page .sub-config-btn .anticon {
-        color: var(--accent);
-    }
-
-    .subscription-page .subscription-link-box {
-        cursor: pointer;
-        border-radius: 12px;
-        padding: 25px 20px 15px 20px;
-        margin-top: -12px;
-        word-break: break-all;
-        font-size: 13px;
-        line-height: 1.5;
-        text-align: left;
-        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-        transition: all 0.3s;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .dark.subscription-page .subscription-link-box {
-        background: rgba(0, 0, 0, 0.2);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #fff;
-    }
-
-    .dark.subscription-page .subscription-link-box:hover {
-        background: rgba(0, 0, 0, 0.3);
-        border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .light.subscription-page .subscription-link-box {
-        background: rgba(0, 0, 0, 0.03);
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        color: rgba(0, 0, 0, 0.85);
-    }
-
-    .light.subscription-page .subscription-link-box:hover {
-        background: rgba(0, 0, 0, 0.05);
-        border-color: rgba(0, 0, 0, 0.14);
-    }
-
-/* Customer-facing subscription experience */
-.subscription-page{min-height:100vh;background:radial-gradient(ellipse at 8% 4%,rgba(35,205,190,.22),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(139,92,246,.25),transparent 36%),linear-gradient(145deg,#101c35 0%,#172443 48%,#211b42 100%);padding-bottom:32px}
-.subscription-page .subscription-card{overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:rgba(255,255,255,.97);box-shadow:0 22px 65px rgba(4,12,30,.28)}
-.subscription-page .subscription-card>.ant-card-head{background:linear-gradient(110deg,#0f9f9a 0%,#3978d6 52%,#8556d8 100%);border-bottom:0}
-.subscription-page .subscription-card>.ant-card-head .ant-card-head-title,.subscription-page .subscription-card>.ant-card-head .ant-card-extra{color:#fff}
-.subscription-page .subscription-card>.ant-card-head .ant-tag{color:#164e63;background:rgba(255,255,255,.88);border:0;border-radius:20px}
-.subscription-page tr-qr-box.qr-box .qr-tag{border:0;border-radius:20px;padding:4px 14px;color:#fff;background:linear-gradient(90deg,#0eaaa0,#5578e8);font-weight:700}
-.subscription-page .subscription-connection-heading{margin:8px 0 14px;color:#172554;font-size:19px;font-weight:800}
-.subscription-page .subscription-connection-card{height:100%;overflow:hidden;border:1px solid #dbeafe;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f0fdfa 54%,#f5f3ff 100%);box-shadow:0 10px 24px rgba(36,68,120,.09)}
-.subscription-page .subscription-connection-card .ant-card-head{color:#fff;background:linear-gradient(105deg,#0f9f9a,#4776df 65%,#8b5bd6);border-bottom:0}
-.subscription-page .subscription-connection-card .ant-card-head-title{color:#fff;font-weight:800}
-.subscription-page .connection-field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:8px 0;border:1px solid #e1eaf5;border-radius:11px;background:rgba(255,255,255,.9)}
-.subscription-page .connection-field-label{display:block;margin-bottom:3px;color:#64748b;font-size:11px;font-weight:700}
-.subscription-page .connection-field-value{color:#172554;font-size:13px;font-weight:700;overflow-wrap:anywhere;user-select:text}
-.subscription-page .connection-copy{flex:0 0 auto;border:0;color:#fff;background:linear-gradient(135deg,#0d9488,#4f68df);box-shadow:0 4px 10px rgba(45,95,190,.2)}
-.subscription-page .connection-help{margin-top:12px;color:#64748b;font-size:12px;line-height:1.7}
-.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label{background:#eff6ff;color:#334155;font-weight:700}
-.subscription-page .sub-config-btn{border-radius:12px;border:0;color:#fff;background:linear-gradient(100deg,#0d9488,#3978d6);box-shadow:0 6px 16px rgba(45,95,190,.2)}
-.subscription-page .sub-config-btn .anticon{color:#fff}
-@media(max-width:575px){.subscription-page .subscription-card{border-radius:17px}.subscription-page .subscription-card .ant-card-body{padding:14px}.subscription-page .subscription-connection-heading{font-size:17px}.subscription-page .connection-field{padding:10px}}
-
-
-    /* AMIN neon subscription finish — placed after legacy page rules so
-       the customer page cannot fall back to the old white card treatment. */
-    .subscription-page {
-      color:#eaf7ff!important;
-      background:
-        radial-gradient(ellipse at 10% 12%,rgba(54,231,255,.16),transparent 34%),
-        radial-gradient(ellipse at 88% 18%,rgba(255,85,200,.11),transparent 30%),
-        radial-gradient(ellipse at 72% 88%,rgba(166,107,255,.17),transparent 36%),
-        linear-gradient(135deg,#050914 0%,#07101f 52%,#080b1b 100%)!important;
-      font-family:system-ui,-apple-system,"Vazirmatn","Segoe UI",sans-serif!important;
-    }
-    .subscription-page .subscription-card,
-    .subscription-page .subscription-connection-card {
-      color:#eaf7ff!important;
-      background:linear-gradient(145deg,rgba(13,27,48,.98),rgba(7,16,31,.98))!important;
-      border:1px solid rgba(54,231,255,.30)!important;
-      border-radius:20px!important;
-      box-shadow:0 20px 58px rgba(0,0,0,.48),0 0 26px rgba(54,231,255,.08)!important;
-      overflow:hidden;
-    }
-    .subscription-page .subscription-card>.ant-card-head,
-    .subscription-page .subscription-connection-card>.ant-card-head {
-      background:linear-gradient(105deg,rgba(8,116,145,.98),rgba(48,85,174,.98) 55%,rgba(117,64,166,.98))!important;
-      border-bottom:1px solid rgba(92,225,255,.34)!important;
-    }
-    .subscription-page .subscription-card>.ant-card-head .ant-card-head-title,
-    .subscription-page .subscription-card>.ant-card-head .ant-card-extra,
-    .subscription-page .subscription-connection-card .ant-card-head-title { color:#fff!important; }
-    .subscription-page .subscription-card>.ant-card-body,
-    .subscription-page .subscription-connection-card>.ant-card-body { color:#dcecff!important; }
-    .subscription-page .subscription-connection-heading { color:#eaf7ff!important; text-shadow:0 0 14px rgba(54,231,255,.16); }
-    .subscription-page .connection-field {
-      background:rgba(4,14,28,.78)!important; border:1px solid rgba(75,203,255,.22)!important;
-      border-radius:12px!important; color:#eaf7ff!important;
-    }
-    .subscription-page .connection-field-label { color:#91a9c5!important; }
-    .subscription-page .connection-field-value { color:#eaf7ff!important; }
-    .subscription-page .connection-help { color:#91a9c5!important; }
-    .subscription-page .subscription-link-box,
-    .dark.subscription-page .subscription-link-box,
-    .light.subscription-page .subscription-link-box {
-      background:rgba(3,12,25,.86)!important; border:1px solid rgba(54,231,255,.25)!important;
-      color:#bcefff!important; box-shadow:inset 0 0 20px rgba(54,231,255,.04)!important;
-    }
-    .subscription-page .subscription-link-box:hover { border-color:#36e7ff!important; box-shadow:0 0 20px rgba(54,231,255,.12)!important; }
-    .subscription-page .sub-config-btn,
-    .subscription-page .connection-copy {
-      color:#03111b!important; background:linear-gradient(105deg,#20cde5,#548bff 65%,#a66bff)!important;
-      border:0!important; border-radius:11px!important; box-shadow:0 0 18px rgba(54,231,255,.18)!important;
-    }
-    .subscription-page .sub-config-btn .anticon { color:#03111b!important; }
-    .subscription-page .ant-descriptions-bordered .ant-descriptions-view,
-    .subscription-page .ant-descriptions-bordered .ant-descriptions-row,
-    .subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,
-    .subscription-page .ant-descriptions-bordered .ant-descriptions-item-content {
-      border-color:rgba(75,203,255,.18)!important;
-    }
-    .subscription-page .ant-descriptions-bordered .ant-descriptions-item-label { background:#0b1b30!important;color:#9eb8d4!important; }
-    .subscription-page .ant-descriptions-bordered .ant-descriptions-item-content { background:#081528!important;color:#eaf7ff!important; }
-    .subscription-page .ant-tag { color:#a9f3ff!important;background:rgba(54,231,255,.09)!important;border-color:rgba(54,231,255,.26)!important; }
-    .subscription-page .ant-divider { border-color:rgba(75,203,255,.18)!important; }
-    @media(max-width:575px) {
-      .subscription-page { padding-inline:8px!important; }
-      .subscription-page .subscription-card { border-radius:16px!important; }
-      .subscription-page .subscription-card .ant-card-body { padding:14px!important; }
-    }
-
-
-    /* AMIN customer subscription — same living RGB lightning identity as login.
-       Keep the QR, copy, download and language/theme controls fully functional. */
-    .subscription-page {
-      position:relative;isolation:isolate;overflow:hidden;
-      color:#eaf7ff!important;
-      background:
-        radial-gradient(ellipse at 12% 8%,rgba(54,231,255,.2),transparent 32%),
-        radial-gradient(ellipse at 90% 16%,rgba(255,85,200,.17),transparent 30%),
-        radial-gradient(ellipse at 70% 92%,rgba(166,107,255,.2),transparent 34%),
-        linear-gradient(135deg,#030711 0%,#071326 48%,#10091e 100%)!important;
-    }
-    .subscription-page:before,.subscription-page:after {
-      content:"";position:fixed;z-index:-1;pointer-events:none;
-      width:clamp(150px,24vw,310px);height:76vh;opacity:.34;
-      clip-path:polygon(55% 0,43% 29%,62% 29%,27% 68%,42% 45%,22% 45%);
-      background:linear-gradient(180deg,#fff 0%,#52f0ff 18%,#438bff 48%,#a66bff 72%,#ff55c8 100%);
-      filter:drop-shadow(0 0 12px rgba(54,231,255,.9)) drop-shadow(0 0 28px rgba(166,107,255,.7));
-      animation:amin-sub-lightning 8s steps(1,end) infinite;
-    }
-    .subscription-page:before {top:-8%;left:2%;transform:rotate(-8deg)}
-    .subscription-page:after {right:2%;bottom:-10%;transform:rotate(172deg) scale(.8);animation-delay:3.1s;opacity:.26}
-    @keyframes amin-sub-lightning {
-      0%,11%,13%,58%,60%,100% {opacity:.025}
-      12%,59% {opacity:.72}
-      12.2%,59.2% {opacity:.16}
-    }
-    .subscription-page .subscription-main-col {position:relative;z-index:1}
-    .subscription-page .subscription-card,
-    .subscription-page .subscription-connection-card {
-      position:relative;
-      border:1px solid rgba(75,220,255,.38)!important;
-      background:linear-gradient(145deg,rgba(9,22,42,.97),rgba(7,12,30,.98))!important;
-      box-shadow:0 22px 65px rgba(0,0,0,.48),0 0 26px rgba(54,231,255,.11),inset 0 1px 0 rgba(255,255,255,.06)!important;
-      backdrop-filter:blur(16px);
-      transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease;
-    }
-    .subscription-page .subscription-card:hover,
-    .subscription-page .subscription-connection-card:hover {
-      border-color:rgba(255,85,200,.58)!important;
-      box-shadow:0 24px 70px rgba(0,0,0,.52),0 0 30px rgba(54,231,255,.16),0 0 20px rgba(255,85,200,.08)!important;
-    }
-    .subscription-page .subscription-card>.ant-card-head,
-    .subscription-page .subscription-connection-card>.ant-card-head {
-      background:linear-gradient(105deg,#087d9a 0%,#315fbd 48%,#8145a9 100%)!important;
-      background-size:220% 220%!important;
-      animation:amin-sub-gradient 14s ease infinite;
-      border-bottom:1px solid rgba(117,229,255,.34)!important;
-    }
-    @keyframes amin-sub-gradient {0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-    .subscription-page .ant-card-head-title,
-    .subscription-page .ant-card-extra {color:#fff!important}
-    .subscription-page .ant-card-head-title {text-shadow:0 0 12px rgba(54,231,255,.28)}
-    .subscription-page .qr-box {padding:14px 12px;border:1px solid rgba(54,231,255,.25);border-radius:18px;background:linear-gradient(145deg,rgba(7,24,44,.84),rgba(15,13,39,.84));box-shadow:0 0 22px rgba(54,231,255,.08)}
-    .subscription-page .qr-bg,.subscription-page .qr-bg-sub {box-shadow:0 0 0 5px rgba(54,231,255,.07),0 0 26px rgba(54,231,255,.2)!important;border-radius:12px}
-    .subscription-page .qr-tag {background:linear-gradient(90deg,#16b9d1,#6579f2,#b05de2)!important;color:#fff!important;box-shadow:0 0 16px rgba(54,231,255,.18)}
-    .subscription-page .subscription-link-box {border-color:rgba(54,231,255,.36)!important;box-shadow:inset 0 0 24px rgba(54,231,255,.06),0 0 16px rgba(54,231,255,.05)!important}
-    .subscription-page .connection-field {border-color:rgba(75,203,255,.26)!important;box-shadow:inset 0 0 18px rgba(54,231,255,.035)}
-    .subscription-page .sub-config-btn,.subscription-page .connection-copy {
-      background:linear-gradient(105deg,#36e7ff,#628dff 55%,#c05bdf)!important;
-      color:#04111d!important;box-shadow:0 0 18px rgba(54,231,255,.2),0 0 22px rgba(166,107,255,.1)!important;
-      transition:filter .2s ease,transform .2s ease,box-shadow .2s ease;
-    }
-    .subscription-page .sub-config-btn:hover,.subscription-page .connection-copy:hover {
-      filter:brightness(1.13);transform:translateY(-1px);
-      box-shadow:0 0 24px rgba(54,231,255,.32),0 0 25px rgba(255,85,200,.12)!important;
-    }
-    .subscription-page .ant-progress-bg {background:linear-gradient(90deg,#36e7ff,#548bff,#b56bff)!important;box-shadow:0 0 12px rgba(54,231,255,.28)}
-    .subscription-page .ant-progress-inner {background:rgba(54,231,255,.12)!important}
-    .subscription-page .ant-btn-primary {background:linear-gradient(105deg,#36e7ff,#628dff 58%,#b56bff)!important;color:#04111d!important;border:0!important;box-shadow:0 0 18px rgba(54,231,255,.2)!important}
-    .subscription-page .ant-input,.subscription-page .ant-select-selection {background:rgba(3,13,27,.92)!important;color:#eaf7ff!important;border-color:rgba(75,203,255,.3)!important}
-    .subscription-page .ant-input::placeholder {color:#789bb8!important}
-    @media(max-width:575px) {
-      .subscription-page:before {left:-18%;opacity:.18}
-      .subscription-page:after {right:-20%;opacity:.14}
-      .subscription-page .qr-box {max-width:100%;width:100%}
-      .subscription-page .subscription-card,.subscription-page .subscription-connection-card {border-radius:16px!important}
-    }
-    @media(prefers-reduced-motion:reduce) {
-      .subscription-page:before,.subscription-page:after,.subscription-page .ant-card-head {animation:none!important}
-      .subscription-page .subscription-card,.subscription-page .subscription-connection-card,.subscription-page .sub-config-btn {transition:none!important}
-    }
-
-
-/* === AMIN supplied hero artwork: subscription gets its own editorial hero === */
-.subscription-page .amin-sub-hero{
-  position:relative;display:flex;align-items:center;justify-content:flex-start;
-  width:min(100% - 32px,1160px);min-height:270px;margin:24px auto 10px;
-  overflow:hidden;border:1px solid rgba(75,220,255,.36);border-radius:26px;
-  background:
-    radial-gradient(ellipse at 18% 55%,rgba(54,231,255,.22),transparent 40%),
-    radial-gradient(ellipse at 78% 45%,rgba(255,85,200,.18),transparent 42%),
-    linear-gradient(110deg,rgba(5,15,34,.97),rgba(13,13,39,.94));
-  box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 32px rgba(54,231,255,.12),inset 0 1px 0 rgba(255,255,255,.08);
-  isolation:isolate;
-}
-.subscription-page .amin-sub-hero:after{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(3,7,18,.02) 0%,rgba(3,7,18,.12) 42%,rgba(3,7,18,.88) 100%);
-}
-.subscription-page .amin-sub-hero img{
-  position:absolute;left:2%;bottom:-12%;height:122%;width:58%;
-  object-fit:contain;object-position:left bottom;
-  filter:drop-shadow(0 0 20px rgba(54,231,255,.36)) drop-shadow(0 0 38px rgba(166,107,255,.24));
-  animation:amin-sub-hero-drift 8s ease-in-out infinite alternate;
-}
-.subscription-page .amin-sub-hero-copy{
-  position:relative;z-index:1;margin-inline-start:auto;width:48%;padding:28px 5% 28px 0;
-  text-align:right;direction:rtl;
-}
-.subscription-page .amin-sub-hero-kicker{
-  display:inline-flex;align-items:center;gap:9px;margin-bottom:12px;
-  color:#70efff;font-size:12px;font-weight:900;letter-spacing:.22em;
-  text-shadow:0 0 16px rgba(54,231,255,.55);
-}
-.subscription-page .amin-sub-hero-kicker:before{
-  content:"";width:26px;height:2px;background:linear-gradient(90deg,#36e7ff,#ff55c8);
-  box-shadow:0 0 12px rgba(54,231,255,.8)
-}
-.subscription-page .amin-sub-hero-title{
-  margin:0;color:#f5fbff;font-size:clamp(27px,4vw,48px);font-weight:950;
-  letter-spacing:.04em;line-height:1.12;
-  text-shadow:0 0 18px rgba(54,231,255,.24),0 0 34px rgba(166,107,255,.2);
-}
-.subscription-page .amin-sub-hero-caption{
-  margin-top:12px;color:#a8c6e4;font-size:14px;line-height:1.9;max-width:440px;margin-inline-start:auto;
-}
-.subscription-page .subscription-main-col{margin-top:8px}
-@keyframes amin-sub-hero-drift{from{transform:translateY(5px) scale(.99)}to{transform:translateY(-7px) scale(1.015)}}
-@media(max-width:767px){
-  .subscription-page .amin-sub-hero{
-    width:calc(100% - 16px);min-height:230px;margin:12px auto 12px;border-radius:19px;
-  }
-  .subscription-page .amin-sub-hero img{
-    left:50%;bottom:-6%;width:100%;height:100%;object-position:center bottom;opacity:.76;
-    transform:translateX(-50%);
-  }
-  .subscription-page .amin-sub-hero:after{
-    background:linear-gradient(180deg,rgba(3,7,18,.12),rgba(3,7,18,.18) 36%,rgba(3,7,18,.94) 100%);
-  }
-  .subscription-page .amin-sub-hero-copy{
-    align-self:flex-end;width:100%;padding:0 18px 17px;text-align:center;margin:0;
-  }
-  .subscription-page .amin-sub-hero-title{font-size:29px}
-  .subscription-page .amin-sub-hero-caption{font-size:12px;margin:7px auto 0;max-width:320px}
-  .subscription-page .amin-sub-hero-kicker{justify-content:center;margin-bottom:7px}
-}
-@media(prefers-reduced-motion:reduce){
-  .subscription-page .amin-sub-hero img{animation:none!important}
-}
-
-
-/* AMIN subscription refinement: keep artwork and copy in separate, readable zones. */
-.subscription-page .amin-sub-hero{
-  display:grid!important;
-  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
-  align-items:stretch!important;
-  min-height:300px!important;
-  background:linear-gradient(115deg,rgba(5,14,30,.98),rgba(9,15,36,.99) 58%,rgba(18,9,34,.99))!important;
-}
-.subscription-page .amin-sub-hero:after{display:none!important}
-.subscription-page .amin-sub-hero img{
-  position:relative!important;left:auto!important;bottom:auto!important;
-  display:block;width:100%!important;height:300px!important;max-height:300px!important;
-  object-fit:contain!important;object-position:center bottom!important;
-  padding:12px 8px 0!important;opacity:1!important;transform:none!important;
-}
-.subscription-page .amin-sub-hero-copy{
-  width:auto!important;min-width:0!important;margin:0!important;
-  align-self:stretch!important;display:flex;flex-direction:column;justify-content:center;
-  padding:28px clamp(18px,4vw,48px)!important;text-align:right!important;
-  background:linear-gradient(145deg,rgba(7,18,37,.99),rgba(12,10,34,.99))!important;
-  border-left:1px solid rgba(54,231,255,.32);
-  box-shadow:inset 1px 0 24px rgba(54,231,255,.06),-12px 0 34px rgba(0,0,0,.2);
-}
-.subscription-page .amin-sub-hero-title{font-size:clamp(25px,3.3vw,42px)!important}
-.subscription-page .amin-sub-hero-caption{max-width:100%!important}
-.subscription-page .amin-sub-hero-kicker{letter-spacing:.12em!important}
-@media(max-width:767px){
-  .subscription-page .amin-sub-hero{
-    display:flex!important;flex-direction:column!important;
-    min-height:0!important;width:calc(100% - 16px)!important;
-  }
-  .subscription-page .amin-sub-hero img{
-    position:relative!important;left:auto!important;bottom:auto!important;
-    width:100%!important;height:220px!important;max-height:220px!important;
-    object-fit:contain!important;object-position:center!important;
-    padding:10px 12px 0!important;opacity:1!important;
-  }
-  .subscription-page .amin-sub-hero-copy{
-    width:100%!important;padding:17px 18px 20px!important;
-    text-align:center!important;border-left:0!important;
-    border-top:1px solid rgba(54,231,255,.35)!important;
-    background:linear-gradient(105deg,rgba(5,18,35,.99),rgba(15,10,36,.99))!important;
-  }
-  .subscription-page .amin-sub-hero-title{font-size:27px!important}
-  .subscription-page .amin-sub-hero-caption{margin:8px auto 0!important}
-  .subscription-page .amin-sub-hero-kicker{justify-content:center!important}
-}
-/* Animated RGB frames and restrained lightning ambience around QR surfaces. */
-@keyframes amin-rgb-orbit{to{transform:rotate(360deg)}}
-@keyframes amin-qr-flash{0%,76%,80%,100%{opacity:.035}77%,79%{opacity:.34}}
-.subscription-page .qr-box{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  padding:16px 13px!important;border:1px solid rgba(54,231,255,.2)!important;
-  border-radius:18px!important;
-  background:linear-gradient(145deg,rgba(5,19,37,.96),rgba(15,10,37,.96))!important;
-  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 0 25px rgba(54,231,255,.06)!important;
-}
-.subscription-page .qr-box:before,
-.subscription-page .subscription-connection-card:before,
-.subscription-page .connection-field:before{
-  content:"";position:absolute;inset:0;padding:1.5px;border-radius:inherit;
-  background:conic-gradient(from 0deg,#36e7ff,#557cff,#bd62ff,#ff55c8,#38e6b5,#36e7ff);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  pointer-events:none;opacity:.82;animation:amin-rgb-orbit 8s linear infinite;
-}
-.subscription-page .qr-box:after{
-  content:"";position:absolute;z-index:0;inset:8px 12px;
-  clip-path:polygon(55% 0,43% 32%,62% 32%,28% 72%,43% 48%,23% 48%);
-  background:linear-gradient(180deg,#fff,#36e7ff 28%,#657cff 62%,#d45cff);
-  filter:drop-shadow(0 0 10px #36e7ff) drop-shadow(0 0 20px #a66bff);
-  opacity:.08;animation:amin-qr-flash 6.5s steps(1,end) infinite;
-  pointer-events:none;
-}
-.subscription-page .qr-box > *{position:relative;z-index:1}
-.subscription-page .qr-box .qr-tag{position:relative;z-index:2}
-.subscription-page .qr-bg,
-.subscription-page .qr-bg-sub,
-.subscription-page .qr-bg-sub-inner{
-  position:relative!important;z-index:1!important;
-  background:#fff!important;border-radius:12px!important;
-  box-shadow:0 0 0 3px rgba(54,231,255,.14),0 0 20px rgba(54,231,255,.24)!important;
-}
-.subscription-page .qr-cv{background:#fff!important;border-radius:8px!important}
-.subscription-page .subscription-connection-card{
-  isolation:isolate!important;
-}
-.subscription-page .subscription-connection-card>.ant-card-head,
-.subscription-page .subscription-connection-card>.ant-card-body{position:relative;z-index:1}
-.subscription-page .connection-field{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  background:linear-gradient(110deg,rgba(4,17,34,.98),rgba(14,12,35,.98))!important;
-  border:1px solid rgba(54,231,255,.24)!important;
-  box-shadow:inset 0 0 18px rgba(54,231,255,.045),0 0 12px rgba(54,231,255,.035)!important;
-}
-.subscription-page .connection-field>*{position:relative;z-index:1}
-.subscription-page .subscription-card{
-  border-color:rgba(54,231,255,.28)!important;
-}
-.subscription-page .subscription-card>.ant-card-body{position:relative}
-@media(prefers-reduced-motion:reduce){
-  .subscription-page .qr-box:before,
-  .subscription-page .subscription-connection-card:before,
-  .subscription-page .connection-field:before,
-  .subscription-page .qr-box:after{animation:none!important}
-}
-
-
-    /* Customer-first readability pass: calm background, clear hierarchy and no
-       lightning/animated decoration beneath or around account cards. */
-    .subscription-page:before,.subscription-page:after{display:none!important;animation:none!important;content:none!important}
-    .subscription-page{
-      background:
-        radial-gradient(ellipse at 8% 5%,rgba(54,231,255,.12),transparent 34%),
-        radial-gradient(ellipse at 92% 14%,rgba(166,107,255,.11),transparent 32%),
-        linear-gradient(145deg,#050b17 0%,#091629 54%,#0b1020 100%)!important;
-      padding:clamp(12px,2.4vw,28px) clamp(8px,2vw,20px) 32px!important;
-      line-height:1.65;
-    }
-    .subscription-page .subscription-card{
-      border:1px solid rgba(88,207,239,.28)!important;
-      border-radius:20px!important;
-      box-shadow:0 16px 42px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035)!important;
-    }
-    .subscription-page .subscription-card>.ant-card-head{
-      min-height:58px;background:linear-gradient(100deg,#123b58,#17466b 58%,#44336f)!important;
-    }
-    .subscription-page .subscription-card>.ant-card-head .ant-card-head-title{
-      color:#fff!important;font-size:clamp(16px,2vw,20px);font-weight:800;white-space:normal;
-    }
-    .subscription-page .subscription-card>.ant-card-body{padding:clamp(14px,2.2vw,26px)!important}
-    .subscription-page .ant-descriptions{border-radius:13px;overflow:hidden}
-    .subscription-page .ant-descriptions-item-label{
-      color:#b7cbe0!important;font-weight:700!important;line-height:1.55;
-    }
-    .subscription-page .ant-descriptions-item-content{
-      color:#f1f8ff!important;font-weight:650!important;overflow-wrap:anywhere;
-    }
-    .subscription-page .ant-statistic-title,.subscription-page .ant-form-item-label>label{color:#b7cbe0!important;font-weight:700}
-    .subscription-page .subscription-connection-heading{font-size:clamp(17px,2vw,21px);line-height:1.4;margin:22px 0 14px;color:#f3f9ff!important}
-    .subscription-page .subscription-connection-card{border-color:rgba(87,204,238,.28)!important}
-    .subscription-page .connection-field{gap:12px;min-height:62px}
-    .subscription-page .connection-field-value{font-size:14px;line-height:1.55}
-    .subscription-page .connection-help{font-size:12px;line-height:1.7}
-    .subscription-page .subscription-link-box{
-      padding:17px!important;margin-top:-8px!important;font-size:12px!important;
-      line-height:1.7!important;max-height:132px;overflow:auto;overflow-wrap:anywhere;
-    }
-    .subscription-page .sub-config-btn,.subscription-page .ant-btn-primary{
-      min-height:44px;font-weight:750!important;letter-spacing:.01em;
-    }
-    .subscription-page .ant-divider{color:#c3d7eb!important;font-weight:750}
-    @media(max-width:575px){
-      .subscription-page{padding:8px 6px 24px!important}
-      .subscription-page .subscription-card{border-radius:15px!important}
-      .subscription-page .subscription-card>.ant-card-head{padding-inline:14px}
-      .subscription-page .subscription-card .ant-card-body{padding:13px!important}
-      .subscription-page .ant-descriptions-item-label,.subscription-page .ant-descriptions-item-content{padding:9px 8px!important;font-size:12px}
-      .subscription-page .connection-field{align-items:flex-start;padding:10px!important}
-      .subscription-page .connection-field-value{font-size:13px}
-      .subscription-page .subscription-link-box{font-size:11px!important;max-height:110px}
-      .subscription-page .ant-form-item{margin-bottom:12px}
-    }
-    @media(prefers-reduced-motion:reduce){.subscription-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-
-</style>
 {{ template "page/head_end" .}}
+
+<style id="amin-subscription-editorial">
+/* AMIN Subscription — independent editorial theme; intentionally not neon/dark. */
+.subscription-page{
+  --sub-ink:#18283d;--sub-muted:#68798d;--sub-line:#e4eaf0;--sub-paper:#ffffff;
+  --sub-canvas:#f3f6f8;--sub-teal:#087f82;--sub-blue:#3568a8;--sub-gold:#d6a64c;
+  min-height:100vh!important;padding:0 0 42px!important;overflow-x:hidden;
+  color:var(--sub-ink)!important;
+  background:linear-gradient(180deg,#edf3f5 0,#f7f8f8 420px,#f3f5f6 100%)!important;
+  font-family:inherit;
+}
+.subscription-page *{box-sizing:border-box}
+.subscription-page .amin-sub-hero{
+  position:relative;display:flex;align-items:center;justify-content:flex-end;
+  width:min(100% - 36px,1160px);min-height:250px;margin:26px auto 26px;
+  padding:34px clamp(22px,5vw,64px);overflow:hidden;border:1px solid #dce6e9;border-radius:22px;
+  background:linear-gradient(112deg,#fdfefe 0%,#f2f7f7 48%,#e6f0f0 100%);
+  box-shadow:0 14px 40px rgba(34,58,74,.08);
+}
+.subscription-page .amin-sub-hero:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:38%;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,127,130,.08),transparent);
+}
+.subscription-page .amin-sub-hero img{
+  position:absolute;left:2%;bottom:-10%;width:48%;height:118%;object-fit:contain;object-position:left bottom;
+  filter:drop-shadow(0 12px 20px rgba(25,57,70,.12));
+}
+.subscription-page .amin-sub-hero-copy{position:relative;z-index:1;width:52%;text-align:right}
+.subscription-page .amin-sub-hero-kicker{
+  display:inline-flex;align-items:center;gap:9px;margin:0 0 12px;padding:7px 12px;border-radius:30px;
+  background:#e4f1ef;color:#087f82!important;font-size:11px;font-weight:800;letter-spacing:.13em;
+}
+.subscription-page .amin-sub-hero-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#0b9b91}
+.subscription-page .amin-sub-hero-title{
+  margin:0;color:#1b3045!important;font-size:clamp(27px,4vw,43px);font-weight:850;line-height:1.13;
+  letter-spacing:-.035em;text-shadow:none!important;
+}
+.subscription-page .amin-sub-hero-caption{max-width:440px;margin:12px 0 0;color:#68798d!important;font-size:14px;line-height:1.8}
+.subscription-page .subscription-main-col{margin:0 auto!important}
+.subscription-page .subscription-card,.subscription-page .subscription-connection-card{
+  overflow:hidden;border:1px solid #e1e8ed!important;border-radius:18px!important;
+  background:#fff!important;box-shadow:0 12px 34px rgba(28,48,66,.065)!important;
+  color:var(--sub-ink)!important;backdrop-filter:none!important;
+}
+.subscription-page .subscription-card>.ant-card-head,
+.subscription-page .subscription-connection-card>.ant-card-head{
+  min-height:62px;padding:0 24px;background:#fff!important;border-bottom:1px solid #edf0f2!important;
+}
+.subscription-page .ant-card-head-title{color:#1b3045!important;font-size:17px;font-weight:800;text-shadow:none!important}
+.subscription-page .ant-card-extra{color:#64748b!important}
+.subscription-page .subscription-card>.ant-card-body{padding:clamp(18px,3vw,30px)!important}
+.subscription-page .ant-tag{
+  border:1px solid #d8e9e6!important;border-radius:20px!important;background:#edf7f5!important;color:#087f82!important;
+}
+.subscription-page .ant-form-item{margin-bottom:20px}
+.subscription-page .qr-box{
+  display:inline-flex;flex-direction:column;align-items:center;gap:12px;width:220px;max-width:100%;
+  padding:16px;border:1px solid #e5ebef;border-radius:15px;background:#fbfcfc;
+  box-shadow:0 5px 16px rgba(30,53,70,.045);
+}
+.subscription-page .qr-tag{
+  display:inline-flex;justify-content:center;min-width:120px;padding:6px 13px;
+  border:0!important;border-radius:30px!important;background:#e8f3f1!important;color:#087f82!important;
+  font-size:11px;font-weight:800;
+}
+.subscription-page .qr-bg,.subscription-page .qr-bg-sub{
+  display:flex;align-items:center;justify-content:center;margin:0 auto;padding:10px;
+  border:1px solid #e9eef1;border-radius:12px;background:#fff!important;box-shadow:none!important;
+}
+.subscription-page .qr-bg-sub-inner{display:flex;align-items:center;justify-content:center;background:#fff}
+.subscription-page .qr-cv{display:block;max-width:100%;height:auto;background:#fff!important;border-radius:5px}
+.subscription-page .subscription-card .ant-descriptions{overflow:hidden;border-radius:12px}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-view,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-row,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{border-color:#e5ebef!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label{
+  width:34%;background:#f6f8f9!important;color:#64748b!important;font-size:12px;font-weight:750;
+}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{
+  background:#fff!important;color:#24384e!important;font-size:13px;font-weight:650;overflow-wrap:anywhere;
+}
+.subscription-page .subscription-connection-section{margin-top:24px}
+.subscription-page .subscription-connection-heading{
+  margin:8px 0 14px;color:#1b3045!important;font-size:19px;font-weight:850;text-shadow:none!important;
+}
+.subscription-page .subscription-connection-card{height:100%;border-radius:14px!important}
+.subscription-page .subscription-connection-card>.ant-card-head{min-height:52px;padding:0 17px}
+.subscription-page .subscription-connection-card .ant-card-head-title{font-size:14px}
+.subscription-page .subscription-connection-card>.ant-card-body{padding:15px!important}
+.subscription-page .connection-field{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;
+  padding:11px 12px;margin:8px 0;border:1px solid #e7edf0;border-radius:10px;background:#fafcfc;
+}
+.subscription-page .connection-field-label{display:block;margin-bottom:4px;color:#778697!important;font-size:11px;font-weight:750}
+.subscription-page .connection-field-value{display:block;color:#23394f!important;font-size:13px;font-weight:700;overflow-wrap:anywhere;user-select:text}
+.subscription-page .connection-help{margin-top:12px;color:#778697!important;font-size:12px;line-height:1.7}
+.subscription-page .connection-copy{
+  flex:0 0 auto;border:1px solid #d6e7e4!important;border-radius:9px!important;
+  background:#edf7f5!important;color:#087f82!important;box-shadow:none!important;
+}
+.subscription-page .subscription-link-box{
+  margin-top:-7px;padding:18px;border:1px solid #e2e9ed;border-radius:10px;
+  background:#f7f9fa!important;color:#34485d!important;box-shadow:none!important;
+  font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;text-align:left;overflow-wrap:anywhere;
+}
+.subscription-page .subscription-link-box:hover{border-color:#9fcac3!important;background:#f2f8f7!important}
+.subscription-page .sub-config-btn,.subscription-page .ant-btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;
+  border:1px solid #087f82!important;border-radius:9px!important;background:#087f82!important;
+  color:#fff!important;font-weight:750;box-shadow:none!important;transition:background .18s ease,border-color .18s ease;
+}
+.subscription-page .sub-config-btn:hover,.subscription-page .ant-btn-primary:hover{
+  transform:none!important;background:#066c70!important;border-color:#066c70!important;filter:none!important;
+}
+.subscription-page .ant-btn:not(.ant-btn-primary):not(.connection-copy){
+  border-color:#dce5e9!important;border-radius:9px!important;background:#fff!important;color:#40566c!important;
+}
+.subscription-page .ant-progress-inner{background:#e8eef0!important}
+.subscription-page .ant-progress-bg{background:#0b9b91!important;box-shadow:none!important}
+.subscription-page .ant-input,.subscription-page .ant-select-selection{
+  min-height:38px;border-color:#dce5e9!important;border-radius:8px!important;background:#fff!important;color:#24384e!important;
+}
+.subscription-page .ant-input::placeholder{color:#9aa7b3!important}
+.subscription-page .ant-divider{border-color:#e8edf0!important;color:#64748b!important;font-weight:750}
+.subscription-page .ant-popover-inner{border:1px solid #e1e8ed!important;border-radius:12px!important;background:#fff!important}
+.subscription-page .ant-popover-inner-content{color:#34485d!important}
+@media(max-width:767px){
+ .subscription-page{padding-bottom:24px!important}
+ .subscription-page .amin-sub-hero{width:calc(100% - 20px);min-height:215px;margin:10px auto 16px;padding:18px 16px;border-radius:15px}
+ .subscription-page .amin-sub-hero img{left:-8%;bottom:-4%;width:58%;height:94%;opacity:.9}
+ .subscription-page .amin-sub-hero-copy{width:62%;text-align:right}
+ .subscription-page .amin-sub-hero-title{font-size:clamp(23px,6.8vw,31px)}
+ .subscription-page .amin-sub-hero-caption{font-size:11px;line-height:1.65;margin-top:8px}
+ .subscription-page .amin-sub-hero-kicker{font-size:9px;margin-bottom:8px;padding:6px 9px}
+ .subscription-page .subscription-main-col{padding-inline:5px!important}
+ .subscription-page .subscription-card,.subscription-page .subscription-connection-card{border-radius:13px!important}
+ .subscription-page .subscription-card>.ant-card-head{padding-inline:14px;min-height:54px}
+ .subscription-page .subscription-card>.ant-card-body{padding:13px!important}
+ .subscription-page .qr-box{width:100%;max-width:260px;padding:13px}
+ .subscription-page .ant-descriptions-bordered .ant-descriptions-item-label{width:38%;font-size:11px;padding:9px 8px}
+ .subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{font-size:12px;padding:9px 8px}
+ .subscription-page .connection-field{align-items:flex-start;padding:10px;gap:8px}
+ .subscription-page .connection-field-value{font-size:12px}
+ .subscription-page .subscription-link-box{font-size:10px;padding:13px;max-height:130px;overflow:auto}
+ .subscription-page .sub-config-btn{width:100%;max-width:100%;white-space:normal;height:auto;min-height:42px}
+ .subscription-page .ant-form-item{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .subscription-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+
 
 {{ template "page/body_start" .}}
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' subscription-page'">

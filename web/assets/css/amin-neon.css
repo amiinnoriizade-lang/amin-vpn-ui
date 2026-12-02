@@ -1321,126 +1321,127 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 }
 
 
-/* === AMIN reference dashboard: explicit composition, no dense auto-placement ===
-   Layout is defined by semantic tile names so DOM order and RTL text direction
-   cannot shuffle the visual hierarchy. The guardian stays left, the map central,
-   live users/resources right, and operational panels form ordered rows below. */
-.bo-bento {
-  display:grid!important;
-  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+/* === AMIN dashboard: rebuilt reference composition ===
+   Hero row: character panel at the left, global map as the dominant canvas.
+   The operational summary is a separate KPI row; live activity and service
+   panels are grouped below. Desktop and phone have explicit reading orders. */
+.bo-bento{
+ display:grid!important;
+ grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ grid-template-areas:
+  "ident ident ident ident world world world world world world world world"
+  "ident ident ident ident world world world world world world world world"
+  "users users users vit vit vit flow flow flow flow flow flow"
+  "recent recent recent recent recent recent recent recent svc svc svc svc"
+  "xray xray xray xray vpnui vpnui vpnui vpnui manage manage manage manage";
+ grid-auto-flow:row!important;
+ grid-auto-rows:minmax(150px,auto)!important;
+ align-items:stretch!important;
+ gap:16px!important;
+ direction:ltr!important;
+}
+.bo-bento>.bo-tile{
+ min-width:0!important;width:auto!important;grid-row:auto!important;
+ direction:rtl!important;align-self:stretch!important;
+}
+.bo-bento>.bo-t-ident{grid-area:ident!important;min-height:500px!important}
+.bo-bento>.bo-t-world{grid-area:world!important;min-height:500px!important}
+.bo-bento>.bo-t-users{grid-area:users!important}
+.bo-bento>.bo-t-vit{grid-area:vit!important}
+.bo-bento>.bo-t-flow{grid-area:flow!important}
+.bo-bento>.bo-t-svc{grid-area:svc!important}
+.bo-bento>.bo-t-xray{grid-area:xray!important}
+.bo-bento>.bo-t-vpnui{grid-area:vpnui!important}
+.bo-bento>.bo-t-manage{grid-area:manage!important}
+.bo-bento>.bo-t-recent{grid-area:recent!important;min-width:0!important}
+.bo-t-world{display:flex!important;flex-direction:column!important;min-width:0!important}
+.bo-t-world .bo-world-stage{flex:1 1 auto!important;min-height:330px!important}
+.bo-t-world .bo-world-footer{flex:0 0 auto!important}
+.bo-t-ident{position:relative!important;overflow:hidden!important}
+.bo-t-ident .bo-spec{padding-left:clamp(128px,38%,178px)!important}
+.bo-t-ident .amin-ident-guardian{
+ position:absolute!important;z-index:0!important;left:0!important;right:auto!important;
+ bottom:0!important;width:clamp(120px,40%,180px)!important;height:86%!important;
+ display:block!important;pointer-events:none;
+}
+.bo-t-ident .amin-ident-guardian img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ object-position:left bottom!important;
+}
+.bo-t-ident .bo-ident-top,.bo-t-ident .bo-spec{position:relative;z-index:1}
+.bo-t-users .bo-people{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media screen and (min-width:768px) and (max-width:1100px){
+ .bo-bento{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
   grid-template-areas:
-    "ident ident ident world world world world world world users users users"
-    "ident ident ident world world world world world world vit vit vit"
-    "flow flow flow flow flow flow svc svc svc xray xray xray"
-    "vpnui vpnui vpnui vpnui vpnui vpnui manage manage manage manage manage manage"
-    "recent recent recent recent recent recent recent recent recent recent recent recent";
-  grid-auto-flow:row!important;
-  grid-auto-rows:minmax(150px,auto)!important;
-  align-items:stretch!important;
-  gap:16px!important;
-  direction:ltr!important;
+   "ident ident world world world world"
+   "ident ident world world world world"
+   "users users vit vit flow flow"
+   "recent recent recent recent svc svc"
+   "xray xray xray vpnui vpnui vpnui"
+   "manage manage manage manage manage manage";
+  gap:14px!important;
+ }
+ .bo-bento>.bo-t-ident{min-height:440px!important}
+ .bo-bento>.bo-t-world{min-height:440px!important}
+ .bo-t-world .bo-world-stage{min-height:280px!important}
 }
-.bo-bento>.bo-tile { min-width:0!important; width:auto!important; grid-row:auto!important; direction:rtl!important; }
-.bo-bento>.bo-t-ident { grid-area:ident!important; min-height:100%!important; }
-.bo-bento>.bo-t-world { grid-area:world!important; min-height:440px!important; }
-.bo-bento>.bo-t-users { grid-area:users!important; }
-.bo-bento>.bo-t-vit { grid-area:vit!important; }
-.bo-bento>.bo-t-flow { grid-area:flow!important; }
-.bo-bento>.bo-t-svc { grid-area:svc!important; }
-.bo-bento>.bo-t-xray { grid-area:xray!important; }
-.bo-bento>.bo-t-vpnui { grid-area:vpnui!important; }
-.bo-bento>.bo-t-manage { grid-area:manage!important; }
-.bo-bento>.bo-t-recent { grid-area:recent!important; }
-.bo-t-world { display:flex!important; flex-direction:column!important; min-width:0!important; }
-.bo-t-world .bo-world-stage { flex:1 1 auto!important; min-height:270px!important; }
-.bo-t-world .bo-world-footer { flex:0 0 auto!important; }
-
-/* Tablet: keep the identity card and live counters paired; give the map its
-   own full-width row so the world graphic is never squeezed into a narrow tile. */
-@media screen and (min-width:768px) and (max-width:1100px) {
-  .bo-bento {
-    grid-template-columns:repeat(6,minmax(0,1fr))!important;
-    grid-template-areas:
-      "ident ident ident users users users"
-      "ident ident ident vit vit vit"
-      "world world world world world world"
-      "flow flow flow flow flow flow"
-      "svc svc svc xray xray xray"
-      "vpnui vpnui vpnui manage manage manage"
-      "recent recent recent recent recent recent";
-    gap:14px!important;
-  }
-  .bo-bento>.bo-t-world { min-height:410px!important; }
+@media screen and (max-width:767px){
+ .bo-content{min-width:0!important}
+ .bo-bento{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:
+   "world"
+   "users"
+   "flow"
+   "ident"
+   "vit"
+   "recent"
+   "svc"
+   "xray"
+   "vpnui"
+   "manage";
+  grid-auto-rows:auto!important;gap:12px!important;
+  width:100%!important;max-width:100%!important;
+ }
+ .bo-bento>.bo-tile{
+  grid-column:1!important;grid-row:auto!important;grid-area:auto!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  min-height:0!important;height:auto!important;padding:14px!important;
+ }
+ .bo-bento>.bo-t-world{grid-area:world!important;min-height:0!important}
+ .bo-bento>.bo-t-users{grid-area:users!important}
+ .bo-bento>.bo-t-flow{grid-area:flow!important}
+ .bo-bento>.bo-t-ident{grid-area:ident!important;min-height:300px!important}
+ .bo-bento>.bo-t-vit{grid-area:vit!important}
+ .bo-bento>.bo-t-recent{grid-area:recent!important}
+ .bo-bento>.bo-t-svc{grid-area:svc!important}
+ .bo-bento>.bo-t-xray{grid-area:xray!important}
+ .bo-bento>.bo-t-vpnui{grid-area:vpnui!important}
+ .bo-bento>.bo-t-manage{grid-area:manage!important}
+ .bo-t-world .bo-world-stage{
+  flex:0 0 auto!important;height:clamp(230px,65vw,330px)!important;
+  min-height:0!important;
+ }
+ .bo-t-world .bo-world-image{inset:4% 2%!important;width:96%!important;height:90%!important;max-width:96%!important}
+ .bo-t-world .bo-world-rack{right:0!important;bottom:3%!important;width:25%!important;height:54%!important;max-width:28%!important}
+ .bo-t-world .bo-world-footer{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ .bo-t-world .bo-world-location{display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;width:100%!important}
+ .bo-t-world .bo-country-landmark{grid-column:1/-1!important;width:100%!important;height:126px!important;margin:8px 0 0!important}
+ .bo-t-ident .bo-spec{padding-left:104px!important;padding-right:0!important}
+ .bo-t-ident .amin-ident-guardian{left:0!important;bottom:0!important;width:96px!important;height:132px!important}
+ .bo-t-ident .bo-spec-row{grid-template-columns:18px minmax(66px,.42fr) minmax(0,1fr)!important;gap:6px!important}
+ .bo-t-users .bo-people{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
-
-/* Phone: one deliberate reading order, no spanning rows, no squeezed desktop
-   columns. Keep the existing fixed right-side icon rail and all live bindings. */
-@media screen and (max-width:767px) {
-  .bo-content { min-width:0!important; }
-  .bo-bento {
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-areas:
-      "ident"
-      "world"
-      "users"
-      "vit"
-      "flow"
-      "svc"
-      "xray"
-      "vpnui"
-      "manage"
-      "recent";
-    grid-auto-rows:auto!important;
-    gap:12px!important;
-    width:100%!important;
-    max-width:100%!important;
-  }
-  .bo-bento>.bo-tile {
-    grid-column:1!important;
-    grid-row:auto!important;
-    width:100%!important;
-    min-width:0!important;
-    max-width:100%!important;
-    min-height:0!important;
-    height:auto!important;
-    align-self:stretch!important;
-  }
-  /* Re-apply named areas after the legacy phone rule above resets grid-row.
-     Without this, CSS Grid falls back to DOM order (identity, traffic, map)
-     instead of the intentional phone order (identity, map, live counters...). */
-  .bo-bento>.bo-t-ident { grid-area:ident!important; }
-  .bo-bento>.bo-t-world { grid-area:world!important; }
-  .bo-bento>.bo-t-users { grid-area:users!important; }
-  .bo-bento>.bo-t-vit { grid-area:vit!important; }
-  .bo-bento>.bo-t-flow { grid-area:flow!important; }
-  .bo-bento>.bo-t-svc { grid-area:svc!important; }
-  .bo-bento>.bo-t-xray { grid-area:xray!important; }
-  .bo-bento>.bo-t-vpnui { grid-area:vpnui!important; }
-  .bo-bento>.bo-t-manage { grid-area:manage!important; }
-  .bo-bento>.bo-t-recent { grid-area:recent!important; }
-  .bo-bento>.bo-t-ident { min-height:280px!important; }
-  .bo-t-ident .bo-spec { padding-left:108px!important; padding-right:0!important; }
-  .amin-ident-guardian { left:4px!important; right:auto!important; bottom:6px!important; width:98px!important; height:124px!important; }
-  .bo-bento>.bo-t-world { min-height:0!important; }
-  .bo-t-world .bo-world-stage { flex:0 0 auto!important; height:clamp(210px,58vw,255px)!important; min-height:0!important; }
-  .bo-t-world .bo-world-svg { min-height:0!important; height:100%!important; }
-  .bo-t-world .bo-world-footer { display:flex!important; flex-direction:column!important; align-items:stretch!important; }
-  .bo-t-world .bo-world-location { display:grid!important; grid-template-columns:30px minmax(0,1fr)!important; width:100%!important; min-width:0!important; }
-  .bo-t-world .bo-country-landmark { grid-column:1/-1!important; display:block!important; width:100%!important; height:126px!important; margin:8px 0 0!important; }
-  .bo-t-world .bo-country-landmark img { width:100%!important; height:100%!important; object-fit:cover!important; }
-  .bo-t-world .bo-world-legend { width:100%!important; justify-content:flex-start!important; }
-  .bo-t-ident .bo-spec-row { grid-template-columns:18px minmax(66px,.42fr) minmax(0,1fr)!important; gap:6px!important; }
-  .bo-t-ident .bo-spec-key,.bo-t-ident .bo-spec-val { min-width:0!important; }
+@media screen and (max-width:390px){
+ .bo-t-ident .bo-spec{padding-left:86px!important}
+ .bo-t-ident .amin-ident-guardian{width:80px!important;height:112px!important}
+ .bo-t-ident .bo-spec-row{grid-template-columns:16px minmax(58px,.4fr) minmax(0,1fr)!important;gap:5px!important}
+ .bo-t-users .bo-people{grid-template-columns:1fr!important}
 }
-@media screen and (max-width:390px) {
-  .bo-t-ident .bo-spec { padding-left:94px!important; }
-  .amin-ident-guardian { width:86px!important; height:112px!important; }
-  .bo-t-ident .bo-spec-row { grid-template-columns:16px minmax(60px,.4fr) minmax(0,1fr)!important; gap:5px!important; }
+@media(prefers-reduced-motion:reduce){
+ .bo-tile,.amin-ident-guardian img,.bo-world-svg *{animation:none!important;transition:none!important}
 }
-@media(prefers-reduced-motion:reduce) {
-  .bo-tile,.amin-ident-guardian img,.bo-world-svg * { animation:none!important; transition:none!important; }
-}
-
 
 /* AMIN live-client panel: brighter RGB frame, richer rows, and subtle energy motion. */
 @keyframes amin-client-rgb-sweep{to{transform:rotate(360deg)}}
@@ -1566,3 +1567,95 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
  .bo-t-users .bo-person-key{font-size:10px!important}
 }
 @media(max-width:360px){.bo-t-users .bo-people{grid-template-columns:1fr}.bo-t-users .bo-person{min-height:72px;display:grid!important;grid-template-columns:24px 1fr auto;align-items:center}.bo-t-users .bo-person-key{grid-column:2}.bo-t-users .bo-person--online:after{grid-column:3;grid-row:1/3}}
+
+
+/* === AMIN reference dashboard: actual image-backed hero composition ===
+   The dashboard markup uses raster assets (not the older inline SVG map).
+   Keep every image inside the stage and preserve the original artwork ratio. */
+.bo-t-world .bo-world-stage{
+  position:relative!important;isolation:isolate!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;min-height:300px!important;
+  overflow:hidden!important;background:
+    radial-gradient(ellipse at 50% 48%,rgba(54,231,255,.17),transparent 58%),
+    radial-gradient(ellipse at 82% 22%,rgba(166,107,255,.12),transparent 38%),
+    linear-gradient(145deg,#061225 0%,#091a31 55%,#090f23 100%)!important;
+}
+.bo-t-world .bo-world-grid{z-index:0;opacity:.42}
+.bo-t-world .bo-world-image{
+  position:absolute!important;z-index:1!important;inset:2% 5% 3% 5%!important;
+  display:block!important;width:90%!important;height:95%!important;max-width:90%!important;
+  object-fit:contain!important;object-position:center!important;opacity:.98!important;
+  filter:drop-shadow(0 0 16px rgba(54,231,255,.24)) drop-shadow(0 0 32px rgba(166,107,255,.14));
+  pointer-events:none;
+}
+.bo-t-world .bo-world-rack{
+  position:absolute!important;z-index:2!important;right:2%!important;bottom:2%!important;
+  display:block!important;width:clamp(88px,17%,168px)!important;height:75%!important;
+  max-width:30%!important;object-fit:contain!important;object-position:right bottom!important;
+  filter:drop-shadow(0 0 15px rgba(54,231,255,.26));pointer-events:none;
+}
+.bo-t-world .bo-world-caption{z-index:3!important}
+.bo-t-world .bo-world-caption--left{left:14px!important;bottom:12px!important}
+.bo-t-world .bo-world-caption--right{right:14px!important;bottom:12px!important}
+.bo-t-ident{overflow:hidden!important;isolation:isolate}
+.bo-t-ident .amin-ident-guardian{
+  position:absolute!important;z-index:0!important;left:2px!important;right:auto!important;
+  bottom:0!important;width:clamp(112px,38%,174px)!important;height:86%!important;
+  display:block!important;pointer-events:none;opacity:1!important;
+}
+.bo-t-ident .amin-ident-guardian img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+  object-position:left bottom!important;
+  filter:drop-shadow(0 0 11px rgba(54,231,255,.48)) drop-shadow(0 0 22px rgba(166,107,255,.28));
+}
+.bo-t-ident .bo-ident-top,.bo-t-ident .bo-spec{position:relative;z-index:1}
+.bo-t-ident .bo-spec{padding-left:clamp(112px,38%,174px)!important}
+.bo-t-world .bo-world-footer{position:relative;z-index:2}
+@media(min-width:1101px){
+ .bo-bento{grid-template-rows:minmax(180px,auto) minmax(180px,auto) auto auto auto!important}
+ .bo-bento>.bo-t-ident{min-height:430px!important}
+ .bo-bento>.bo-t-world{min-height:430px!important}
+}
+@media(max-width:767px){
+ .bo-t-world .bo-world-stage{min-height:0!important;height:clamp(220px,64vw,300px)!important}
+ .bo-t-world .bo-world-image{inset:4% 2%!important;width:96%!important;height:90%!important;max-width:96%!important}
+ .bo-t-world .bo-world-rack{right:0!important;bottom:3%!important;width:25%!important;height:54%!important;max-width:28%!important}
+ .bo-t-ident{min-height:270px!important}
+ .bo-t-ident .amin-ident-guardian{left:0!important;bottom:0!important;width:112px!important;height:150px!important}
+ .bo-t-ident .bo-spec{padding-left:108px!important}
+}
+@media(max-width:390px){
+ .bo-t-world .bo-world-caption--right{display:none}
+ .bo-t-ident .amin-ident-guardian{width:88px!important;height:120px!important}
+ .bo-t-ident .bo-spec{padding-left:88px!important}
+}
+
+/* AMIN 3.2.37: semantic dashboard sections, not a flat card grid. */
+.bo-bento.amin-dashboard-layout{display:flex!important;flex-direction:column!important;gap:18px!important;width:100%!important;min-width:0!important}
+.amin-dashboard-hero,.amin-dashboard-live,.amin-dashboard-activity,.amin-dashboard-operations{display:grid!important;min-width:0!important;width:100%!important;align-items:stretch!important;gap:16px!important;direction:ltr!important}
+.amin-dashboard-hero{grid-template-columns:minmax(300px,4fr) minmax(0,8fr)!important;grid-template-areas:"identity world"!important}
+.amin-dashboard-hero>.bo-t-ident{grid-area:identity!important;min-width:0!important;min-height:500px!important;width:100%!important}
+.amin-dashboard-hero>.bo-t-world{grid-area:world!important;min-width:0!important;min-height:500px!important;width:100%!important}
+.amin-dashboard-live{grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,6fr)!important;grid-template-areas:"users vitals traffic"!important}
+.amin-dashboard-live>.bo-t-users{grid-area:users!important;min-width:0!important;width:100%!important}
+.amin-dashboard-live>.bo-t-vit{grid-area:vitals!important;min-width:0!important;width:100%!important}
+.amin-dashboard-live>.bo-t-flow{grid-area:traffic!important;min-width:0!important;width:100%!important}
+.amin-dashboard-activity{grid-template-columns:minmax(0,8fr) minmax(260px,4fr)!important;grid-template-areas:"recent services"!important}
+.amin-dashboard-activity>.bo-t-recent{grid-area:recent!important;min-width:0!important;width:100%!important}
+.amin-dashboard-activity>.bo-t-svc{grid-area:services!important;min-width:0!important;width:100%!important}
+.amin-dashboard-operations{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-areas:"xray panel manage"!important}
+.amin-dashboard-operations>.bo-t-xray{grid-area:xray!important;min-width:0!important;width:100%!important}
+.amin-dashboard-operations>.bo-t-vpnui{grid-area:panel!important;min-width:0!important;width:100%!important}
+.amin-dashboard-operations>.bo-t-manage{grid-area:manage!important;min-width:0!important;width:100%!important}
+.amin-dashboard-hero>.bo-tile,.amin-dashboard-live>.bo-tile,.amin-dashboard-activity>.bo-tile,.amin-dashboard-operations>.bo-tile{min-width:0!important;max-width:100%!important;margin:0!important;align-self:stretch!important;direction:rtl!important}
+.amin-dashboard-hero .bo-t-world{display:flex!important;flex-direction:column!important}
+.amin-dashboard-hero .bo-t-world .bo-world-stage{flex:1 1 auto!important;min-height:320px!important}
+.amin-dashboard-hero .bo-t-ident{position:relative!important;overflow:hidden!important}
+.amin-dashboard-hero .bo-t-ident .bo-spec{padding-left:clamp(112px,36%,168px)!important}
+.amin-dashboard-hero .bo-t-ident .amin-ident-guardian{position:absolute!important;left:0!important;right:auto!important;bottom:0!important;width:clamp(112px,37%,170px)!important;height:86%!important;display:block!important;z-index:0!important}
+.amin-dashboard-hero .bo-t-ident .amin-ident-guardian img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left bottom!important}
+.amin-dashboard-activity>.bo-t-recent{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(54,231,255,.38)!important;background:linear-gradient(145deg,rgba(5,16,34,.97),rgba(12,10,35,.97))!important;box-shadow:0 0 0 1px rgba(166,107,255,.12),0 0 26px rgba(54,231,255,.11),inset 0 0 34px rgba(166,107,255,.055)!important}
+@media screen and (min-width:768px) and (max-width:1100px){.bo-bento.amin-dashboard-layout{gap:14px!important}.amin-dashboard-hero{grid-template-columns:minmax(230px,5fr) minmax(0,7fr)!important}.amin-dashboard-hero>.bo-t-ident,.amin-dashboard-hero>.bo-t-world{min-height:440px!important}.amin-dashboard-live{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"users vitals" "traffic traffic"!important}.amin-dashboard-activity{grid-template-columns:minmax(0,7fr) minmax(220px,5fr)!important}.amin-dashboard-operations{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"xray panel" "manage manage"!important}}
+@media screen and (max-width:767px){.bo-bento.amin-dashboard-layout{gap:12px!important}.amin-dashboard-hero,.amin-dashboard-live,.amin-dashboard-activity,.amin-dashboard-operations{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}.amin-dashboard-hero{grid-template-areas:"world" "identity"!important}.amin-dashboard-live{grid-template-areas:"users" "traffic" "vitals"!important}.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}.amin-dashboard-hero>.bo-tile,.amin-dashboard-live>.bo-tile,.amin-dashboard-activity>.bo-tile,.amin-dashboard-operations>.bo-tile{grid-column:1!important;grid-row:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;padding:14px!important}.amin-dashboard-hero>.bo-t-world{min-height:0!important}.amin-dashboard-hero .bo-t-world .bo-world-stage{height:clamp(220px,64vw,300px)!important;min-height:0!important;flex:0 0 auto!important}.amin-dashboard-hero .bo-t-ident{min-height:270px!important}.amin-dashboard-hero .bo-t-ident .amin-ident-guardian{width:108px!important;height:148px!important}.amin-dashboard-hero .bo-t-ident .bo-spec{padding-left:104px!important;padding-right:0!important}.amin-dashboard-live .bo-t-users .bo-people{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media screen and (max-width:390px){.amin-dashboard-hero .bo-t-ident .amin-ident-guardian{width:86px!important;height:118px!important}.amin-dashboard-hero .bo-t-ident .bo-spec{padding-left:84px!important}.amin-dashboard-live .bo-t-users .bo-people{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.amin-dashboard-layout .bo-tile,.amin-dashboard-layout .amin-ident-guardian img{animation:none!important;transition:none!important}}
