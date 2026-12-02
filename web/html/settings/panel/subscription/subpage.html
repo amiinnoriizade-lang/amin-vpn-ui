@@ -269,12 +269,88 @@
       .subscription-page .subscription-card,.subscription-page .subscription-connection-card,.subscription-page .sub-config-btn {transition:none!important}
     }
 
+
+/* === AMIN supplied hero artwork: subscription gets its own editorial hero === */
+.subscription-page .amin-sub-hero{
+  position:relative;display:flex;align-items:center;justify-content:flex-start;
+  width:min(100% - 32px,1160px);min-height:270px;margin:24px auto 10px;
+  overflow:hidden;border:1px solid rgba(75,220,255,.36);border-radius:26px;
+  background:
+    radial-gradient(ellipse at 18% 55%,rgba(54,231,255,.22),transparent 40%),
+    radial-gradient(ellipse at 78% 45%,rgba(255,85,200,.18),transparent 42%),
+    linear-gradient(110deg,rgba(5,15,34,.97),rgba(13,13,39,.94));
+  box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 32px rgba(54,231,255,.12),inset 0 1px 0 rgba(255,255,255,.08);
+  isolation:isolate;
+}
+.subscription-page .amin-sub-hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(3,7,18,.02) 0%,rgba(3,7,18,.12) 42%,rgba(3,7,18,.88) 100%);
+}
+.subscription-page .amin-sub-hero img{
+  position:absolute;left:2%;bottom:-12%;height:122%;width:58%;
+  object-fit:contain;object-position:left bottom;
+  filter:drop-shadow(0 0 20px rgba(54,231,255,.36)) drop-shadow(0 0 38px rgba(166,107,255,.24));
+  animation:amin-sub-hero-drift 8s ease-in-out infinite alternate;
+}
+.subscription-page .amin-sub-hero-copy{
+  position:relative;z-index:1;margin-inline-start:auto;width:48%;padding:28px 5% 28px 0;
+  text-align:right;direction:rtl;
+}
+.subscription-page .amin-sub-hero-kicker{
+  display:inline-flex;align-items:center;gap:9px;margin-bottom:12px;
+  color:#70efff;font-size:12px;font-weight:900;letter-spacing:.22em;
+  text-shadow:0 0 16px rgba(54,231,255,.55);
+}
+.subscription-page .amin-sub-hero-kicker:before{
+  content:"";width:26px;height:2px;background:linear-gradient(90deg,#36e7ff,#ff55c8);
+  box-shadow:0 0 12px rgba(54,231,255,.8)
+}
+.subscription-page .amin-sub-hero-title{
+  margin:0;color:#f5fbff;font-size:clamp(27px,4vw,48px);font-weight:950;
+  letter-spacing:.04em;line-height:1.12;
+  text-shadow:0 0 18px rgba(54,231,255,.24),0 0 34px rgba(166,107,255,.2);
+}
+.subscription-page .amin-sub-hero-caption{
+  margin-top:12px;color:#a8c6e4;font-size:14px;line-height:1.9;max-width:440px;margin-inline-start:auto;
+}
+.subscription-page .subscription-main-col{margin-top:8px}
+@keyframes amin-sub-hero-drift{from{transform:translateY(5px) scale(.99)}to{transform:translateY(-7px) scale(1.015)}}
+@media(max-width:767px){
+  .subscription-page .amin-sub-hero{
+    width:calc(100% - 16px);min-height:230px;margin:12px auto 12px;border-radius:19px;
+  }
+  .subscription-page .amin-sub-hero img{
+    left:50%;bottom:-6%;width:100%;height:100%;object-position:center bottom;opacity:.76;
+    transform:translateX(-50%);
+  }
+  .subscription-page .amin-sub-hero:after{
+    background:linear-gradient(180deg,rgba(3,7,18,.12),rgba(3,7,18,.18) 36%,rgba(3,7,18,.94) 100%);
+  }
+  .subscription-page .amin-sub-hero-copy{
+    align-self:flex-end;width:100%;padding:0 18px 17px;text-align:center;margin:0;
+  }
+  .subscription-page .amin-sub-hero-title{font-size:29px}
+  .subscription-page .amin-sub-hero-caption{font-size:12px;margin:7px auto 0;max-width:320px}
+  .subscription-page .amin-sub-hero-kicker{justify-content:center;margin-bottom:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .subscription-page .amin-sub-hero img{animation:none!important}
+}
+
 </style>
 {{ template "page/head_end" .}}
 
 {{ template "page/body_start" .}}
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' subscription-page'">
     <a-layout-content class="p-2">
+        <section class="amin-sub-hero" aria-label="AMIN subscription artwork">
+            <img src="{{ .base_path }}assets/img/amin-hero.png" alt="" loading="eager" decoding="async">
+            <div class="amin-sub-hero-copy">
+                <div class="amin-sub-hero-kicker">AMIN • NEXT GENERATION</div>
+                <h1 class="amin-sub-hero-title">YOUR DIGITAL WORLD</h1>
+                <p class="amin-sub-hero-caption">One secure place for your connection, subscription and devices.</p>
+            </div>
+        </section>
         <a-row type="flex" justify="center" class="mt-2">
             <a-col class="subscription-main-col" :xs="24" :sm="24" :md="22" :lg="20" :xl="18">
                 <a-card hoverable class="subscription-card">
