@@ -405,13 +405,14 @@
   pointer-events:none;opacity:.82;animation:amin-rgb-orbit 8s linear infinite;
 }
 .subscription-page .qr-box:after{
-  content:"";position:absolute;z-index:-1;inset:8px 12px;
+  content:"";position:absolute;z-index:0;inset:8px 12px;
   clip-path:polygon(55% 0,43% 32%,62% 32%,28% 72%,43% 48%,23% 48%);
   background:linear-gradient(180deg,#fff,#36e7ff 28%,#657cff 62%,#d45cff);
   filter:drop-shadow(0 0 10px #36e7ff) drop-shadow(0 0 20px #a66bff);
   opacity:.08;animation:amin-qr-flash 6.5s steps(1,end) infinite;
   pointer-events:none;
 }
+.subscription-page .qr-box > *{position:relative;z-index:1}
 .subscription-page .qr-box .qr-tag{position:relative;z-index:2}
 .subscription-page .qr-bg,
 .subscription-page .qr-bg-sub,
