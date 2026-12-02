@@ -87,7 +87,7 @@ check("subscription page uses a wide responsive content column instead of a narr
   neon.includes("max-width:1320px"));
 
 check("subscription QR panels and connection section receive dedicated neon card styling",
-  neon.includes(".subscription-page .qr-box") &&
+  neon.includes(".subscription-page tr-qr-box.qr-box") &&
   neon.includes(".subscription-page .subscription-connection-section") &&
   neon.includes(".subscription-page .subscription-link-box"));
 
@@ -122,16 +122,17 @@ check("dashboard has tablet and phone layout breakpoints",
 
 check("phone named grid areas are re-applied after legacy grid-row resets",
   (() => {
-    const phoneAnchor = neon.lastIndexOf(".bo-content{min-width:0!important}");
-    const phoneStart = neon.lastIndexOf("@media screen and (max-width:767px)", phoneAnchor);
-    const phone = phoneStart >= 0 ? neon.slice(phoneStart, phoneAnchor + 2000) : "";
-    const reset = phone.indexOf(".bo-bento>.bo-tile");
-    const hasArea = (name) => new RegExp("\\.bo-bento>\\.bo-t-" + name + "\\s*\\{[^}]*grid-area:" + name + "!important").test(phone);
+    const phoneStart = neon.lastIndexOf("@media screen and (max-width:767px)");
+    const phone = phoneStart >= 0 ? neon.slice(phoneStart, phoneStart + 5000) : "";
+    const reset = phone.includes(".bo-bento>.bo-tile{") &&
+      phone.includes("grid-area:auto!important");
     const areas = phone.match(/grid-template-areas:\\s*([\\s\\S]*?);/)?.[1] || "";
     const order = ['"world"', '"users"', '"flow"', '"ident"', '"vit"', '"recent"', '"svc"', '"xray"', '"vpnui"', '"manage"'];
     const ordered = order.every((name, i) =>
       areas.indexOf(name) >= 0 && (i === 0 || areas.indexOf(name) > areas.indexOf(order[i - 1])));
-    return reset >= 0 && ["ident","world","users","vit","flow","recent","svc","xray","vpnui","manage"].every(hasArea) && ordered;
+    const restored = ["world","users","flow","ident","vit","recent","svc","xray","vpnui","manage"]
+      .every(name => new RegExp("\\.bo-bento>\\.bo-t-" + name + "\\s*\\{\\s*grid-area:" + name + "!important").test(phone));
+    return phoneStart >= 0 && reset && ordered && restored;
   })());
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
