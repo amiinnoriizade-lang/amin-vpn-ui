@@ -54,7 +54,7 @@ check("recent connections still refresh on a timer", dashboard.includes("setInte
 check("server location remains a country-level egress lookup, not a guessed city", dashboard.includes("GeoUtil.countryName(this.panelLoc.countryCode)") && dashboard.includes("fetchPanelLocation()"));
 check("bundled country landmark assets remain constrained to known ISO codes", dashboard.includes("localCountryAssets.includes(code)") && dashboard.includes("assets/img/countries/"));
 check("dashboard uses the dedicated shared sidebar shell", shared.includes("page/shell_start") && shared.includes("page/shell_end"));
-check("AMIN theme presets remain available", neon.includes("Cyberstorm") && neon.includes("Nebula"));
-check("Nebula theme remains scoped to shared shell and overlays", cyberstorm.includes("Nebula") || neon.includes("Nebula"));
+check("AMIN theme presets remain available", cyberstorm.includes(".bo-theme-presets") && cyberstorm.includes(".bo-theme-preset") && cyberstorm.includes(".bo-theme-swatch-cyber") && cyberstorm.includes(".bo-theme-swatch-nebula"));
+check("Nebula theme remains scoped to shared shell and overlays", cyberstorm.includes('html[data-amin-skin="nebula"]') && cyberstorm.includes('body :is(.ant-modal-wrap') && cyberstorm.includes(".bo-theme-preset"));
 check("dashboard artwork does not replace functional controls", dashboard.includes("amin-v2-action-grid") && dashboard.includes("openBackup") && dashboard.includes("openRestore"));
 console.log("AMIN visual contract: " + passed + "/" + (passed + (process.exitCode ? 1 : 0)) + " passed");
