@@ -1494,3 +1494,86 @@ body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.
   .amin-rack-stage { flex-basis:112px!important;min-height:112px!important; }
   .amin-rack-art { height:106px!important; }
 }
+
+
+/* === Reference composition correction 3.2.52 === */
+.amin-dashboard-overview{display:grid!important;grid-template-columns:minmax(260px,.78fr) minmax(0,1.42fr)!important;gap:18px!important;align-items:stretch!important}
+.amin-location-card{min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;min-height:100%!important;padding:clamp(16px,1.8vw,24px)!important}
+.amin-location-card .bo-tile-head{align-items:flex-start!important;gap:10px!important}
+.amin-location-card .bo-world-location{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:12px!important;padding:14px!important}
+.amin-location-card .bo-world-flag{grid-column:1!important;grid-row:1!important;width:48px!important;height:36px!important;flex-basis:48px!important;font-size:30px!important;border-radius:8px!important}
+.amin-location-card .bo-world-location-copy{grid-column:2!important;grid-row:1!important}
+.amin-location-card .bo-country-landmark{grid-column:1/-1!important;width:100%!important;height:clamp(145px,14vw,205px)!important;min-height:145px!important;margin:6px 0 0!important}
+.amin-location-card .bo-country-landmark img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 42%!important}
+.amin-command-card{min-width:0!important;min-height:100%!important;padding:clamp(17px,2vw,26px)!important;display:flex!important;flex-direction:column!important;gap:16px!important;background:radial-gradient(ellipse at 92% 8%,rgba(54,229,255,.13),transparent 38%),radial-gradient(ellipse at 8% 100%,rgba(168,117,255,.12),transparent 42%),linear-gradient(145deg,rgba(12,27,49,.98),rgba(5,12,26,.99))!important;border:1px solid rgba(54,229,255,.34)!important;box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.05),0 0 30px rgba(54,229,255,.07)!important}
+.amin-command-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding-bottom:13px!important;border-bottom:1px solid rgba(76,190,235,.22)!important}
+.amin-command-head .bo-tile-title{margin:3px 0 0!important;font-size:clamp(18px,1.8vw,25px)!important;font-weight:950!important}
+.amin-command-card .amin-dashboard-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;flex:1 1 auto!important}
+.amin-command-card .amin-dashboard-metrics>.amin-metric{min-width:0!important;min-height:132px!important;padding:clamp(13px,1.4vw,20px)!important;display:flex!important;align-items:center!important;gap:14px!important;border-radius:16px!important;border:1px solid rgba(87,178,224,.22)!important;background:linear-gradient(145deg,rgba(14,34,58,.94),rgba(6,15,31,.96))!important;box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(0,0,0,.16)!important}
+.amin-command-card .amin-metric-icon{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:15px!important;display:grid!important;place-items:center!important;border:1px solid rgba(93,207,255,.3)!important;background:linear-gradient(145deg,rgba(54,229,255,.18),rgba(168,117,255,.16))!important}
+.amin-command-card .amin-metric-icon .anticon{font-size:23px!important}
+.amin-command-card .amin-metric-copy{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important}
+.amin-command-card .amin-metric-label{font-size:11px!important;letter-spacing:.07em!important;color:#9bb8d5!important}
+.amin-command-card .amin-metric-value{font-size:clamp(23px,2vw,34px)!important;font-weight:950!important;line-height:1.08!important}
+.amin-command-card .amin-metric-foot{font-size:9px!important;color:#83a1bf!important;overflow-wrap:anywhere!important}
+.amin-metric--online{--metric-accent:#55f2ad}.amin-metric--users{--metric-accent:#36e7ff}.amin-metric--upload{--metric-accent:#a875ff}.amin-metric--download{--metric-accent:#ff55c8}
+.amin-command-card .amin-metric{border-top:2px solid color-mix(in srgb,var(--metric-accent) 70%,transparent)!important}
+.amin-command-card .amin-metric-icon{color:var(--metric-accent)!important;box-shadow:0 0 18px color-mix(in srgb,var(--metric-accent) 18%,transparent)!important}
+.amin-dashboard-visual{grid-template-columns:minmax(0,1.48fr) minmax(285px,.72fr)!important;gap:18px!important}
+.amin-global-map{min-height:460px!important;padding:20px!important}.amin-global-map .bo-world-stage{min-height:350px!important}.amin-global-map .bo-world-image{max-height:400px!important}
+.amin-character-rack{min-height:460px!important;padding:18px!important}.amin-guardian-stage{min-height:285px!important}
+.amin-guardian-art{display:block!important;width:100%!important;height:100%!important;max-height:300px!important;object-fit:contain!important;object-position:center bottom!important}
+.amin-rack-stage{flex-basis:142px!important;min-height:142px!important}.amin-rack-art{display:block!important;width:100%!important;height:100%!important;max-height:132px!important;object-fit:contain!important;object-position:center!important}
+.amin-location-card .bo-world-legend{margin-top:12px!important;white-space:normal!important}
+/* Sidebar selectors now match the real nested link/icon/label markup. */
+.bo-rail{width:112px!important;min-width:112px!important;max-width:112px!important;flex:0 0 112px!important;padding:12px 8px!important}
+.bo-rail-brand{min-height:112px!important;padding:5px!important}
+.bo-rail-brand-lockup{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+.bo-rail-brand-link{display:flex!important;width:100%!important;min-height:78px!important;align-items:center!important;justify-content:center!important;border-radius:15px!important}
+.bo-rail-brand .bo-rail-brand-crest{display:block!important;width:78px!important;height:78px!important;max-width:100%!important;max-height:78px!important;object-fit:contain!important}
+.bo-rail-brand-name{font-size:15px!important;font-weight:950!important;letter-spacing:.16em!important;line-height:1.1!important;color:#eafaff!important}
+.bo-rail-brand-caption{font-size:8px!important;letter-spacing:.16em!important;color:#8caac8!important}
+.bo-rail-nav{display:flex!important;flex-direction:column!important;gap:7px!important}
+.bo-rail-item{min-height:68px!important;padding:7px 4px!important;gap:5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border-radius:13px!important;text-align:center!important}
+.bo-rail-icon-wrap{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;border:1px solid rgba(79,192,235,.2)!important;border-radius:12px!important;background:linear-gradient(145deg,rgba(54,229,255,.09),rgba(168,117,255,.08))!important}
+.bo-rail-icon-wrap .anticon{display:block!important;font-size:19px!important;line-height:1!important}
+.bo-rail-label{display:block!important;max-width:100%!important;font-size:9px!important;font-weight:750!important;line-height:1.2!important;overflow-wrap:anywhere!important;text-align:center!important}
+.bo-rail-item.is-active .bo-rail-icon-wrap{border-color:rgba(54,229,255,.62)!important;background:linear-gradient(145deg,rgba(54,229,255,.22),rgba(168,117,255,.18))!important;box-shadow:0 0 16px rgba(54,229,255,.16),inset 0 0 12px rgba(54,229,255,.08)!important}
+.bo-rail-item.is-active .bo-rail-icon-wrap .anticon{color:#67efff!important;filter:drop-shadow(0 0 7px rgba(54,229,255,.75))}
+.bo-rail.bo-rail--collapsed{width:76px!important;min-width:76px!important;max-width:76px!important;flex-basis:76px!important}
+.bo-rail.bo-rail--collapsed .bo-rail-brand-name,.bo-rail.bo-rail--collapsed .bo-rail-brand-caption,.bo-rail.bo-rail--collapsed .bo-rail-label{display:none!important}
+.bo-rail.bo-rail--collapsed .bo-rail-brand-link{min-height:64px!important}
+.bo-rail.bo-rail--collapsed .bo-rail-brand .bo-rail-brand-crest{width:62px!important;height:62px!important;max-height:62px!important}
+.bo-rail.bo-rail--collapsed .bo-rail-item{min-height:54px!important}
+@media(max-width:1100px) and (min-width:761px){
+ .amin-dashboard-overview{grid-template-columns:minmax(230px,.78fr) minmax(0,1.22fr)!important;gap:12px!important}
+ .amin-command-card .amin-dashboard-metrics>.amin-metric{min-height:112px!important;padding:11px!important;gap:9px!important}
+ .amin-command-card .amin-metric-icon{width:40px!important;height:40px!important;flex-basis:40px!important}
+ .amin-dashboard-visual{grid-template-columns:minmax(0,1.3fr) minmax(230px,.8fr)!important;gap:12px!important}
+ .amin-global-map,.amin-character-rack{min-height:380px!important}.amin-global-map .bo-world-stage{min-height:290px!important}.amin-guardian-stage{min-height:220px!important}
+}
+@media(max-width:760px){
+ .amin-dashboard-overview{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .amin-location-card{min-height:unset!important}.amin-command-card{min-height:unset!important;padding:14px!important;gap:12px!important}
+ .amin-command-card .amin-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .amin-command-card .amin-dashboard-metrics>.amin-metric{min-height:105px!important;padding:10px!important;gap:8px!important}
+ .amin-command-card .amin-metric-icon{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:10px!important}
+ .amin-command-card .amin-metric-icon .anticon{font-size:17px!important}.amin-command-card .amin-metric-label{font-size:9px!important}
+ .amin-command-card .amin-metric-value{font-size:clamp(18px,5vw,25px)!important}.amin-command-card .amin-metric-foot{font-size:7px!important}
+ .amin-dashboard-visual{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .amin-global-map{min-height:320px!important;padding:13px!important}.amin-global-map .bo-world-stage{min-height:245px!important}
+ .amin-character-rack{min-height:380px!important;padding:13px!important}.amin-guardian-stage{min-height:235px!important}
+ .amin-rack-stage{flex-basis:112px!important;min-height:112px!important}
+ .bo-rail,.bo-rail.bo-rail--collapsed{width:70px!important;min-width:70px!important;max-width:70px!important;flex-basis:70px!important;padding:6px 4px!important}
+ .bo-rail-brand{min-height:78px!important}.bo-rail-brand-link{min-height:62px!important}
+ .bo-rail-brand .bo-rail-brand-crest{width:58px!important;height:58px!important;max-height:58px!important}
+ .bo-rail-brand-name{font-size:11px!important}.bo-rail-brand-caption{font-size:6px!important}
+ .bo-rail-item{min-height:51px!important;padding:4px 2px!important;gap:3px!important}
+ .bo-rail-icon-wrap{width:31px!important;height:31px!important;flex-basis:31px!important;border-radius:9px!important}
+ .bo-rail-icon-wrap .anticon{font-size:16px!important}.bo-rail-label{font-size:7px!important}
+}
+@media(max-width:420px){
+ .bo-rail,.bo-rail.bo-rail--collapsed{width:62px!important;min-width:62px!important;max-width:62px!important;flex-basis:62px!important}
+ .bo-rail-brand .bo-rail-brand-crest{width:52px!important;height:52px!important;max-height:52px!important}
+ .bo-rail-label{font-size:6.5px!important}.amin-command-card .amin-dashboard-metrics>.amin-metric{min-height:98px!important;padding:8px!important}
+}
