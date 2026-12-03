@@ -213,10 +213,10 @@ check("reference dashboard places verified server location beside four real live
   dashboard.includes('class="amin-dashboard-overview"') &&
   dashboard.includes('class="amin-location-card"') &&
   dashboard.includes('class="amin-dashboard-metrics"') &&
-  dashboard.includes('class="amin-metric amin-metric--online"') &&
-  dashboard.includes('class="amin-metric amin-metric--users"') &&
-  dashboard.includes('class="amin-metric amin-metric--upload"') &&
-  dashboard.includes('class="amin-metric amin-metric--download"') &&
+  dashboard.includes('class="bo-tile amin-metric amin-metric--online"') &&
+  dashboard.includes('class="bo-tile amin-metric amin-metric--users"') &&
+  dashboard.includes('class="bo-tile amin-metric amin-metric--upload"') &&
+  dashboard.includes('class="bo-tile amin-metric amin-metric--download"') &&
   dashboard.includes('panelLandmark.url') && dashboard.includes('countryFlag(panelLoc.countryCode)') &&
   dashboard.includes('userStats.online') && dashboard.includes('userStats.total') &&
   dashboard.includes('userStats.depleted') && dashboard.includes("ifaceRate('up')") &&
