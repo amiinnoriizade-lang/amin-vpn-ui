@@ -14,11 +14,14 @@ const neon = read("web/assets/css/amin-neon.css");
 const cyberstorm = read("web/assets/css/amin-cyberstorm.css");
 const login = read("web/html/login.html");
 const subscription = read("web/html/settings/panel/subscription/subpage.html");
+const version = read("config/version").trim();
 const checks = [];
 const check = (name, pass, detail = "") => {
   checks.push({ name, pass: !!pass, detail });
   console.log("  [" + (pass ? "PASS" : "FAIL") + "] " + name + (detail ? " — " + detail : ""));
 };
+
+check("command-center dashboard rebuild is versioned as 3.2.51", version === "3.2.51");
 
 check("shared shell loads Cyberstorm styling on every panel page",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}'));
