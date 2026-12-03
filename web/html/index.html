@@ -35,7 +35,7 @@
   <div class="bo-bento amin-dashboard-layout" v-else>
 
     <!-- Live KPI strip: every value is bound to the existing panel model. -->
-    <section class="amin-dashboard-metrics" aria-label="Live panel statistics">
+    <div class="amin-dashboard-metrics" aria-label="Live panel statistics">
       <article class="bo-tile amin-metric amin-metric--online">
         <span class="amin-metric-icon"><svg class="bo-icon bo-icon-24" aria-hidden="true"><use href="#bo-i-user"></use></svg></span>
         <div class="amin-metric-copy"><span class="amin-metric-label">{{ i18n "online" }}</span><strong class="amin-metric-value num">[[ userStats.online ]]</strong><span class="amin-metric-foot">{{ i18n "clients" }}</span></div>
@@ -52,7 +52,7 @@
         <span class="amin-metric-icon"><svg class="bo-icon bo-icon-24" aria-hidden="true"><use href="#bo-i-arrow-down"></use></svg></span>
         <div class="amin-metric-copy"><span class="amin-metric-label">{{ i18n "pages.index.download" }}</span><strong class="amin-metric-value num">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<small>/s</small></strong><span class="amin-metric-foot">{{ i18n "pages.index.received" }} · [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span></div>
       </article>
-    </section>
+    </div>
 
 
     <section class="amin-dashboard-hero" aria-label="AMIN server identity and global network">
