@@ -8,6 +8,7 @@ const path = require("path");
 const root = path.resolve(__dirname, "..", "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const dashboard = read("web/html/index.html");
+const sidebar = read("web/html/component/aSidebar.html");
 const sharedHead = read("web/html/common/page.html");
 const neon = read("web/assets/css/amin-neon.css");
 const cyberstorm = read("web/assets/css/amin-cyberstorm.css");
@@ -201,6 +202,25 @@ check("live metrics remain inside their semantic live section",
 check("narrow phones preserve the three live user counters in a compact row",
   neon.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important") &&
   neon.includes("font-size:9px!important;line-height:1.25!important"));
+
+check("sidebar displays the dedicated crowned AMIN brand artwork",
+  sidebar.includes('class="bo-rail-brand-crest"') &&
+  sidebar.includes('assets/img/amin-brand-crown-logo-dedicated.png') &&
+  neon.includes(".bo-rail-brand .bo-rail-brand-crest"));
+check("dashboard identity includes the AMIN crown mark beside the server identity",
+  dashboard.includes('class="amin-ident-brand-mark"') &&
+  dashboard.includes('assets/img/amin-brand-crown-logo.png') &&
+  neon.includes(".amin-ident-brand-mark"));
+check("Xray operations tile includes the bundled security shield artwork",
+  dashboard.includes('class="amin-tile-art amin-tile-art--shield"') &&
+  dashboard.includes('assets/img/amin-security-shield.png') &&
+  neon.includes(".amin-tile-art--shield"));
+check("AMIN-UI operations tile includes the dashboard widgets artwork",
+  dashboard.includes('class="amin-tile-art amin-tile-art--widgets"') &&
+  dashboard.includes('assets/img/amin-dashboard-widgets.png') &&
+  neon.includes(".amin-tile-art--widgets"));
+check("decorative artwork does not intercept dashboard controls",
+  neon.includes(".amin-tile-art {") && neon.includes("pointer-events:none;"));
 
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
