@@ -67,6 +67,8 @@
         <span class="bo-ident-logo bo-distro" :class="'bo-distro--' + distroKey"
           :style="{ maskImage: distroMask, WebkitMaskImage: distroMask }"
           role="img" :aria-label="status.osName || 'Linux'"></span>
+        <img class="amin-ident-brand-mark" src="{{ .base_path }}assets/img/amin-brand-crown-logo.png"
+          alt="AMIN" loading="eager" decoding="async">
         <div class="bo-ident-name">
           <div class="bo-ident-nameline">
             <p class="bo-ident-os">[[ serverLabel ]]</p>
@@ -409,6 +411,8 @@
     <section class="amin-dashboard-operations" aria-label="VPN engine and AMIN panel controls">
     <!-- ===== Xray ===== -->
     <article class="bo-tile bo-t-xray" aria-label='{{ i18n "pages.index.xrayStatus" }}'>
+      <img class="amin-tile-art amin-tile-art--shield" src="{{ .base_path }}assets/img/amin-security-shield.png"
+        alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="bo-tile-head">
         <h3 class="bo-tile-title">{{ i18n "pages.index.xrayStatus" }}</h3>
         <a-popover v-if="status.xray.state == 'error'" :overlay-class-name="themeSwitcher.currentTheme">
@@ -488,6 +492,8 @@
 
     <!-- ===== VPN-UI panel + updater ===== -->
     <article class="bo-tile bo-t-vpnui" aria-label="AMIN-UI">
+      <img class="amin-tile-art amin-tile-art--widgets" src="{{ .base_path }}assets/img/amin-dashboard-widgets.png"
+        alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="bo-tile-head">
         <h3 class="bo-tile-title">AMIN-UI</h3>
         <button type="button" class="bo-icon-btn bo-icon-btn--accent"
