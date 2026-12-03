@@ -410,7 +410,7 @@ const app = new Vue({
   async setEnabled(n,v){const r=await HttpUtil.post('/panel/api/nodes/setEnable/'+n.id,{enable:v});if(r&&r.success){n.enable=v;this.$message.success(v?'نود فعال شد':'نود غیرفعال شد');}else await this.loadNodes();},
   removeNode(n){this.$confirm({title:'حذف نود',content:'نود «'+n.name+'» حذف شود؟',okText:'حذف',cancelText:'انصراف',class:themeSwitcher.currentTheme,onOk:async()=>{const r=await HttpUtil.post('/panel/api/nodes/del/'+n.id);if(r&&r.success){this.$message.success('نود حذف شد');await this.loadNodes();}}});}
  },
- mounted(){this.loadNodes();}
+ mounted(){this.loadNodes();if(window.wsClient){window.wsClient.on('nodes',()=>this.loadNodes());}}
 });
 </script>
 {{ template "page/body_end" . }}
