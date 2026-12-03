@@ -210,6 +210,26 @@ check("sidebar displays the dedicated crowned AMIN brand artwork",
   sidebar.includes('class="bo-rail-brand-crest"') &&
   sidebar.includes('assets/img/amin-brand-crown-logo-dedicated.png') &&
   neon.includes(".bo-rail-brand .bo-rail-brand-crest"));
+
+check("server specifications are moved out of the identity card into a dedicated dashboard region",
+  !dashboard.slice(dashboard.indexOf('<article class="bo-tile bo-t-ident"'), dashboard.indexOf('</article>', dashboard.indexOf('<article class="bo-tile bo-t-ident"'))).includes('<dl class="bo-spec">') &&
+  dashboard.includes('<article class="bo-tile amin-server-specs"') &&
+  dashboard.includes('class="amin-server-specs-head"') &&
+  dashboard.includes('<dl class="bo-spec">') &&
+  cyberstorm.includes(".amin-server-specs .bo-spec-row"));
+check("server profile uses responsive multi-column specification cards",
+  cyberstorm.includes(".amin-server-specs .bo-spec {") &&
+  cyberstorm.includes("grid-template-columns:repeat(4,minmax(0,1fr))") &&
+  cyberstorm.includes("@media screen and (max-width:767px)") &&
+  cyberstorm.includes(".amin-server-specs .bo-spec { grid-template-columns:repeat(2,minmax(0,1fr))"));
+check("sidebar brand includes a readable AMIN wordmark and cyber panel caption",
+  sidebar.includes('class="bo-rail-brand-name">AMIN</span>') &&
+  sidebar.includes('class="bo-rail-brand-caption">CYBER PANEL</span>') &&
+  cyberstorm.includes(".bo-shell .bo-rail-brand-name") &&
+  cyberstorm.includes(".bo-shell .bo-rail-brand-caption"));
+check("mobile sidebar receives a wider branded rail with a matching content offset",
+  cyberstorm.includes("width:84px!important;min-width:84px!important") &&
+  cyberstorm.includes("margin-inline-end:84px!important"));
 check("dashboard identity includes the AMIN crown mark beside the server identity",
   dashboard.includes('class="amin-ident-brand-mark"') &&
   dashboard.includes('assets/img/amin-brand-crown-logo.png') &&
