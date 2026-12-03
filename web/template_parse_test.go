@@ -78,7 +78,7 @@ func TestEditedTemplatesParse(t *testing.T) {
 }
 
 // TestSidebarBrandingResolvesBasePath renders the sidebar component with data and
-// asserts that the AMIN-UI wordmark and its panel link are rendered with base_path.
+// asserts that the branded crest and its panel link are rendered with base_path.
 func TestSidebarBrandingResolvesBasePath(t *testing.T) {
 	funcMap := template.FuncMap{
 		"i18n": func(key string, args ...string) (string, error) { return "", nil },
@@ -102,8 +102,14 @@ func TestSidebarBrandingResolvesBasePath(t *testing.T) {
 	if !strings.Contains(out, `href="/test/panel/"`) {
 		t.Errorf("sidebar brand link not resolved with base_path; output:\n%s", out)
 	}
-	if !strings.Contains(out, "[AMIN-UI]") {
-		t.Errorf("AMIN-UI wordmark missing from sidebar; output:\n%s", out)
+	if !strings.Contains(out, `aria-label="AMIN-UI"`) {
+		t.Errorf("AMIN-UI accessible brand label missing from sidebar; output:\n%s", out)
+	}
+	if !strings.Contains(out, `src="/test/assets/img/amin-brand-crown-logo-dedicated.png"`) {
+		t.Errorf("AMIN-UI crowned brand image did not resolve with base_path; output:\n%s", out)
+	}
+	if !strings.Contains(out, `alt="AMIN"`) {
+		t.Errorf("AMIN-UI brand image is missing its alternative text; output:\n%s", out)
 	}
 	if strings.Contains(out, "<no value>") {
 		t.Errorf("template produced <no value> — data not threaded into the component")
