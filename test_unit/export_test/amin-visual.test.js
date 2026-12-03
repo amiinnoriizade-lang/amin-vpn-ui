@@ -189,16 +189,17 @@ check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian img/.test(neon));
 
-check("dashboard markup has two balanced semantic composition rows",
+check("dashboard contains the two new composition rows alongside the retained live-data sections",
   dashboard.includes('<div class="bo-bento amin-dashboard-layout" v-else>') &&
   dashboard.includes('<section class="amin-dashboard-overview"') &&
   dashboard.includes('<section class="amin-dashboard-visual"') &&
-  dashboard.split('<section class="amin-dashboard-').length - 1 === 2 &&
-  dashboard.split("</section>").length - 1 === 2);
+  dashboard.includes('<section class="amin-dashboard-live"') &&
+  dashboard.indexOf('<section class="amin-dashboard-overview"') < dashboard.indexOf('<section class="amin-dashboard-visual"') &&
+  dashboard.indexOf('<section class="amin-dashboard-visual"') < dashboard.indexOf('<article class="bo-tile amin-server-specs"'));
 check("desktop dashboard orders location/users, map/guardian, server specs, then live traffic",
-  dashboard.indexOf('class="amin-dashboard-overview"') < dashboard.indexOf('class="amin-dashboard-visual"') &&
-  dashboard.indexOf('class="amin-dashboard-visual"') < dashboard.indexOf('class="amin-server-specs"') &&
-  dashboard.indexOf('class="amin-server-specs"') < dashboard.indexOf('class="amin-dashboard-live"') &&
+  dashboard.indexOf('<section class="amin-dashboard-overview"') < dashboard.indexOf('<section class="amin-dashboard-visual"') &&
+  dashboard.indexOf('<section class="amin-dashboard-visual"') < dashboard.indexOf('<article class="bo-tile amin-server-specs"') &&
+  dashboard.indexOf('<article class="bo-tile amin-server-specs"') < dashboard.indexOf('<section class="amin-dashboard-live"') &&
   cyberstorm.includes("grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr)") &&
   cyberstorm.includes("grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr)"));
 check("mobile layout has dedicated responsive rules for each new dashboard row",
