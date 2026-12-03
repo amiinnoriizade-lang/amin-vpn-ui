@@ -655,3 +655,202 @@ body {
   .bo-shell .bo-rail-brand .bo-rail-brand-crest { width:74px!important;height:70px!important;max-height:70px!important; }
   .amin-server-specs .bo-spec { grid-template-columns:minmax(0,1fr)!important; }
 }
+
+
+/* AMIN reference rail — crowned identity + icon-first navigation */
+.bo-rail {
+  width:112px!important;
+  min-width:112px!important;
+  flex:0 0 112px!important;
+  padding:12px 7px 10px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  overflow:hidden!important;
+  border-left:1px solid rgba(54,229,255,.34)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(54,229,255,.16),transparent 42%),
+    linear-gradient(180deg,#071326 0%,#050b19 54%,#09091b 100%)!important;
+}
+.bo-rail-brand {
+  min-height:0!important;
+  height:auto!important;
+  padding:8px 2px 13px!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-bottom:1px solid rgba(54,229,255,.28)!important;
+}
+.bo-rail-brand-lockup {
+  width:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  text-align:center!important;
+}
+.bo-rail-brand-link {
+  display:flex!important;
+  width:100%!important;
+  min-height:96px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-decoration:none!important;
+  border:0!important;
+  background:transparent!important;
+}
+.bo-rail-brand-crest {
+  display:block!important;
+  width:94px!important;
+  height:94px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  margin:0 auto!important;
+  filter:drop-shadow(0 0 8px rgba(255,211,106,.55)) drop-shadow(0 0 19px rgba(54,229,255,.35))!important;
+}
+.bo-rail-brand-name {
+  display:block!important;
+  color:#f4fbff!important;
+  font-size:19px!important;
+  line-height:1.05!important;
+  font-weight:1000!important;
+  letter-spacing:.18em!important;
+  text-shadow:0 0 8px rgba(54,229,255,.8),0 0 22px rgba(168,117,255,.42)!important;
+}
+.bo-rail-brand-caption {
+  display:block!important;
+  color:#75eaff!important;
+  font-size:8px!important;
+  line-height:1.3!important;
+  font-weight:900!important;
+  letter-spacing:.16em!important;
+  white-space:nowrap!important;
+}
+.bo-rail-nav {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  width:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  padding:4px 0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(54,229,255,.35) transparent;
+}
+.bo-rail-item {
+  position:relative!important;
+  width:100%!important;
+  min-height:68px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 3px 7px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  border:1px solid rgba(84,150,205,.17)!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(13,28,51,.88),rgba(6,13,28,.94))!important;
+  color:#b5c9e2!important;
+  text-decoration:none!important;
+  text-align:center!important;
+  white-space:normal!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 5px 13px rgba(0,0,0,.2)!important;
+}
+.bo-rail-icon-wrap {
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:11px!important;
+  border:1px solid currentColor!important;
+  background:color-mix(in srgb,currentColor 13%,transparent)!important;
+  box-shadow:0 0 16px color-mix(in srgb,currentColor 20%,transparent),inset 0 1px rgba(255,255,255,.08)!important;
+}
+.bo-rail-icon-wrap .bo-icon,
+.bo-rail-icon-wrap svg {
+  width:20px!important;
+  height:20px!important;
+  font-size:20px!important;
+}
+.bo-rail-label {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  color:inherit!important;
+  font-size:10px!important;
+  font-weight:850!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+  white-space:normal!important;
+}
+.bo-rail-item:nth-child(6n+1) { color:#49eaff!important; }
+.bo-rail-item:nth-child(6n+2) { color:#54f0b4!important; }
+.bo-rail-item:nth-child(6n+3) { color:#a98aff!important; }
+.bo-rail-item:nth-child(6n+4) { color:#ffc96b!important; }
+.bo-rail-item:nth-child(6n+5) { color:#ff70c9!important; }
+.bo-rail-item:nth-child(6n) { color:#76a9ff!important; }
+.bo-rail-item.is-active {
+  color:#f4fcff!important;
+  border-color:rgba(54,229,255,.72)!important;
+  background:linear-gradient(145deg,rgba(24,93,126,.56),rgba(38,42,99,.52),rgba(14,18,42,.96))!important;
+  box-shadow:0 0 0 1px rgba(54,229,255,.16),0 0 22px rgba(54,229,255,.2),inset 0 0 18px rgba(54,229,255,.12)!important;
+}
+.bo-rail-item.is-active .bo-rail-icon-wrap {
+  color:#53efff!important;
+  border-color:#53efff!important;
+  background:rgba(54,229,255,.2)!important;
+  box-shadow:0 0 20px rgba(54,229,255,.38)!important;
+}
+.bo-rail-item:before { display:none!important; }
+.bo-rail-foot {
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:10px 0 2px!important;
+  border-top:1px solid rgba(54,229,255,.25)!important;
+}
+.bo-rail-collapse {
+  width:36px!important;
+  height:34px!important;
+  border-radius:10px!important;
+}
+/* A collapsed preference must not crush the reference navigation into icon-only mode. */
+.bo-rail.bo-rail--collapsed {
+  width:112px!important;
+  min-width:112px!important;
+  flex-basis:112px!important;
+}
+.bo-rail--collapsed .bo-rail-brand-name,
+.bo-rail--collapsed .bo-rail-brand-caption,
+.bo-rail--collapsed .bo-rail-label { display:block!important; }
+.bo-rail--collapsed .bo-rail-brand-crest { width:94px!important;height:94px!important; }
+.bo-rail--collapsed .bo-rail-item { width:100%!important;margin:0!important; }
+@media (max-width:760px) {
+  .bo-rail {
+    width:88px!important;min-width:88px!important;flex-basis:88px!important;
+    padding:9px 5px!important;
+  }
+  .bo-rail.bo-rail--collapsed {
+    width:88px!important;min-width:88px!important;flex-basis:88px!important;
+  }
+  .bo-rail-brand-link { min-height:70px!important; }
+  .bo-rail-brand-crest { width:68px!important;height:68px!important; }
+  .bo-rail-brand-name { font-size:15px!important; }
+  .bo-rail-brand-caption { font-size:6px!important; }
+  .bo-rail-item { min-height:60px!important;padding:6px 2px!important; }
+  .bo-rail-icon-wrap { width:29px!important;height:29px!important;flex-basis:29px!important; }
+  .bo-rail-icon-wrap .bo-icon,.bo-rail-icon-wrap svg { width:17px!important;height:17px!important; }
+  .bo-rail-label { font-size:9px!important; }
+}
