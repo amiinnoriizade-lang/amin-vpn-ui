@@ -67,8 +67,8 @@ check("dashboard recent-connections tile uses caller-scoped live endpoints and i
   dashboard.includes("HttpUtil.post('/panel/api/inbounds/lastOnline')") &&
   dashboard.includes("{{ if .perms.accessInbounds }}") &&
   dashboard.includes(".filter(connection => connection.online || connection.lastOnlineMs > 0)") &&
-  neon.includes(".amin-dashboard-activity > .bo-t-recent") &&
-  neon.includes(".amin-dashboard-activity > .bo-t-recent:before") &&
+  dashboard.includes('<section class="amin-dashboard-overview"') &&
+  dashboard.indexOf('<section class="amin-dashboard-overview"') < dashboard.indexOf('<article class="bo-tile bo-t-recent"') &&
   neon.includes(".amin-dashboard-activity > .bo-t-recent { grid-column:span 6; }"));
 
 check("recent-connections labels are localized and online clients never receive a fabricated last-seen time",
@@ -157,23 +157,25 @@ check("dashboard has tablet and phone layout breakpoints",
   /@media\s*\(max-width:\s*1100px\)/.test(neon) &&
   /@media\s*\(max-width:\s*680px\)/.test(neon));
 
-check("phone dashboard uses explicit semantic section order and single-column cards",
-  neon.includes('.amin-dashboard-hero{grid-template-areas:"identity" "world"!important}') &&
-  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "vitals" "traffic"!important}') &&
-  neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
-  neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
+check("mobile dashboard stacks the new location/users and map/guardian compositions",
+  cyberstorm.includes(".amin-dashboard-overview{") &&
+  cyberstorm.includes(".amin-dashboard-visual{") &&
+  cyberstorm.includes("@media(max-width:900px)") &&
+  cyberstorm.includes("@media(max-width:600px)"));
 check("phone dashboard rail is narrowed so content is not squeezed by desktop navigation",
   neon.includes("flex: 0 0 54px !important") &&
   neon.includes(".bo-main { min-width:0 !important; width:calc(100% - 54px) !important; }"));
-check("phone identity facts use full available width instead of reserving desktop mascot gutter",
-  neon.includes(".bo-t-ident .bo-spec {") &&
-  neon.includes("padding:0 !important;") &&
-  neon.includes("grid-template-columns:20px minmax(74px, .42fr) minmax(0, 1fr) !important;"));
+check("old empty identity tile is removed from the dashboard markup",
+  !dashboard.includes('class="bo-tile bo-t-ident"') &&
+  dashboard.includes('class="amin-guardian-stage"'));
 check("dashboard loads the bundled AMIN character image asset",
   dashboard.includes("assets/img/amin-character.png") && /src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-character\.png"/.test(dashboard));
 
-check("phone guardian stays beside the identity heading and does not cover specification values",
-  neon.includes(".bo-t-ident .bo-ident-top { min-width:0; padding-left:72px; }"));
+check("guardian artwork is shown beside the global map with the server rack below it",
+  dashboard.includes('class="amin-global-map"') &&
+  dashboard.includes('class="amin-character-rack"') &&
+  dashboard.includes('class="amin-guardian-art"') &&
+  dashboard.includes('class="amin-rack-art"'));
 check("phone world map uses a bounded responsive viewport instead of stretching with desktop grid rows",
   neon.includes("height:clamp(220px, 62vw, 300px) !important;") &&
   neon.includes(".bo-bento > .bo-t-world {") &&
@@ -190,14 +192,16 @@ check("dashboard markup has four balanced semantic sections",
   dashboard.includes('<div class="bo-bento amin-dashboard-layout" v-else>') &&
   dashboard.split('<section class="amin-dashboard-').length - 1 === 4 &&
   dashboard.split("</section>").length - 1 === 4);
-check("desktop hero composition places identity and map in separate real sections",
-  dashboard.includes('<section class="amin-dashboard-hero"') &&
-  neon.includes('.amin-dashboard-hero{grid-template-columns:minmax(300px,4fr) minmax(0,8fr)!important;grid-template-areas:"identity world"!important}'));
-check("mobile composition has an explicit stacked order for every dashboard region",
-  neon.includes('.amin-dashboard-hero{grid-template-areas:"identity" "world"!important}') &&
-  neon.includes('.amin-dashboard-live{grid-template-areas:"users" "vitals" "traffic"!important}') &&
-  neon.includes('.amin-dashboard-activity{grid-template-areas:"recent" "services"!important}') &&
-  neon.includes('.amin-dashboard-operations{grid-template-areas:"xray" "panel" "manage"!important}'));
+check("desktop dashboard places location and live users above map and guardian/rack",
+  dashboard.indexOf('class="amin-dashboard-overview"') < dashboard.indexOf('class="amin-dashboard-visual"') &&
+  dashboard.indexOf('class="amin-dashboard-visual"') < dashboard.indexOf('class="amin-server-specs"') &&
+  dashboard.indexOf('class="amin-server-specs"') < dashboard.indexOf('class="amin-dashboard-live"') &&
+  cyberstorm.includes(".amin-dashboard-overview{") &&
+  cyberstorm.includes(".amin-dashboard-visual{"));
+check("mobile layout has dedicated responsive rules for each new dashboard row",
+  cyberstorm.includes("@media(max-width:900px)") &&
+  cyberstorm.includes("@media(max-width:600px)") &&
+  cyberstorm.includes(".amin-location-card .bo-country-landmark img"));
 check("live metrics remain inside their semantic live section",
   dashboard.includes('<section class="amin-dashboard-live"') &&
   dashboard.includes("userStats.online") && dashboard.includes("ifaceRate(\'up\')") &&
