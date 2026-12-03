@@ -132,7 +132,8 @@ jobs:
           files: |
             vpn-ui-amd64
             ${{ env.package }}
-            ${{ env.checksum }}\n          make_latest: true
+            ${{ env.checksum }}
+          make_latest: true
           generate_release_notes: true
 
       - name: Publish tagged release
