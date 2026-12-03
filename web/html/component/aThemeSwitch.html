@@ -65,7 +65,8 @@
     const darkModePreference = localStorage.getItem('dark-mode');
     const isDarkTheme = darkModePreference === null ? true : darkModePreference === 'true';
     const isUltra = localStorage.getItem('isUltraDarkThemeEnabled') === 'true';
-    const savedSkin = localStorage.getItem('amin-ui-skin') || 'cyberstorm';
+    const storedSkin = localStorage.getItem('amin-ui-skin');
+    const savedSkin = storedSkin === 'nebula' ? 'nebula' : 'cyberstorm';
     document.documentElement.setAttribute('data-amin-skin', savedSkin);
     if (isUltra) {
       document.documentElement.setAttribute('data-theme', 'ultra-dark');
