@@ -16,6 +16,7 @@ type XUIController struct {
 	coreController        *CoreController
 	adminController       *AdminController
 	resellerController    *ResellerController
+	nodeController        *NodeController
 }
 
 // NewXUIController creates a new XUIController and initializes its routes.
@@ -43,6 +44,7 @@ func (a *XUIController) initRouter(g *gin.RouterGroup) {
 	g.GET("/xray", requirePerm(model.PermXraySettings), a.xraySettings)
 	g.GET("/core", requirePerm(model.PermCoreSettings), a.coreSettings)
 	g.GET("/admins", requireSuperAdmin(), a.admins)
+	g.GET("/nodes", requireSuperAdmin(), a.nodes)
 	// Resellers is a permission and not requireSuperAdmin(), so a delegated admin can
 	// run their own resellers. The escalation that opens (assigning someone else's
 	// inbound to a reseller you then log in as) is closed in the service.
@@ -53,6 +55,12 @@ func (a *XUIController) initRouter(g *gin.RouterGroup) {
 	a.coreController = NewCoreController(g)
 	a.adminController = NewAdminController(g)
 	a.resellerController = NewResellerController(g)
+
+	// Native node APIs are authenticated and restricted to super-admins, matching
+	// the Nodes management page. The browser calls /panel/api/nodes/*.
+	nodeAPI := g.Group("/api/nodes")
+	nodeAPI.Use(requireSuperAdmin())
+	a.nodeController = NewNodeController(nodeAPI)
 }
 
 // index renders the main panel index page.
@@ -116,6 +124,11 @@ func (a *XUIController) xraySettings(c *gin.Context) {
 // coreSettings renders the Core Settings page (per-core status + provisioning).
 func (a *XUIController) coreSettings(c *gin.Context) {
 	html(c, "core.html", "pages.core.title", nil)
+}
+
+// nodes renders the remote Nodes management page (super admin only).
+func (a *XUIController) nodes(c *gin.Context) {
+	html(c, "nodes.html", "menu.nodes", nil)
 }
 
 // admins renders the Admins management page (super admin only).
