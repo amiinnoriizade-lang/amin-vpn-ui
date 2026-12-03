@@ -38,6 +38,7 @@
     
 
 
+    <section class="amin-dashboard-overview" aria-label="Server location and live statistics">
     <section class="amin-dashboard-overview" aria-label="Server location and live users">
       <article class="bo-tile amin-location-card" aria-label="Verified server location">
         <div class="bo-tile-head"><div><span class="bo-world-kicker">AMIN SERVER / LOCATION</span><h3 class="bo-tile-title">Server location</h3></div><span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">[[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">LOCATION UNAVAILABLE</template><template v-else>DETECTING LOCATION</template></span></div>
@@ -61,23 +62,40 @@
         </div>
         <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Verified server egress</span><span v-else><i class="bo-world-legend-cyan"></i> Waiting for verified location</span></div>
       </article>
-      <article class="bo-tile bo-t-recent" aria-label="Recent connections">
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
-        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
+      <div class="amin-dashboard-metrics" aria-label="Live user and traffic statistics">
+        <article class="bo-tile amin-metric amin-metric--online" aria-label="Online users">
+          <span class="amin-metric-icon"><a-icon type="user"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "online" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ userStats.online ]]</strong>
+            <span class="amin-metric-foot">LIVE CONNECTIONS</span>
+          </div>
+        </article>
+        <article class="bo-tile amin-metric amin-metric--users" aria-label="Total users">
+          <span class="amin-metric-icon"><a-icon type="team"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "pages.index.totalUsers" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ userStats.total ]]</strong>
+            <span class="amin-metric-foot">DEPLETED: [[ userStats.depleted ]]</span>
+          </div>
+        </article>
+        <article class="bo-tile amin-metric amin-metric--upload" aria-label="Live upload speed">
+          <span class="amin-metric-icon"><a-icon type="arrow-up"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "pages.index.upload" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<small>/s</small></strong>
+            <span class="amin-metric-foot">SENT: [[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span>
+          </div>
+        </article>
+        <article class="bo-tile amin-metric amin-metric--download" aria-label="Live download speed">
+          <span class="amin-metric-icon"><a-icon type="arrow-down"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "pages.index.download" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<small>/s</small></strong>
+            <span class="amin-metric-foot">RECEIVED: [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span>
+          </div>
+        </article>
       </div>
-      <div class="bo-recent-list" v-if="recentConnections.length">
-        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
-          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
-          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
-          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
-            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
-          </span>
-          <time class="bo-recent-time" v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
-        </div>
-      </div>
-      <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
-    </article>
     </section>
     <section class="amin-dashboard-visual" aria-label="Global network and AMIN server artwork">
       <article class="bo-tile amin-global-map" aria-label="AMIN global network map">
@@ -91,7 +109,6 @@
         <div class="bo-world-stage">
         <div class="bo-world-grid" aria-hidden="true"></div>
         <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
-        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
         <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
         <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
       </div>
@@ -335,7 +352,24 @@
     </section>
 
     <section class="amin-dashboard-activity" aria-label="Recent connections and VPN services">
-    <!-- ===== recent connections ===== -->
+      <article class="bo-tile bo-t-recent" aria-label="Recent connections">
+      <div class="bo-tile-head">
+        <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
+        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
+      </div>
+      <div class="bo-recent-list" v-if="recentConnections.length">
+        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
+          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
+          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
+          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
+            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
+          </span>
+          <time class="bo-recent-time" v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
+        </div>
+      </div>
+      <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
+    </article>
+        <!-- ===== recent connections ===== -->
     {{ if .perms.accessInbounds }}
     
     {{ end }}
