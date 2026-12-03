@@ -225,6 +225,11 @@ check("reference dashboard places verified server location beside four real live
   dashboard.includes('userStats.depleted') && dashboard.includes("ifaceRate('up')") &&
   dashboard.includes("ifaceRate('down')") &&
   dashboard.indexOf('class="amin-location-card"') < dashboard.indexOf('class="amin-dashboard-metrics"'));
+check("server landmark uses only country images bundled in the repository",
+  dashboard.includes("localCountryAssets.includes(code)") &&
+  dashboard.includes("'ae', 'br', 'cn', 'de', 'fi', 'jp', 'nl', 'ru', 'ua', 'us'") &&
+  dashboard.includes("assets/img/countries/"));
+
 check("reference visual row places the world map beside the guardian and rack beneath the character",
   dashboard.includes('class="amin-global-map"') &&
   dashboard.includes('assets/img/amin-world-map.png') &&
