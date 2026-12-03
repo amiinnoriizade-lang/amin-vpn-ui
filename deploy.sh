@@ -4,6 +4,7 @@ set -euo pipefail
 
 REPO="amiinnoriizade-lang/amin-vpn-ui"
 ASSET="vpn-ui-amd64"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DEST_DIR="/opt/vpn-ui"
 DEST="$DEST_DIR/$ASSET"
 # The DEFAULT systemd unit name, and ONLY a fallback. The operator can rename the
@@ -300,9 +301,18 @@ trap 'dl_cleanup' EXIT
 trap 'dl_cleanup; exit 130' INT
 trap 'dl_cleanup; exit 143' TERM
 
-msg "Downloading ${ASSET}"
-fetch_asset "$DL_URL" "$tmp" \
-    || die "download failed from $DL_URL — is there a published release with a '$ASSET' asset?"
+if [[ -s "$SCRIPT_DIR/$ASSET" ]]; then
+    msg "Using bundled ${ASSET} from the offline installer package"
+    cp -- "$SCRIPT_DIR/$ASSET" "$tmp" || die "could not copy bundled binary."
+    DL_BYTES="$(stat -c %s "$tmp")"
+    DL_SECS=0
+    DL_RATE=0
+    ok "using bundled binary ($(fmt_bytes "$DL_BYTES"))"
+else
+    msg "Downloading ${ASSET}"
+    fetch_asset "$DL_URL" "$tmp" \
+        || die "download failed from $DL_URL — is there a published release with a '$ASSET' asset?"
+fi
 # Back to the plain tmp-file cleanup for the rest of the run: nothing below this
 # point owns a background job, so the download's signal handling ends here.
 trap - INT TERM

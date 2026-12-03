@@ -42,7 +42,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential gcc g++ make pkg-config git curl wget file xz-utils
+          sudo apt-get install -y build-essential gcc g++ make pkg-config git curl wget file xz-utils zip
 
       - name: Prepare telemt source (not tracked as a gitlink in this repository)
         run: |
@@ -85,6 +85,49 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Assemble complete offline installer package
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION="$(cat config/version | tr -d '[:space:]')"
+          PKG="amin-ui-v${VERSION}-linux-amd64"
+          mkdir -p "dist/${PKG}"
+          install -m 0755 vpn-ui-amd64 "dist/${PKG}/vpn-ui-amd64"
+          install -m 0755 deploy.sh "dist/${PKG}/deploy.sh"
+          cat > "dist/${PKG}/install.sh" <<'INSTALL_EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+          exec bash "${HERE}/deploy.sh" "$@"
+          INSTALL_EOF
+          chmod 0755 "dist/${PKG}/install.sh"
+          cp README.md README_FA.md "dist/${PKG}/"
+          cat > "dist/${PKG}/INSTALL_FA.txt" <<'INSTALL_EOF'
+          بسته نصب آفلاین AMIN-UI برای Linux amd64
+          
+          1) فایل ZIP را استخراج کنید.
+          2) وارد پوشه استخراج‌شده شوید.
+          3) اجرا کنید: sudo ./install.sh
+          
+          این بسته باینری ساخته‌شده، اسکریپت نصب و راهنمای پروژه را یکجا دارد.
+          در صورت اجرای install.sh از همین پوشه، باینری همراه بسته استفاده می‌شود
+          و برای دریافت باینری نیازی به دانلود مجدد نیست.
+          INSTALL_EOF
+          (cd dist && zip -qr "${PKG}.zip" "${PKG}")
+          sha256sum "dist/${PKG}.zip" > "dist/${PKG}.zip.sha256"
+          echo "package=dist/${PKG}.zip" >> "$GITHUB_ENV"
+          echo "checksum=dist/${PKG}.zip.sha256" >> "$GITHUB_ENV"
+
+      - name: Upload offline installer package for pull request verification
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v6
+        with:
+          name: amin-ui-offline-installer-${{ github.sha }}
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Read panel version
         id: panel-version
         if: github.ref == 'refs/heads/main'
@@ -97,7 +140,10 @@ jobs:
           tag_name: v${{ steps.panel-version.outputs.version }}
           name: AMIN-UI v${{ steps.panel-version.outputs.version }}
           target_commitish: ${{ github.sha }}
-          files: vpn-ui-amd64
+          files: |
+            vpn-ui-amd64
+            ${{ env.package }}
+            ${{ env.checksum }}
           make_latest: true
           generate_release_notes: true
 
@@ -105,6 +151,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: vpn-ui-amd64
+          files: |
+            vpn-ui-amd64
+            ${{ env.package }}
+            ${{ env.checksum }}
           make_latest: true
           generate_release_notes: true
