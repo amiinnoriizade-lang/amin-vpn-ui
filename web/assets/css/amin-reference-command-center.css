@@ -224,3 +224,7 @@ body:before {
 @media(max-width:1050px){.amin-v2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.amin-v2-showcase{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr)}}
 @media(max-width:760px){.amin-v2-hero{align-items:flex-start;flex-direction:column;padding:17px}.amin-v2-crown{width:62px;height:62px}.amin-v2-hero-status{align-self:stretch}.amin-v2-showcase,.amin-v2-lower-grid{grid-template-columns:minmax(0,1fr)}.amin-v2-guardian-panel{min-height:360px}.amin-v2-map-wrap{min-height:230px}.amin-v2-vitals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.amin-v2-kpis{gap:9px}.amin-v2-kpi{gap:9px;padding:12px}.amin-v2-kpi-icon{flex-basis:35px;height:35px}.amin-v2-kpi strong{font-size:19px}.amin-v2-panel{padding:14px}.amin-v2-panel-head{align-items:flex-start}.amin-v2-chip{font-size:7px;padding:6px 7px}.amin-v2-vitals,.amin-v2-specs-panel dl{grid-template-columns:minmax(0,1fr)}}
+
+/* The existing Vue ring helpers emit the shared bo-ring-progress-* classes. */
+.amin-v2-ring.bo-ring-progress--warn .amin-v2-ring-value{stroke:#ffd36a}
+.amin-v2-ring.bo-ring-progress--error .amin-v2-ring-value{stroke:#ff658c}
