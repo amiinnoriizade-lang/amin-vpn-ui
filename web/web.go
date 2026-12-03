@@ -628,7 +628,11 @@ func (s *Server) Start() (err error) {
 		s.httpServer.Serve(listener)
 	}()
 
-	s.startTask()
+	if os.Getenv("AMIN_PREVIEW_MODE") != "1" {
+		s.startTask()
+	} else {
+		logger.Info("AMIN preview mode: host VPN services and background jobs are disabled")
+	}
 
 	isTgbotenabled, err := s.settingService.GetTgbotEnabled()
 	if (err == nil) && (isTgbotenabled) {
@@ -642,6 +646,14 @@ func (s *Server) Start() (err error) {
 // Stop gracefully shuts down the web server, stops Xray, RADIUS, cron jobs, and Telegram bot.
 func (s *Server) Stop() error {
 	s.cancel()
+	if os.Getenv("AMIN_PREVIEW_MODE") == "1" {
+		if s.cron != nil { s.cron.Stop() }
+		if s.wsHub != nil { s.wsHub.Stop() }
+		var shutdownErr error
+		if s.httpServer != nil { shutdownErr = s.httpServer.Shutdown(context.Background()) }
+		if s.listener != nil { shutdownErr = common.Combine(shutdownErr, s.listener.Close()) }
+		return shutdownErr
+	}
 	// Terminate the supervised VPN daemons (openvpn/xl2tpd/pptpd) so they die
 	// with the panel rather than orphaning.
 	service.GetProcManager().StopAll()
