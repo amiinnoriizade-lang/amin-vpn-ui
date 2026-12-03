@@ -2379,10 +2379,12 @@
           br: 'Christ the Redeemer · Brazil',
           ua: 'Saint Sophia Cathedral · Ukraine',
         };
-        // The landmark is served from this panel's own assets. VPN node
-        // selection never affects this country code or image.
+        // Only use country images that are actually bundled. An unknown
+        // country must not create a broken image request in the location card.
+        // VPN node selection never affects this panel-egress country or image.
+        const localCountryAssets = ['ae', 'br', 'cn', 'de', 'fi', 'jp', 'nl', 'ru', 'ua', 'us'];
         this.panelLandmark = {
-          url: basePath + 'assets/img/countries/' + code + '.png',
+          url: localCountryAssets.includes(code) ? basePath + 'assets/img/countries/' + code + '.png' : '',
           title: titles[code] || (GeoUtil.countryName(code.toUpperCase()) + ' landmark'),
           sourceUrl: '',
           attribution: 'AMIN UI local country asset',
