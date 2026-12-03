@@ -1178,3 +1178,54 @@ body :is(.ant-modal-root,.ant-drawer) .ant-btn-primary {
 body :is(.ant-modal-root,.ant-drawer) .ant-form-item-label>label,
 body :is(.ant-modal-root,.ant-drawer) .ant-modal-confirm-title,
 body :is(.ant-modal-root,.ant-drawer) .ant-modal-confirm-content { color:#dcecff!important; }
+
+
+/* Ant Design Vue 1.x overlays are mounted directly under body. Style their
+   real wrapper classes as well as newer root wrappers so no page opens a
+   light/unstyled calendar, modal, dropdown or confirmation dialog. */
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus,.ant-mentions-dropdown,.ant-select-dropdown,.ant-dropdown,.ant-popover,.ant-tooltip,.ant-message,.ant-notification) {
+  color:#eaf5ff!important;
+  color-scheme:dark;
+}
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus,.ant-mentions-dropdown,.ant-select-dropdown,.ant-dropdown,.ant-popover,.ant-tooltip,.ant-message,.ant-notification) :is(.ant-modal-content,.ant-popover-inner,.ant-tooltip-inner,.ant-select-dropdown,.ant-dropdown-menu,.ant-calendar,.ant-time-picker-panel-inner,.ant-cascader-menu,.ant-mentions-dropdown,.ant-message-notice-content,.ant-notification-notice) {
+  color:#eaf5ff!important;
+  background:linear-gradient(145deg,#10213b,#081428)!important;
+  border:1px solid rgba(54,229,255,.32)!important;
+  border-radius:12px!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.48),0 0 24px rgba(54,229,255,.07)!important;
+}
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus,.ant-mentions-dropdown) :is(.ant-modal-header,.ant-calendar-header,.ant-time-picker-panel-inner,.ant-cascader-menu) {
+  color:#eaf5ff!important;
+  background:linear-gradient(90deg,#102440,#111a34)!important;
+  border-color:rgba(54,229,255,.24)!important;
+}
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus,.ant-mentions-dropdown) :is(.ant-modal-title,.ant-modal-confirm-title,.ant-modal-confirm-content,.ant-calendar-date,.ant-time-picker-panel-select li,.ant-cascader-menu-item,.ant-select-dropdown-menu-item,.ant-dropdown-menu-item) {
+  color:#cfe2f5!important;
+}
+body :is(.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus) :is(.ant-calendar-date:hover,.ant-time-picker-panel-select li:hover,.ant-cascader-menu-item:hover,.ant-select-dropdown-menu-item:hover) {
+  color:#fff!important;
+  background:rgba(54,229,255,.13)!important;
+}
+body :is(.ant-calendar-picker-container,.ant-time-picker-panel) :is(.ant-calendar-selected-day .ant-calendar-date,.ant-calendar-today .ant-calendar-date,.ant-time-picker-panel-select li.selected) {
+  color:#fff!important;
+  background:rgba(54,229,255,.2)!important;
+}
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus,.ant-mentions-dropdown) :is(.ant-input,.ant-input-number,.ant-select-selection,.ant-input-affix-wrapper,textarea) {
+  color:#eaf5ff!important;
+  background:#071326!important;
+  border-color:rgba(78,174,220,.34)!important;
+}
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus,.ant-mentions-dropdown) .ant-btn {
+  color:#d9eaff!important;
+  background:linear-gradient(145deg,#13243e,#0b172b)!important;
+  border:1px solid rgba(92,167,210,.35)!important;
+  border-radius:9px!important;
+}
+body .ant-modal-wrap .ant-btn-primary {
+  color:#04111c!important;
+  background:linear-gradient(105deg,#36e5ff,#83b8ff 55%,#a875ff)!important;
+  border:0!important;
+}
+body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus) :is(.ant-modal-close,.ant-calendar-picker-icon,.ant-time-picker-icon,.ant-cascader-picker-arrow) {
+  color:#9ddff0!important;
+}
