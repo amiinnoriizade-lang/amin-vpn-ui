@@ -22,6 +22,20 @@ const check = (name, pass, detail = "") => {
 
 check("shared shell loads Cyberstorm styling on every panel page",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}'));
+
+check("Cyberstorm palette is applied to every authenticated page through the shared shell",
+  sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}') &&
+  cyberstorm.includes(".bo-shell {") &&
+  cyberstorm.includes("--bg:#050b18!important") &&
+  cyberstorm.includes(".bo-shell .ant-card") &&
+  cyberstorm.includes(".bo-shell .ant-table-thead>tr>th") &&
+  cyberstorm.includes(".bo-shell .ant-tabs-nav") &&
+  cyberstorm.includes(".bo-shell .ant-form-item"));
+check("Cyberstorm skin reaches modal, drawer, select and notification portals outside the app shell",
+  cyberstorm.includes("body :is(.ant-modal-root,.ant-drawer,.ant-select-dropdown") &&
+  cyberstorm.includes("body :is(.ant-modal-root,.ant-drawer) .ant-btn-primary") &&
+  cyberstorm.includes("body :is(.ant-modal-root,.ant-drawer) .ant-form-item-label>label"));
+
 check("subscription page keeps its layout but uses the AMIN Cyberstorm palette",
   read("web/html/settings/panel/subscription/subpage.html").includes('id="amin-subscription-cyberstorm"') &&
   read("web/html/settings/panel/subscription/subpage.html").includes('rgba(13,25,47,.97)') &&
