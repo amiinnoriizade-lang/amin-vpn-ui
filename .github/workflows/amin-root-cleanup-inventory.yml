@@ -1,6 +1,9 @@
 name: AMIN root cleanup inventory
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/amin-root-cleanup-inventory.yml"
 permissions:
   contents: read
 jobs:
