@@ -2138,3 +2138,39 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
 @media (prefers-reduced-motion:reduce) {
   .bo-t-recent .bo-recent-row,.bo-t-svc .bo-svc-chip { transition:none!important; }
 }
+
+
+/* AMIN crowned mascot in the sidebar brand area */
+.bo-rail-brand {
+  min-height: 126px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 6px 14px !important;
+}
+.bo-rail-brand > a {
+  width: 100%;
+  min-height: 100px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.bo-rail-brand .bo-rail-brand-crest {
+  display: block !important;
+  width: min(100%, 94px) !important;
+  max-height: 108px !important;
+  height: auto !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 0 7px rgba(54,231,255,.42)) drop-shadow(0 0 15px rgba(166,107,255,.2));
+}
+@media (min-width:1101px) {
+  .bo-rail.bo-rail--collapsed .bo-rail-brand {
+    min-height: 94px !important;
+    padding: 8px 3px 10px !important;
+  }
+  .bo-rail.bo-rail--collapsed .bo-rail-brand > a { min-height: 76px; }
+  .bo-rail.bo-rail--collapsed .bo-rail-brand .bo-rail-brand-crest {
+    width: 66px !important;
+    max-height: 76px !important;
+  }
+}
