@@ -69,6 +69,10 @@
 
 ## نصب پنل
 
+### نصب آزمایشی نسخهٔ 3.2.40 (بدون دست‌زدن به پنل اصلی)
+
+راهنمای دریافت Artifact و اجرای نسخهٔ آزمایشی روی مسیر و دیتابیس جداگانه: [راهنمای نصب آزمایشی 3.2.40](docs/TEST-INSTALL-3.2.40.md).
+
 ```bash
 curl -Ls https://raw.githubusercontent.com/amiinnoriizade-lang/amin-vpn-ui/refs/heads/main/deploy.sh | sudo bash
 ```
