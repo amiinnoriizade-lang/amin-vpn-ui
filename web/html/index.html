@@ -91,6 +91,64 @@
 
       <!-- One labelled line per fact. Each row's icon is tinted so the eye can
            find a row by colour before reading it. -->
+
+    </article>
+
+    
+
+    <!-- ===== AMIN global network map ===== -->
+    <article class="bo-tile bo-t-world" aria-label="AMIN global network map">
+      <div class="bo-tile-head bo-world-head">
+        <div>
+          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
+          <h3 class="bo-tile-title">Global Network Map</h3>
+        </div>
+        <span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">PANEL EGRESS · [[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">EGRESS LOCATION UNAVAILABLE</template><template v-else>CHECKING PANEL EGRESS</template></span>
+      </div>
+      <div class="bo-world-stage">
+        <div class="bo-world-grid" aria-hidden="true"></div>
+        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
+        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
+        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
+        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
+      </div>
+      <div class="bo-world-footer">
+        <div class="bo-world-location">
+          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
+          <span class="bo-world-location-icon">⌖</span>
+          <div class="bo-world-location-copy">
+            <small>PANEL EGRESS COUNTRY</small>
+            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
+            <strong v-else>Location unavailable</strong>
+            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
+          </div>
+          <figure class="bo-country-landmark" v-if="panelLandmark.url">
+            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
+            <figcaption>
+              <span>[[ panelLandmark.title ]]</span>
+              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
+              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Egress country detected</span><span v-else><i class="bo-world-legend-cyan"></i> Awaiting verified egress location</span></div>
+      </div>
+    </article>
+
+    
+
+    </section>
+
+    <!-- Dedicated server profile: hardware and health are no longer squeezed
+         into the identity/character card. All values remain live panel bindings. -->
+    <article class="bo-tile amin-server-specs" aria-label="Live server specifications">
+      <div class="bo-tile-head amin-server-specs-head">
+        <div>
+          <span class="bo-world-kicker">AMIN SERVER / LIVE TELEMETRY</span>
+          <h3 class="bo-tile-title">{{ i18n "pages.index.systemStatus" }}</h3>
+        </div>
+        <span class="amin-server-specs-state"><i></i> LIVE SYSTEM DATA</span>
+      </div>
       <dl class="bo-spec">
         <!-- Order is deliberate: where this panel egresses and how long the two
              things that can independently restart (the panel, the machine) have
@@ -156,51 +214,6 @@
         </div>
       </dl>
     </article>
-
-    
-
-    <!-- ===== AMIN global network map ===== -->
-    <article class="bo-tile bo-t-world" aria-label="AMIN global network map">
-      <div class="bo-tile-head bo-world-head">
-        <div>
-          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
-          <h3 class="bo-tile-title">Global Network Map</h3>
-        </div>
-        <span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">PANEL EGRESS · [[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">EGRESS LOCATION UNAVAILABLE</template><template v-else>CHECKING PANEL EGRESS</template></span>
-      </div>
-      <div class="bo-world-stage">
-        <div class="bo-world-grid" aria-hidden="true"></div>
-        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
-        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
-        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
-        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
-      </div>
-      <div class="bo-world-footer">
-        <div class="bo-world-location">
-          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
-          <span class="bo-world-location-icon">⌖</span>
-          <div class="bo-world-location-copy">
-            <small>PANEL EGRESS COUNTRY</small>
-            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
-            <strong v-else>Location unavailable</strong>
-            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
-          </div>
-          <figure class="bo-country-landmark" v-if="panelLandmark.url">
-            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
-            <figcaption>
-              <span>[[ panelLandmark.title ]]</span>
-              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
-              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Egress country detected</span><span v-else><i class="bo-world-legend-cyan"></i> Awaiting verified egress location</span></div>
-      </div>
-    </article>
-
-    
-
-    </section>
 
     <section class="amin-dashboard-live" aria-label="Live users, traffic and system resources">
     
