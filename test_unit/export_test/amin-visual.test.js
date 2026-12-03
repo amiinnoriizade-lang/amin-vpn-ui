@@ -245,6 +245,29 @@ check("AMIN-UI operations tile includes the dashboard widgets artwork",
 check("decorative artwork does not intercept dashboard controls",
   neon.includes(".amin-tile-art {") && neon.includes("pointer-events:none;"));
 
+check("sidebar logo is a standalone crowned AMIN lockup without invalid nested anchors",
+  sidebar.includes('class="bo-rail-brand-link"') &&
+  sidebar.includes('amin-brand-crown-logo-dedicated.png') &&
+  sidebar.includes('class="bo-rail-brand-name">AMIN</span>') &&
+  sidebar.includes('class="bo-rail-brand-caption">CYBER PANEL</span>') &&
+  !/<a[^>]*>[\\s\\S]*?<a[^>]*>/.test(sidebar));
+check("every permission-gated sidebar destination renders a dedicated icon tile and readable label",
+  sidebar.includes('class="bo-rail-icon-wrap"><a-icon :type="tab.icon"></a-icon></span>') &&
+  sidebar.includes('class="bo-rail-label" v-text="tab.title"') &&
+  cyberstorm.includes(".bo-rail-icon-wrap") &&
+  cyberstorm.includes(".bo-rail-label") &&
+  cyberstorm.includes(".bo-rail-item:nth-child(6n+1)") &&
+  cyberstorm.includes(".bo-rail-item:nth-child(6n+5)"));
+check("sidebar keeps the full crowned logo and menu labels in expanded and collapsed desktop states",
+  cyberstorm.includes(".bo-rail-brand-crest") &&
+  cyberstorm.includes(".bo-rail--collapsed .bo-rail-brand-name") &&
+  cyberstorm.includes(".bo-rail--collapsed .bo-rail-label") &&
+  cyberstorm.includes(".bo-rail-brand-crest { width:94px!important;height:94px!important; }"));
+check("sidebar logo, colored icon tiles and labels have a compact mobile layout",
+  cyberstorm.includes("@media (max-width:760px)") &&
+  cyberstorm.includes(".bo-rail-brand-crest { width:68px!important;height:68px!important; }") &&
+  cyberstorm.includes(".bo-rail-icon-wrap { width:29px!important;height:29px!important; }"));
+
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
 if (failed.length) process.exit(1);
