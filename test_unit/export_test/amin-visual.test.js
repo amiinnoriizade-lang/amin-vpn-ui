@@ -103,10 +103,11 @@ check("recent-connections labels are localized and online clients never receive 
   dashboard.includes("rawLastOnline < 10000000000") &&
   dashboard.includes("rawLastOnline * 1000"));
 
-check("dashboard uses the bundled world map and server rack artwork",
+check("dashboard uses the bundled world map and places the rack beneath the guardian",
   dashboard.includes('class="bo-world-stage"') &&
   /class="bo-world-image" src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-world-map\.png"/.test(dashboard) &&
-  /class="bo-world-rack" src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-server-rack\.png"/.test(dashboard));
+  /class="amin-guardian-stage"><img class="amin-guardian-art" src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-character\.png"/.test(dashboard) &&
+  /class="amin-rack-stage"><img class="amin-rack-art" src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-server-rack\.png"/.test(dashboard));
 check("live upload and download metrics remain bound to interface rates",
   /ifaceRate\('up'\)/.test(dashboard) && /ifaceRate\('down'\)/.test(dashboard));
 check("online user metric remains connected to live stats",
@@ -238,10 +239,11 @@ check("reference visual row places the world map beside the guardian and rack be
   dashboard.includes('assets/img/amin-server-rack.png') &&
   dashboard.indexOf('class="amin-guardian-stage"') < dashboard.indexOf('class="amin-rack-stage"') &&
   !dashboard.includes('class="bo-world-rack"'));
-check("recent connections are retained below the server artwork in the activity section",
-  dashboard.indexOf('class="amin-dashboard-activity"') < dashboard.indexOf('class="bo-tile bo-t-recent"') &&
-  dashboard.includes('recentConnections.length') &&
-  dashboard.includes('class="bo-t-svc"'));
+check("recent connections and permission-gated VPN services remain in the activity section",
+  /<section class="amin-dashboard-activity"[^>]*>[\s\S]*?<article class="bo-tile bo-t-recent"/.test(dashboard) &&
+  /v-if="recentConnections\.length"/.test(dashboard) &&
+  /<article class="bo-tile bo-t-svc"/.test(dashboard) &&
+  dashboard.indexOf('class="amin-dashboard-activity"') > dashboard.indexOf('class="amin-server-specs"'));
 check("new dashboard composition has desktop, tablet and phone layouts",
   cyberstorm.includes(".amin-dashboard-overview {") &&
   cyberstorm.includes(".amin-dashboard-visual {") &&
