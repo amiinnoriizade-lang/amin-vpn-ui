@@ -34,6 +34,27 @@
 
   <div class="bo-bento amin-dashboard-layout" v-else>
 
+    <!-- Live KPI strip: every value is bound to the existing panel model. -->
+    <section class="amin-dashboard-metrics" aria-label="Live panel statistics">
+      <article class="bo-tile amin-metric amin-metric--online">
+        <span class="amin-metric-icon"><svg class="bo-icon bo-icon-24" aria-hidden="true"><use href="#bo-i-user"></use></svg></span>
+        <div class="amin-metric-copy"><span class="amin-metric-label">{{ i18n "online" }}</span><strong class="amin-metric-value num">[[ userStats.online ]]</strong><span class="amin-metric-foot">{{ i18n "clients" }}</span></div>
+      </article>
+      <article class="bo-tile amin-metric amin-metric--users">
+        <span class="amin-metric-icon"><svg class="bo-icon bo-icon-24" aria-hidden="true"><use href="#bo-i-users"></use></svg></span>
+        <div class="amin-metric-copy"><span class="amin-metric-label">{{ i18n "pages.inbounds.totalUsers" }}</span><strong class="amin-metric-value num">[[ userStats.total ]]</strong><span class="amin-metric-foot">[[ userStats.depleted ]] {{ i18n "depleted" }}</span></div>
+      </article>
+      <article class="bo-tile amin-metric amin-metric--upload">
+        <span class="amin-metric-icon"><svg class="bo-icon bo-icon-24" aria-hidden="true"><use href="#bo-i-arrow-up"></use></svg></span>
+        <div class="amin-metric-copy"><span class="amin-metric-label">{{ i18n "pages.index.upload" }}</span><strong class="amin-metric-value num">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<small>/s</small></strong><span class="amin-metric-foot">{{ i18n "pages.index.sent" }} · [[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span></div>
+      </article>
+      <article class="bo-tile amin-metric amin-metric--download">
+        <span class="amin-metric-icon"><svg class="bo-icon bo-icon-24" aria-hidden="true"><use href="#bo-i-arrow-down"></use></svg></span>
+        <div class="amin-metric-copy"><span class="amin-metric-label">{{ i18n "pages.index.download" }}</span><strong class="amin-metric-value num">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<small>/s</small></strong><span class="amin-metric-foot">{{ i18n "pages.index.received" }} · [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span></div>
+      </article>
+    </section>
+
+
     <section class="amin-dashboard-hero" aria-label="AMIN server identity and global network">
     <!-- ===== identity ===== -->
     <article class="bo-tile bo-t-ident" aria-label='{{ i18n "pages.index.systemStatus" }}'>
@@ -180,28 +201,6 @@
     </section>
 
     <section class="amin-dashboard-live" aria-label="Live users, traffic and system resources">
-    <!-- ===== user status ===== -->
-    <article class="bo-tile bo-t-users" aria-label='{{ i18n "clients" }}'>
-      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "clients" }}</h3></div>
-      <div class="bo-people">
-        <div class="bo-person bo-person--total">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.total ]]</span>
-          <span class="bo-person-key">{{ i18n "pages.inbounds.totalUsers" }}</span>
-        </div>
-        <div class="bo-person bo-person--online">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.online ]]</span>
-          <span class="bo-person-key">{{ i18n "online" }}</span>
-        </div>
-        <div class="bo-person bo-person--depleted">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.depleted ]]</span>
-          <span class="bo-person-key">{{ i18n "depleted" }}</span>
-        </div>
-      </div>
-    </article>
-
     
 
     <!-- ===== throughput ===== -->
