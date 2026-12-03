@@ -55,6 +55,11 @@ jobs:
           set -Eeuo pipefail
           command -v gcc
           go version
+          # These embed roots are intentionally gitignored build outputs.
+          # Empty placeholders make a source-only compile valid without
+          # downloading/building the large Xray and daemon bundles.
+          mkdir -p backend/bin corebundle/core
+          touch backend/bin/.gitkeep corebundle/core/.gitkeep
           go build -trimpath -o "$RUNNER_TEMP/amin-vpn-ui-verify" .
           test -s "$RUNNER_TEMP/amin-vpn-ui-verify"
           file "$RUNNER_TEMP/amin-vpn-ui-verify"
