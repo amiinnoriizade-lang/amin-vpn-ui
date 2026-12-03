@@ -77,6 +77,8 @@ the core rather than by a daemon, and they work as **inbounds and outbounds**:
 
 ## Installing the Panel
 
+> **Stable release note:** The command below installs the latest published release from the `main` branch. It does not install an unmerged pull-request build such as AMIN-UI 3.2.40. To test that build, follow [the isolated 3.2.40 test guide](docs/TEST-INSTALL-3.2.40.md).
+
 ```bash
 curl -Ls https://raw.githubusercontent.com/amiinnoriizade-lang/amin-vpn-ui/refs/heads/main/deploy.sh | sudo bash
 ```
