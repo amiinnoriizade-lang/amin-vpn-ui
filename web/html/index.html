@@ -28,597 +28,190 @@
     </a-alert>
   </transition>
 
-  <!-- Reserve the viewport height on first paint so the bento grid does not
-       pop in against a collapsed container. -->
+  <!-- New AMIN command console. The previous bo-bento dashboard is intentionally retired. -->
   <div v-if="!loadingStates.fetched" :style="{ minHeight: 'calc(100vh - 160px)' }"></div>
 
-  <div class="bo-bento amin-dashboard-layout" v-else>
+  <main class="amin-home-v2" v-else aria-label="AMIN command dashboard">
+    <header class="amin-v2-hero">
+      <div class="amin-v2-brand">
+        <img class="amin-v2-crown" src="{{ .base_path }}assets/img/amin-brand-crown-logo-dedicated.png" alt="AMIN crown">
+        <div>
+          <small class="amin-v2-eyebrow">AMIN / SECURE NETWORK CONTROL</small>
+          <h1>AMIN <span>COMMAND</span></h1>
+          <p>[[ serverLabel ]] <span v-if="osLine">· [[ osLine ]]</span></p>
+        </div>
+      </div>
+      <div class="amin-v2-hero-status" role="status" aria-live="polite">
+        <i class="amin-v2-live-dot"></i>
+        <span>PANEL TELEMETRY</span>
+        <strong>[[ status.xray.stateMsg || 'System status available' ]]</strong>
+      </div>
+    </header>
 
-    <!-- Live KPI strip: every value is bound to the existing panel model. -->
-    
+    <section class="amin-v2-kpis" aria-label="Live network statistics">
+      <article class="amin-v2-kpi kpi-online">
+        <span class="amin-v2-kpi-icon">◉</span>
+        <div><small>{{ i18n "online" }}</small><strong class="num">[[ userStats.online ]]</strong><em>LIVE CONNECTIONS</em></div>
+      </article>
+      <article class="amin-v2-kpi kpi-users">
+        <span class="amin-v2-kpi-icon">♙</span>
+        <div><small>{{ i18n "pages.index.totalUsers" }}</small><strong class="num">[[ userStats.total ]]</strong><em>[[ userStats.depleted ]] DEPLETED</em></div>
+      </article>
+      <article class="amin-v2-kpi kpi-up">
+        <span class="amin-v2-kpi-icon">↑</span>
+        <div><small>{{ i18n "pages.index.upload" }}</small><strong class="num">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<i>/s</i></strong><em>[[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]] SENT</em></div>
+      </article>
+      <article class="amin-v2-kpi kpi-down">
+        <span class="amin-v2-kpi-icon">↓</span>
+        <div><small>{{ i18n "pages.index.download" }}</small><strong class="num">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<i>/s</i></strong><em>[[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]] RECEIVED</em></div>
+      </article>
+    </section>
 
-
-    <section class="amin-dashboard-overview" aria-label="Server location and live statistics">
-      <article class="bo-tile amin-location-card" aria-label="Verified server location">
-        <div class="bo-tile-head"><div><span class="bo-world-kicker">AMIN SERVER / LOCATION</span><h3 class="bo-tile-title">Server location</h3></div><span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">[[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">LOCATION UNAVAILABLE</template><template v-else>DETECTING LOCATION</template></span></div>
-        <div class="bo-world-location">
-          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
-          <span class="bo-world-location-icon">⌖</span>
-          <div class="bo-world-location-copy">
-            <small>PANEL EGRESS COUNTRY</small>
+    <section class="amin-v2-showcase" aria-label="AMIN global network and server identity">
+      <article class="amin-v2-panel">
+        <div class="amin-v2-panel-head">
+          <div><small>GLOBAL NETWORK / EGRESS</small><h2>Network overview</h2></div>
+          <span class="amin-v2-chip" :class="panelLoc.found ? '' : 'chip-gold'"><i></i>{{ if .perms.accessOverview }}<template v-if="panelLoc.found && panelLocationText">[[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">LOCATION UNAVAILABLE</template><template v-else>DETECTING LOCATION</template>{{ else }}PANEL STATUS{{ end }}</span>
+        </div>
+        <div class="amin-v2-map-wrap">
+          <div class="amin-v2-map-grid" aria-hidden="true"></div>
+          <img src="{{ .base_path }}assets/img/amin-world-map.png" alt="Illustrative AMIN global network map" loading="eager" decoding="async">
+          <div class="amin-v2-map-caption">ILLUSTRATIVE GLOBAL ROUTES <b>•</b> ENCRYPTED NETWORK</div>
+        </div>
+        <div class="amin-v2-location">
+          <span class="amin-v2-location-pin">⌖</span>
+          <div>
+            <small>VERIFIED PANEL EGRESS</small>
             <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
-            <strong v-else>Location unavailable</strong>
+            <strong v-else-if="panelLoc.checked">Location unavailable</strong>
+            <strong v-else>Checking location…</strong>
             <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
           </div>
-          <figure class="bo-country-landmark" v-if="panelLandmark.url">
-            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
-            <figcaption>
-              <span>[[ panelLandmark.title ]]</span>
-              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
-              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
-            </figcaption>
-          </figure>
+          <span class="amin-v2-country-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
         </div>
-        <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Verified server egress</span><span v-else><i class="bo-world-legend-cyan"></i> Waiting for verified location</span></div>
       </article>
-      <article class="bo-tile amin-command-card" aria-label="AMIN live command center">
-        <div class="amin-command-head">
-          <div><span class="bo-world-kicker">AMIN COMMAND / LIVE TELEMETRY</span><h3 class="bo-tile-title">Live command center</h3></div>
-          <span class="bo-world-live"><i></i> LIVE DATA</span>
+
+      <article class="amin-v2-panel amin-v2-guardian-panel">
+        <div class="amin-v2-panel-head">
+          <div><small>AMIN INFRASTRUCTURE</small><h2>Core guardian</h2></div>
+          <span class="amin-v2-chip chip-purple"><i></i> AMIN CORE</span>
         </div>
-        <div class="amin-dashboard-metrics" aria-label="Live user and traffic statistics">
-        <div class="amin-metric amin-metric--online" aria-label="Online users">
-          <span class="amin-metric-icon"><a-icon type="user"></a-icon></span>
-          <div class="amin-metric-copy">
-            <span class="amin-metric-label">{{ i18n "online" }}</span>
-            <strong class="amin-metric-value num" aria-live="polite">[[ userStats.online ]]</strong>
-            <span class="amin-metric-foot">LIVE CONNECTIONS</span>
-          </div>
+        <div class="amin-v2-guardian-art">
+          <img src="{{ .base_path }}assets/img/amin-character.png" alt="AMIN cyber guardian" loading="eager" decoding="async">
         </div>
-        <div class="amin-metric amin-metric--users" aria-label="Total users">
-          <span class="amin-metric-icon"><a-icon type="team"></a-icon></span>
-          <div class="amin-metric-copy">
-            <span class="amin-metric-label">{{ i18n "pages.index.totalUsers" }}</span>
-            <strong class="amin-metric-value num" aria-live="polite">[[ userStats.total ]]</strong>
-            <span class="amin-metric-foot">DEPLETED: [[ userStats.depleted ]]</span>
-          </div>
+        <div class="amin-v2-rack-art">
+          <img src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server rack" loading="lazy" decoding="async">
         </div>
-        <div class="amin-metric amin-metric--upload" aria-label="Live upload speed">
-          <span class="amin-metric-icon"><a-icon type="arrow-up"></a-icon></span>
-          <div class="amin-metric-copy">
-            <span class="amin-metric-label">{{ i18n "pages.index.upload" }}</span>
-            <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<small>/s</small></strong>
-            <span class="amin-metric-foot">SENT: [[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span>
-          </div>
-        </div>
-        <div class="amin-metric amin-metric--download" aria-label="Live download speed">
-          <span class="amin-metric-icon"><a-icon type="arrow-down"></a-icon></span>
-          <div class="amin-metric-copy">
-            <span class="amin-metric-label">{{ i18n "pages.index.download" }}</span>
-            <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<small>/s</small></strong>
-            <span class="amin-metric-foot">RECEIVED: [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span>
-          </div>
-        </div>
-      </div>
-      </article>
-    </section>
-    <section class="amin-dashboard-visual" aria-label="Global network and AMIN server artwork">
-      <article class="bo-tile amin-global-map" aria-label="AMIN global network map">
-        <div class="bo-tile-head bo-world-head">
-        <div>
-          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
-          <h3 class="bo-tile-title">Global Network Map</h3>
-        </div>
-        <span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">PANEL EGRESS · [[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">EGRESS LOCATION UNAVAILABLE</template><template v-else>CHECKING PANEL EGRESS</template></span>
-      </div>
-        <div class="bo-world-stage">
-        <div class="bo-world-grid" aria-hidden="true"></div>
-        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
-        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
-        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
-      </div>
-      </article>
-      <article class="bo-tile amin-character-rack" aria-label="AMIN server guardian and rack">
-        <div class="bo-tile-head"><div><span class="bo-world-kicker">AMIN INFRASTRUCTURE</span><h3 class="bo-tile-title">Server guardian</h3></div><span class="amin-server-specs-state"><i></i> AMIN CORE</span></div>
-        <div class="amin-guardian-stage"><img class="amin-guardian-art" src="{{ .base_path }}assets/img/amin-character.png" alt="AMIN cyber guardian" loading="eager" decoding="async"></div>
-        <div class="amin-rack-stage"><img class="amin-rack-art" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server rack" loading="lazy" decoding="async"></div>
+        <div class="amin-v2-guardian-foot"><span>SERVER IDENTITY</span><strong>[[ serverLabel ]]</strong></div>
       </article>
     </section>
 
-    <!-- Dedicated server profile: hardware and health are no longer squeezed
-         into the identity/character card. All values remain live panel bindings. -->
-    <article class="bo-tile amin-server-specs" aria-label="Live server specifications">
-      <div class="bo-tile-head amin-server-specs-head">
-        <div>
-          <span class="bo-world-kicker">AMIN SERVER / LIVE TELEMETRY</span>
-          <h3 class="bo-tile-title">{{ i18n "pages.index.systemStatus" }}</h3>
+    <section class="amin-v2-lower-grid" aria-label="Live resources and traffic">
+      <article class="amin-v2-panel">
+        <div class="amin-v2-panel-head"><div><small>LIVE TELEMETRY</small><h2>{{ i18n "pages.index.systemStatus" }}</h2></div><span class="amin-v2-chip chip-purple">RESOURCE LOAD</span></div>
+        <div class="amin-v2-vitals">
+          <div class="amin-v2-vital" v-for="v in vitals" :key="v.key">
+            <div class="amin-v2-ring" :class="ringClass(v.percent)">
+              <svg viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="18"></circle>
+                <circle class="amin-v2-ring-value" cx="22" cy="22" r="18" :style="{ strokeDashoffset: ringOffset(v.percent) }"></circle>
+              </svg>
+              <strong class="num">[[ v.percent ]]%</strong>
+            </div>
+            <div><b>[[ v.label ]]</b><small>[[ v.meta ]]</small></div>
+          </div>
         </div>
-        <span class="amin-server-specs-state"><i></i> LIVE SYSTEM DATA</span>
-      </div>
-      <dl class="bo-spec">
-        <!-- Order is deliberate: where this panel egresses and how long the two
-             things that can independently restart (the panel, the machine) have
-             been up, then service health, then the hardware facts that never
-             change while we run. -->
-        <div class="bo-spec-row" v-if="panelLocationText">
-          <span class="bo-spec-ico bo-spec-ico--loc"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-globe"></use></svg></span>
-          <dt class="bo-spec-key">{{ i18n "pages.index.panelLocation" }}</dt>
-          <dd class="bo-spec-val" :class="{ 'bo-muted': panelLocationFailed }">[[ panelLocationText ]]</dd>
-        </div>
-        <!-- Two uptimes, not one. A panel restarted an hour ago on a host up for
-             months is worth seeing, and the single "Uptime" row this replaced
-             showed only the host's, so a panel that had crashed and come back
-             looked identical to one that had never stopped. -->
-        <div class="bo-spec-row">
-          <span class="bo-spec-ico bo-spec-ico--panel"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-shield"></use></svg></span>
-          <dt class="bo-spec-key">{{ i18n "pages.index.panelUptime" }}</dt>
-          <dd class="bo-spec-val num">[[ TimeFormatter.formatUptime(status.appUptime) ]]</dd>
-        </div>
-        <div class="bo-spec-row">
-          <span class="bo-spec-ico bo-spec-ico--os"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-server"></use></svg></span>
-          <dt class="bo-spec-key">{{ i18n "pages.index.serverUptime" }}</dt>
-          <dd class="bo-spec-val num">[[ TimeFormatter.formatUptime(status.uptime) ]]</dd>
-        </div>
-        {{ if .perms.accessCoreSettings }}
-        <div class="bo-spec-row">
-          <span class="bo-spec-ico bo-spec-ico--health"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-shield"></use></svg></span>
-          <dt class="bo-spec-key">{{ i18n "pages.index.vpnServices" }}</dt>
-          <dd class="bo-spec-val num" :class="allCoresHealthy ? 'bo-ok' : 'bo-warn'">[[ healthSummary ]]</dd>
-        </div>
-        {{ end }}
-        <div class="bo-spec-row" v-if="status.cpuModel">
-          <span class="bo-spec-ico bo-spec-ico--cpu"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-cpu"></use></svg></span>
-          <dt class="bo-spec-key">CPU</dt>
-          <dd class="bo-spec-val">[[ status.cpuModel ]]</dd>
-        </div>
-        <div class="bo-spec-row">
-          <span class="bo-spec-ico bo-spec-ico--cores"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-grid"></use></svg></span>
-          <dt class="bo-spec-key">Cores</dt>
-          <dd class="bo-spec-val num">[[ CPUFormatter.cpuCoreFormat(status.cpuCores) ]]<span v-if="status.cpuSpeedMhz"> at [[ CPUFormatter.cpuSpeedFormat(status.cpuSpeedMhz) ]]</span></dd>
-        </div>
-        <!-- Fitted memory, not the live usage the tile below graphs. The DDR
-             generation and clock come from SMBIOS and are simply absent on most
-             hypervisors, so this row shrinks to a bare capacity rather than
-             disappearing. -->
-        <div class="bo-spec-row" v-if="ramText">
-          <span class="bo-spec-ico bo-spec-ico--ram"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-ram"></use></svg></span>
-          <dt class="bo-spec-key">RAM</dt>
-          <dd class="bo-spec-val num">[[ ramText ]]</dd>
-        </div>
-        <div class="bo-spec-row" v-if="status.kernel">
-          <span class="bo-spec-ico bo-spec-ico--kernel"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-zap"></use></svg></span>
-          <dt class="bo-spec-key">Kernel</dt>
-          <dd class="bo-spec-val num">[[ status.kernel ]]</dd>
-        </div>
-        <!-- Whether this machine is a guest, and of what. Detected once per
-             panel start (it cannot change while we run), so a host that
-             reports nothing is bare metal rather than still being probed. -->
-        <div class="bo-spec-row">
-          <span class="bo-spec-ico bo-spec-ico--virt"><svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-box"></use></svg></span>
-          <dt class="bo-spec-key">{{ i18n "pages.index.virtualized" }}</dt>
-          <dd class="bo-spec-val">[[ virtText ]]</dd>
-        </div>
-      </dl>
-    </article>
+      </article>
 
-    <section class="amin-dashboard-live" aria-label="Live users, traffic and system resources">
-    
-
-    <!-- ===== throughput ===== -->
-    <article class="bo-tile bo-t-flow" aria-label='{{ i18n "pages.index.overallSpeed" }}'>
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.overallSpeed" }}</h3>
-        <!-- Interface picker. "All" is the default and sums every non-loopback
-             NIC, which is what the aggregate netIO already reports. -->
-        <span class="bo-iface-pick">
-          <a-select size="small" v-model="ifaceFilter" :style="{ minWidth: '120px' }"
-            :dropdown-class-name="themeSwitcher.currentTheme" @change="onIfaceChange">
+      <article class="amin-v2-panel">
+        <div class="amin-v2-panel-head">
+          <div><small>NETWORK THROUGHPUT</small><h2>{{ i18n "pages.index.overallSpeed" }}</h2></div>
+          <a-select size="small" v-model="ifaceFilter" :style="{ minWidth: '110px' }" :dropdown-class-name="themeSwitcher.currentTheme" @change="onIfaceChange">
             <a-select-option value="">{{ i18n "all" }}</a-select-option>
             <a-select-option v-for="n in ifaceNames" :key="n" :value="n">[[ n ]]</a-select-option>
           </a-select>
-        </span>
-      </div>
-      <div class="bo-flow-cols">
-        <div class="bo-flow-col bo-flow-col--up">
-          <div class="bo-flow-label">
-            <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-arrow-up"></use></svg>
-            {{ i18n "pages.index.upload" }}
-          </div>
-          <div class="bo-flow-value num" aria-live="polite">
-            [[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<span class="bo-unit">/s</span>
-          </div>
-          <!-- height matches .bo-flow-chart's 96px in components.css. The prop said
-               130 while the CSS forced the <svg> to 96, and preserveAspectRatio="none"
-               squashed the whole plot to 74% of its intended height, thinning the
-               stroke vertically along with it. -->
-          <div class="bo-flow-chart">
-            <sparkline :data="history.up" :vb-width="420" :height="96" :autoscale="true" :log-scale="true"
-              :max-points="HISTORY_POINTS" :fill-opacity="0.14" :stroke="chartColors.accent"
-              :show-grid="false" :padding-left="2" :padding-right="2"
-              :padding-top="6" :padding-bottom="6" />
-          </div>
         </div>
-        <div class="bo-flow-col bo-flow-col--down">
-          <div class="bo-flow-label">
-            <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-arrow-down"></use></svg>
-            {{ i18n "pages.index.download" }}
-          </div>
-          <div class="bo-flow-value num" aria-live="polite">
-            [[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<span class="bo-unit">/s</span>
-          </div>
-          <div class="bo-flow-chart">
-            <sparkline :data="history.down" :vb-width="420" :height="96" :autoscale="true" :log-scale="true"
-              :max-points="HISTORY_POINTS" :fill-opacity="0.14" :stroke="chartColors.info"
-              :show-grid="false" :padding-left="2" :padding-right="2"
-              :padding-top="6" :padding-bottom="6" />
-          </div>
+        <div class="amin-v2-traffic-row">
+          <div><small><i></i>{{ i18n "pages.index.upload" }}</small><strong class="num">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]/s</strong></div>
+          <sparkline :data="history.up" :vb-width="420" :height="58" :autoscale="true" :log-scale="true" :max-points="HISTORY_POINTS" :fill-opacity="0.14" :stroke="chartColors.accent" :show-grid="false" :padding-left="2" :padding-right="2" :padding-top="5" :padding-bottom="5" />
         </div>
-      </div>
-      <div class="bo-divider"></div>
-      <div class="bo-flow-footer">
-        <div class="bo-mini-stat">
-          <span class="bo-mini-stat-label">{{ i18n "pages.index.sent" }}</span>
-          <span class="bo-mini-stat-value num">[[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span>
+        <div class="amin-v2-traffic-row">
+          <div><small><i class="traffic-down"></i>{{ i18n "pages.index.download" }}</small><strong class="num">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]/s</strong></div>
+          <sparkline :data="history.down" :vb-width="420" :height="58" :autoscale="true" :log-scale="true" :max-points="HISTORY_POINTS" :fill-opacity="0.14" :stroke="chartColors.info" :show-grid="false" :padding-left="2" :padding-right="2" :padding-top="5" :padding-bottom="5" />
         </div>
-        <div class="bo-mini-stat bo-mini-stat--end">
-          <span class="bo-mini-stat-label">{{ i18n "pages.index.received" }}</span>
-          <span class="bo-mini-stat-value num">[[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span>
-        </div>
-      </div>
-    </article>
-
-    
-
-    <!-- ===== vitals ===== -->
-    <article class="bo-tile bo-t-vit" aria-label='{{ i18n "pages.index.systemStatus" }}'>
-      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "pages.index.systemStatus" }}</h3></div>
-      <div class="bo-vit-list">
-
-        <div class="bo-vit-item" v-for="v in vitals" :key="v.key">
-          <div class="bo-vit-row">
-            <div class="bo-ring-wrap">
-              <svg viewBox="0 0 40 40" aria-hidden="true">
-                <circle class="bo-ring-track" cx="20" cy="20" r="16"></circle>
-                <circle class="bo-ring-progress" :class="ringClass(v.percent)" cx="20" cy="20" r="16"
-                  :style="{ strokeDashoffset: ringOffset(v.percent) }"></circle>
-              </svg>
-              <span class="bo-ring-icon">
-                <svg class="bo-icon" aria-hidden="true"><use :href="'#bo-i-' + v.icon"></use></svg>
-              </span>
-            </div>
-            <div class="bo-vit-info">
-              <div class="bo-vit-top">
-                <span class="bo-vit-name">[[ v.label ]]</span>
-                <span class="bo-vit-pct num">[[ v.percent ]]%</span>
-              </div>
-              <p class="bo-vit-meta">[[ v.meta ]]</p>
-            </div>
-          </div>
-          <!-- The component's default paddings (32 left, 20 bottom) assume a
-               full-size chart with axes; at 24px tall they leave a negative
-               draw area, so they are zeroed out here.
-               `fit` because 20px of draw height cannot resolve a 0..100 axis:
-               against the fixed scale an idle machine drew a straight line. The
-               10-point floor keeps a genuinely flat series (disk, idle swap)
-               flat instead of magnifying its last decimal. -->
-          <div class="bo-vit-spark">
-            <sparkline :data="history[v.key]" :vb-width="240" :height="24"
-              :max-points="HISTORY_POINTS" :fill-opacity="0.14" :stroke="chartColors.accent"
-              :show-grid="false" :show-marker="false" :stroke-width="1.5"
-              :fit="!v.rate" :min-span="10" :autoscale="!!v.rate" :log-scale="!!v.rate"
-              :padding-left="0" :padding-right="0" :padding-top="2" :padding-bottom="2" />
-          </div>
-        </div>
-
-      </div>
-      <div class="bo-divider"></div>
-      <div class="bo-tile-head bo-tile-head--sub"><h3 class="bo-tile-title">{{ i18n "pages.index.connectionCount" }}</h3></div>
-      <div class="bo-conn-body">
-        <div class="bo-conn-stat bo-conn-stat--tcp">
-          <span class="bo-conn-label">
-            <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-link"></use></svg>TCP
-          </span>
-          <span class="bo-conn-value num">[[ status.tcpCount ]]</span>
-        </div>
-        <div class="bo-conn-stat bo-conn-stat--udp">
-          <span class="bo-conn-label">
-            <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-link"></use></svg>UDP
-          </span>
-          <span class="bo-conn-value num">[[ status.udpCount ]]</span>
-        </div>
-      </div>
-      <div class="bo-conn-ratio">
-        <span class="bo-conn-ratio-seg bo-conn-ratio-seg--tcp" :style="{ width: connRatio.tcp }"></span>
-        <span class="bo-conn-ratio-seg bo-conn-ratio-seg--udp" :style="{ width: connRatio.udp }"></span>
-      </div>
-
-      <div class="bo-divider"></div>
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.ipAddresses" }}</h3>
-        <button type="button" class="bo-icon-btn bo-icon-btn--ghost" @click="showIp = !showIp"
-          :aria-label='`{{ i18n "pages.index.toggleIpVisibility" }}`' :aria-pressed="String(!showIp)">
-          <svg class="bo-icon bo-icon-16" aria-hidden="true">
-            <use :href="showIp ? '#bo-i-eye' : '#bo-i-eye-off'"></use>
-          </svg>
-        </button>
-      </div>
-      <div class="bo-ip-row">
-        <span class="bo-ip-label">IPv4</span>
-        <span class="bo-ip-value num">[[ showIp ? status.publicIP.ipv4 : maskIp(status.publicIP.ipv4) ]]</span>
-      </div>
-      <div class="bo-ip-row">
-        <span class="bo-ip-label">IPv6</span>
-        <span class="bo-ip-value num">[[ showIp ? status.publicIP.ipv6 : maskIp(status.publicIP.ipv6) ]]</span>
-      </div>
-    </article>
-
-    
-
+        <div class="amin-v2-guardian-foot"><span>{{ i18n "pages.index.sent" }}: [[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span><strong>{{ i18n "pages.index.received" }}: [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</strong></div>
+      </article>
     </section>
 
-    <section class="amin-dashboard-activity" aria-label="Recent connections and VPN services">
-      <article class="bo-tile bo-t-recent" aria-label="Recent connections">
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
-        <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
-      </div>
-      <div class="bo-recent-list" v-if="recentConnections.length">
-        <div class="bo-recent-row" v-for="connection in recentConnections" :key="connection.email">
-          <span class="bo-recent-led" :class="{ 'is-online': connection.online }" aria-hidden="true"></span>
-          <span class="bo-recent-email" :title="connection.email">[[ connection.email ]]</span>
-          <span class="bo-recent-state" :class="{ 'is-online': connection.online }">
-            [[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]
-          </span>
-          <time class="bo-recent-time" v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
-        </div>
-      </div>
-      <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
-    </article>
-    <!-- ===== VPN services =====
-         Core Settings only. The daemon states come from /panel/core/status,
-         which that permission gates, and every chip navigates to the Core page,
-         which it also gates. Rendered for anyone else the tile would be twelve
-         chips reading "unknown" that redirect on click. -->
-    {{ if .perms.accessCoreSettings }}
-    <article class="bo-tile bo-t-svc" aria-label='{{ i18n "pages.index.vpnServices" }}'>
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.vpnServices" }}</h3>
-        <span class="bo-tile-meta">[[ vpnSummary ]]</span>
-      </div>
-      <div class="bo-svc-grid">
-        <button type="button" class="bo-svc-chip" v-for="c in vpnCoreStatuses()" :key="c.name"
-          :data-state="coreStateKey(c.state)"
-          :aria-label="coreLabel(c.name) + ': ' + coreStateText(c.state)"
-          @click="openCore(c.name)">
-          <span class="bo-svc-led"></span>
-          <span class="bo-svc-name">[[ coreLabel(c.name) ]]</span>
-          <span class="bo-svc-state">[[ coreStateText(c.state) ]]</span>
-        </button>
-      </div>
-    </article>
-    {{ end }}
-
-    
-
-    </section>
-
-    <section class="amin-dashboard-operations" aria-label="VPN engine and AMIN panel controls">
-    <!-- ===== Xray ===== -->
-    <article class="bo-tile bo-t-xray" aria-label='{{ i18n "pages.index.xrayStatus" }}'>
-      <img class="amin-tile-art amin-tile-art--shield" src="{{ .base_path }}assets/img/amin-security-shield.png"
-        alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">{{ i18n "pages.index.xrayStatus" }}</h3>
-        <a-popover v-if="status.xray.state == 'error'" :overlay-class-name="themeSwitcher.currentTheme">
-          <span slot="title">
-            <a-row type="flex" align="middle" justify="space-between">
-              <a-col><span>{{ i18n "pages.index.xrayErrorPopoverTitle" }}</span></a-col>
-              <a-col><a-icon type="bars" class="cursor-pointer float-right" @click="openLogs()"></a-icon></a-col>
-            </a-row>
-          </span>
-          <template slot="content">
-            <span class="max-w-400" v-for="line in (status.xray.errorMsg || '').split('\n')">[[ line ]]</span>
-          </template>
-          <span class="bo-status-pill bo-status-pill--error">
-            <span class="bo-dot bo-dot--error"></span>[[ status.xray.stateMsg ]]
-          </span>
-        </a-popover>
-        <span v-else class="bo-status-pill" :class="xrayPillClass" aria-live="polite">
-          <span class="bo-dot" :class="xrayDotClass"></span>[[ status.xray.stateMsg ]]
-        </span>
-      </div>
-      <div class="bo-kv-row">
-        <span class="bo-kv-label">{{ i18n "pages.index.xrayStatus" }}</span>
-        <span class="bo-kv-value num bo-kv-with-action">
-          [[ status.xray.version != 'Unknown' ? 'v' + status.xray.version : '-' ]]
-          <button type="button" class="bo-inline-btn" @click="openSelectV2rayVersion"
-            title='{{ i18n "pages.index.xraySwitch" }}' aria-label='{{ i18n "pages.index.xraySwitch" }}'>
-            <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-info"></use></svg>
-          </button>
-        </span>
-      </div>
-      <div class="bo-kv-row">
-        <span class="bo-kv-label">{{ i18n "pages.index.operationHours" }}</span>
-        <span class="bo-kv-value num">[[ TimeFormatter.formatUptime(status.appStats.uptime) ]]</span>
-      </div>
-      <div class="bo-divider"></div>
-      <div class="bo-btn-row">
-        <!-- Xray's own output, the same source Core Settings reads. This tile's log
-             button used to open the ACCESS log instead, which the shipped template
-             disables ("access": "none"), so the one button on the Xray tile answered
-             with an empty modal on every default install. -->
-        {{ if .perms.manageOverview }}
-        <button type="button" class="bo-icon-btn" @click="openCoreLogs('xray')">
-          <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-file"></use></svg>{{ i18n "pages.index.logs" }}
-        </button>
-        {{ end }}
-        <!-- The access log is a different thing: per-connection rows with Direct /
-             Blocked filters. Gated on whether that file is actually being written,
-             not on ipLimitEnable, which is now an unconditional true. -->
-        {{ if .perms.manageOverview }}
-        <button type="button" class="bo-icon-btn" v-if="xrayAccessLogEnable" @click="openXrayLogs()">
-          <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-file"></use></svg>{{ i18n "pages.xray.accessLog" }}
-        </button>
-        {{ end }}
-        <!-- Stopping Xray drops every client on the panel and the geofiles dialog
-             rewrites what routing resolves against, so both answer to the bit that
-             says this overview may act. Without it the tile still reports Xray's
-             state; it just cannot change it. The Xray permission is no longer ANDed
-             on top: that made the controls unreachable for a reseller, whose derived
-             mask never carries a settings bit. Note the same two Xray actions are
-             also offered on the Xray settings page under the Xray bit alone, so this
-             gate scopes THIS page, not the capability. -->
-        {{ if .perms.manageOverview }}
-        <button type="button" class="bo-icon-btn bo-icon-btn--danger" @click="stopXrayService">
-          <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-stop"></use></svg>{{ i18n "pages.index.stopXray" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="restartXrayService">
-          <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-refresh"></use></svg>{{ i18n "pages.index.restartXray" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openGeofiles()">
-          <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-globe"></use></svg>{{ i18n "pages.index.geofiles" }}
-        </button>
-        {{ end }}
-      </div>
-    </article>
-
-    
-
-    <!-- ===== VPN-UI panel + updater ===== -->
-    <article class="bo-tile bo-t-vpnui" aria-label="AMIN-UI">
-      <img class="amin-tile-art amin-tile-art--widgets" src="{{ .base_path }}assets/img/amin-dashboard-widgets.png"
-        alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <div class="bo-tile-head">
-        <h3 class="bo-tile-title">AMIN-UI</h3>
-        <button type="button" class="bo-icon-btn bo-icon-btn--accent"
-          :disabled="panelUpdate.checking" @click="checkForUpdate(true)">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-refresh"></use></svg>
-          {{ i18n "pages.index.checkUpdate" }}
-        </button>
-      </div>
-      <div class="bo-vpnui-body">
-        <div>
-          <a rel="noopener" href="https://github.com/amiinnoriizade-lang/amin-vpn-ui" target="_blank"
-            :style="{ color: 'inherit', textDecoration: 'none' }">
-            <div class="bo-vpnui-version num">v{{ .cur_ver }}</div>
-          </a>
-          <p v-if="panelUpdate.checked && !panelUpdate.available && !panelUpdate.checking"
-            class="bo-status-line bo-status-line--ok">
-            <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-check-circle"></use></svg>
-            {{ i18n "pages.index.upToDate" }}
-          </p>
-          <p v-else-if="panelUpdate.available" class="bo-status-line bo-status-line--warn">
-            <svg class="bo-icon bo-icon-16" aria-hidden="true"><use href="#bo-i-download"></use></svg>
-            {{ i18n "pages.index.updateAvailable" }} <span class="num">v[[ panelUpdate.latest ]]</span>
-          </p>
-          <a-tooltip v-if="panelUpdate.error" :title="panelUpdate.error">
-            <p class="bo-status-line" :style="{ color: 'var(--error)', cursor: 'help' }">
-              <a-icon type="warning"></a-icon>
-            </p>
-          </a-tooltip>
-
-          <div v-if="panelUpdate.updating" :style="{ marginTop: '12px' }">
-            <a-progress :percent="panelUpdate.percent"
-              :status="panelUpdate.phase === 'error' ? 'exception' : (panelUpdate.phase === 'restarting' ? 'success' : 'active')"
-              size="small"></a-progress>
-            <div :style="{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }">
-              <span :style="{ color: 'var(--info)', whiteSpace: 'nowrap', fontSize: '12.5px' }">
-                [[ panelUpdatePhaseText() ]]
-              </span>
-              <span v-if="panelUpdateSpeedText()" class="num"
-                :style="{ color: 'var(--text-3)', whiteSpace: 'nowrap', fontSize: '12.5px' }">
-                [[ panelUpdateSpeedText() ]]
-              </span>
-              <!-- Only the DOWNLOAD is abortable: once the binary swap starts
-                   there is nothing safe to undo, so the button retires itself
-                   rather than offering a cancel the server would refuse. -->
-              {{ if .perms.manageOverview }}
-              <button type="button" class="bo-icon-btn bo-icon-btn--danger bo-update-cancel"
-                v-if="panelUpdate.phase === 'downloading'"
-                :disabled="panelUpdate.cancelling" @click="cancelPanelUpdate">
-                <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-stop"></use></svg>
-                [[ panelUpdate.cancelling ? '{{ i18n "pages.index.updateCancelling" }}' : '{{ i18n "pages.index.updateCancel" }}' ]]
-              </button>
-              {{ end }}
-            </div>
+    <section class="amin-v2-lower-grid" aria-label="Connections and VPN services">
+      {{ if .perms.accessInbounds }}
+      <article class="amin-v2-panel">
+        <div class="amin-v2-panel-head"><div><small>CLIENT ACTIVITY</small><h2>{{ i18n "pages.index.recentConnections" }}</h2></div><span class="amin-v2-online-count"><i></i>[[ userStats.online ]] {{ i18n "online" }}</span></div>
+        <div class="amin-v2-connection-list" v-if="recentConnections.length">
+          <div class="amin-v2-connection" v-for="connection in recentConnections" :key="connection.email">
+            <i :class="{ active: connection.online }"></i>
+            <b :title="connection.email">[[ connection.email ]]</b>
+            <span :class="{ active: connection.online }">[[ connection.online ? '{{ i18n "online" }}' : '{{ i18n "lastOnline" }}' ]]</span>
+            <time v-if="!connection.online && connection.lastOnlineMs > 0">[[ IntlUtil.formatDate(connection.lastOnlineMs) ]]</time>
           </div>
         </div>
+        <div class="amin-v2-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
+      </article>
+      {{ end }}
 
-        <!-- The update is not armed from here any more: it opens the release
-             notes first, so the operator reads what is about to replace the
-             running binary before agreeing to it. -->
-        <div class="bo-btn-row">
-          {{ if .perms.manageOverview }}
-          <button type="button" class="bo-btn bo-btn--primary"
-            v-if="panelUpdate.available && !panelUpdate.updating"
-            @click="openUpdateModal">{{ i18n "pages.index.updateNow" }}</button>
-          {{ end }}
-          <!-- Manual update: a binary the operator names themselves. Offered whether
-               or not the release check found anything, because its whole point is the
-               box that cannot reach GitHub, where the check is exactly what fails.
-               The two sources are kept behind one button so the tile leads with the
-               ordinary path, and picking it opens a dialog rather than swapping in two
-               more buttons: which END does the transfer is not guessable from the
-               labels, and the sentence that says so does not fit on a tile button.
-               The file input is hidden and driven by that dialog so the tile keeps
-               its own styling. -->
-          {{ if .perms.manageOverview }}
-          <button type="button" class="bo-btn bo-btn--ghost bo-btn--icon"
-            v-if="!panelUpdate.updating" @click="manualModal.visible = true">
-            <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-download"></use></svg>
-            {{ i18n "pages.index.manualUpdate" }}
-          </button>
-          <input type="file" ref="panelBinaryInput" :style="{ display: 'none' }"
-            @change="onPanelBinaryPicked">
-          {{ end }}
-          <!-- Always offered, unlike Update Now: it is the one action on this
-               tile that does not depend on the release check having run. -->
-          <button type="button" class="bo-btn bo-btn--ghost bo-btn--icon"
-            @click="openDonateModal">
-            <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-heart"></use></svg>
-            {{ i18n "pages.index.donate" }}
+      {{ if .perms.accessCoreSettings }}
+      <article class="amin-v2-panel">
+        <div class="amin-v2-panel-head"><div><small>ENGINE HEALTH</small><h2>{{ i18n "pages.index.vpnServices" }}</h2></div><span class="amin-v2-service-summary">[[ vpnSummary ]]</span></div>
+        <div class="amin-v2-services">
+          <button type="button" v-for="c in vpnCoreStatuses()" :key="c.name" :data-state="coreStateKey(c.state)" @click="openCore(c.name)" :aria-label="coreLabel(c.name) + ': ' + coreStateText(c.state)">
+            <i></i><b>[[ coreLabel(c.name) ]]</b><span>[[ coreStateText(c.state) ]]</span>
           </button>
         </div>
-      </div>
-    </article>
-
-
-    
-
-    <!-- ===== manage ===== -->
-    <!-- Every button here is escalation-class: the logs name other admins'
-         inbounds, clients and IPs; config.json carries every inbound's secrets;
-         backup and restore are the whole database, users table and bcrypt hashes
-         included. It used to answer only to the super admin role for exactly that
-         reason.
-
-         The operator chose otherwise on 2026-07-31, with the consequence stated:
-         manageOverview now opens this tile, so whoever holds that bit can take the
-         panel. It is a deliberate delegation, not an oversight. The server agrees
-         (requireOverviewManage on each route), so this gate hides what the caller
-         cannot do rather than being the only thing stopping them. -->
-    {{ if .perms.manageOverview }}
-    <article class="bo-tile bo-t-manage" aria-label='{{ i18n "menu.link" }}'>
-      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "menu.link" }}</h3></div>
-      <div class="bo-btn-row bo-btn-row--compact">
-        <button type="button" class="bo-icon-btn" @click="openAllLogs()">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-file"></use></svg>{{ i18n "pages.index.logs" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openConfig">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-sliders"></use></svg>{{ i18n "pages.index.config" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openBackup">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-download"></use></svg>{{ i18n "pages.index.backup" }}
-        </button>
-        <button type="button" class="bo-icon-btn" @click="openRestore">
-          <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-refresh"></use></svg>{{ i18n "pages.index.restore" }}
-        </button>
-      </div>
-    </article>
-    {{ end }}
+      </article>
+      {{ end }}
     </section>
 
-  </div>
+    <section class="amin-v2-lower-grid" aria-label="Server profile and operations">
+      <article class="amin-v2-panel amin-v2-specs-panel">
+        <div class="amin-v2-panel-head"><div><small>HOST PROFILE</small><h2>Server specifications</h2></div><a-button size="small" type="link" @click="openRenameServer">{{ i18n "edit" }}</a-button></div>
+        <dl>
+          <div><dt>SERVER</dt><dd>[[ serverLabel ]]</dd></div>
+          <div><dt>OPERATING SYSTEM</dt><dd>[[ osLine || '-' ]]</dd></div>
+          <div><dt>CPU</dt><dd>[[ cpuLine || '-' ]]</dd></div>
+          <div><dt>MEMORY</dt><dd>[[ ramText || '-' ]]</dd></div>
+          <div><dt>PANEL UPTIME</dt><dd>[[ TimeFormatter.formatUptime(status.appUptime) ]]</dd></div>
+          <div><dt>SERVER UPTIME</dt><dd>[[ TimeFormatter.formatUptime(status.uptime) ]]</dd></div>
+          <div><dt>VIRTUALIZATION</dt><dd>[[ virtText ]]</dd></div>
+          <div><dt>VPN CORES</dt><dd>[[ healthSummary ]]</dd></div>
+          <div v-if="status.publicIP && status.publicIP.ipv4"><dt>PUBLIC IPv4</dt><dd>[[ showIp ? status.publicIP.ipv4 : maskIp(status.publicIP.ipv4) ]]</dd></div>
+          <div v-if="status.publicIP && status.publicIP.ipv6"><dt>PUBLIC IPv6</dt><dd>[[ showIp ? status.publicIP.ipv6 : maskIp(status.publicIP.ipv6) ]]</dd></div>
+          <div><dt>TCP / UDP</dt><dd>[[ status.tcpCount ]] / [[ status.udpCount ]]</dd></div>
+        </dl>
+        <a-button size="small" type="link" @click="showIp = !showIp">[[ showIp ? 'Hide IP addresses' : 'Show IP addresses' ]]</a-button>
+      </article>
+
+      <article class="amin-v2-panel amin-v2-ops-panel">
+        <div class="amin-v2-panel-head"><div><small>ENGINE CONTROL</small><h2>{{ i18n "pages.index.xrayStatus" }}</h2></div><span class="amin-v2-chip" :class="xrayPillClass"><i></i>[[ status.xray.stateMsg ]]</span></div>
+        <div class="amin-v2-xray-version">XRAY <strong>[[ status.xray.version || '-' ]]</strong></div>
+        <p class="amin-v2-xray-error" v-if="status.xray.state === 'error'">[[ status.xray.errorMsg ]]</p>
+        <div class="amin-v2-action-grid">
+          <a-button block @click="openXrayLogs">{{ i18n "pages.index.logs" }}</a-button>
+          <a-button block @click="openCore('xray')">{{ i18n "pages.index.xrayStatus" }}</a-button>
+          <a-button block @click="openConfig">{{ i18n "pages.index.config" }}</a-button>
+          <a-button block @click="openBackup">{{ i18n "pages.index.backup" }}</a-button>
+          <a-button block @click="openRestore">{{ i18n "pages.index.restore" }}</a-button>
+        </div>
+        {{ if .perms.manageOverview }}
+        <div class="amin-v2-action-grid amin-v2-manage-actions">
+          <a-button block @click="openAllLogs">{{ i18n "pages.index.logs" }}</a-button>
+          <a-button block @click="openConfig">{{ i18n "pages.index.config" }}</a-button>
+          <a-button block @click="openBackup">{{ i18n "pages.index.backup" }}</a-button>
+          <a-button block @click="openRestore">{{ i18n "pages.index.restore" }}</a-button>
+        </div>
+        {{ end }}
+      </article>
+    </section>
+  </main>
 </a-spin>
   <!-- Panel update confirmation. The release notes are the whole point of the
        dialog: replacing the running binary and restarting is not something to
