@@ -2174,3 +2174,59 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
     max-height: 76px !important;
   }
 }
+
+
+/* ===== Complete AMIN artwork composition ===== */
+.bo-ident-top { position:relative; z-index:2; }
+.amin-ident-brand-mark {
+  display:block;
+  flex:0 0 auto;
+  width:clamp(42px,4.2vw,62px);
+  height:clamp(42px,4.2vw,62px);
+  object-fit:contain;
+  margin-inline-start:8px;
+  filter:drop-shadow(0 0 9px rgba(255,211,106,.28)) drop-shadow(0 0 16px rgba(54,229,255,.16));
+}
+.bo-t-xray,.bo-t-vpnui { position:relative; isolation:isolate; overflow:hidden; }
+.amin-tile-art {
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  object-fit:contain;
+  user-select:none;
+}
+.amin-tile-art--shield {
+  width:104px;
+  height:104px;
+  top:42px;
+  right:12px;
+  opacity:.19;
+  filter:drop-shadow(0 0 16px rgba(54,229,255,.42)) saturate(1.25);
+}
+.bo-t-xray > :not(.amin-tile-art) { position:relative; z-index:1; }
+.amin-tile-art--widgets {
+  width:clamp(118px,13vw,174px);
+  height:112px;
+  right:10px;
+  top:46px;
+  opacity:.13;
+  filter:drop-shadow(0 0 18px rgba(168,117,255,.35)) saturate(1.2);
+}
+.bo-t-vpnui > :not(.amin-tile-art) { position:relative; z-index:1; }
+.bo-t-vpnui .bo-vpnui-body { position:relative; z-index:1; }
+.bo-rail-brand .bo-rail-brand-crest {
+  border-radius:12px;
+  transition:filter .2s ease,transform .2s ease;
+}
+.bo-rail-brand a:hover .bo-rail-brand-crest {
+  transform:translateY(-2px);
+  filter:drop-shadow(0 0 10px rgba(54,231,255,.58)) drop-shadow(0 0 20px rgba(166,107,255,.3));
+}
+@media (max-width:680px) {
+  .amin-ident-brand-mark { width:38px;height:38px;margin-inline-start:4px; }
+  .amin-tile-art--shield { width:76px;height:76px;top:44px;right:8px;opacity:.13; }
+  .amin-tile-art--widgets { width:104px;height:82px;top:42px;right:6px;opacity:.10; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .bo-rail-brand .bo-rail-brand-crest { transition:none!important; }
+}
