@@ -105,3 +105,87 @@ body {
   .bo-bento .bo-tile { transition:border-color .22s ease,box-shadow .22s ease; }
   .bo-bento .bo-tile:hover { border-color:rgba(54,229,255,.52)!important;box-shadow:0 18px 48px rgba(0,0,0,.4),0 0 30px rgba(54,229,255,.12)!important; }
 }
+
+
+/* AMIN 3.2.41 — real-device responsive override.
+   Android/iOS browsers can request a desktop layout viewport while the physical
+   screen remains a phone. A width-only breakpoint therefore leaves the dashboard
+   in its tablet grid. Coarse-pointer devices get the compact single-column layout
+   even when "Desktop site" is enabled; ordinary desktop mice retain the desktop
+   composition. */
+@media screen and (pointer: coarse) and (max-width: 1100px) {
+  .bo-shell { min-width: 0 !important; overflow-x: clip !important; }
+  .bo-main { min-width: 0 !important; width: calc(100% - 54px) !important; }
+  .bo-rail {
+    flex: 0 0 54px !important; width: 54px !important; min-width: 54px !important;
+    padding: 10px 3px !important;
+  }
+  .bo-rail-item {
+    width: 46px !important; min-height: 44px !important; margin: 3px 0 !important;
+    padding-inline: 0 !important; justify-content: center !important;
+  }
+  .bo-rail-item span, .bo-rail-brand span { display: none !important; }
+  .bo-rail-brand { padding-inline: 4px !important; }
+  .bo-rail-brand img { max-width: 42px !important; }
+  .bo-content { width: 100% !important; min-width: 0 !important; padding: 10px !important; }
+  .bo-bento.amin-dashboard-layout {
+    display: flex !important; flex-direction: column !important;
+    width: 100% !important; min-width: 0 !important; gap: 12px !important;
+  }
+  .amin-dashboard-hero, .amin-dashboard-live, .amin-dashboard-activity,
+  .amin-dashboard-operations {
+    display: grid !important; grid-template-columns: minmax(0,1fr) !important;
+    grid-auto-flow: row !important; width: 100% !important; min-width: 0 !important;
+    gap: 12px !important;
+  }
+  .amin-dashboard-hero { grid-template-areas: "identity" "world" !important; }
+  .amin-dashboard-live { grid-template-areas: "users" "vitals" "traffic" !important; }
+  .amin-dashboard-activity { grid-template-areas: "recent" "services" !important; }
+  .amin-dashboard-operations { grid-template-areas: "xray" "panel" "manage" !important; }
+  .amin-dashboard-hero > .bo-tile, .amin-dashboard-live > .bo-tile,
+  .amin-dashboard-activity > .bo-tile, .amin-dashboard-operations > .bo-tile {
+    grid-column: 1 !important; grid-row: auto !important;
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    min-height: 0 !important; height: auto !important; padding: 14px !important;
+  }
+  .amin-dashboard-hero > .bo-t-ident { min-height: 310px !important; }
+  .amin-dashboard-hero > .bo-t-world { min-height: 0 !important; }
+  .amin-dashboard-hero .bo-t-world .bo-world-stage {
+    height: clamp(220px, 58vw, 340px) !important; min-height: 220px !important;
+    flex: 0 0 auto !important;
+  }
+  .amin-dashboard-live .bo-t-users .bo-people {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 8px !important;
+  }
+  .amin-dashboard-live .bo-t-users .bo-person {
+    min-width: 0 !important; min-height: 96px !important; padding: 10px 8px !important;
+  }
+  .amin-dashboard-live .bo-t-users .bo-person-val {
+    font-size: clamp(20px,4vw,28px) !important;
+  }
+  .amin-dashboard-live .bo-t-flow .bo-flow-cols {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  .bo-tile-title { font-size: 15px !important; }
+  .bo-spec-key, .bo-person-key, .bo-flow-label, .bo-vit-meta {
+    font-size: 11px !important; line-height: 1.45 !important;
+  }
+  .bo-spec-val, .bo-person-val, .bo-flow-value, .bo-vit-pct {
+    font-size: 13px !important; overflow-wrap: anywhere !important;
+  }
+  .ant-table-wrapper { max-width: 100% !important; overflow-x: auto !important; }
+  .ant-modal { max-width: calc(100vw - 20px) !important; margin: 10px auto !important; }
+}
+@media screen and (pointer: coarse) and (max-width: 520px) {
+  .bo-main { width: calc(100% - 48px) !important; }
+  .bo-rail { flex-basis: 48px !important; width: 48px !important; min-width: 48px !important; }
+  .bo-content { padding: 8px !important; }
+  .amin-dashboard-hero .bo-t-ident .amin-ident-guardian {
+    width: 88px !important; height: 126px !important;
+  }
+  .amin-dashboard-hero .bo-t-ident .bo-spec { padding-left: 86px !important; }
+  .amin-dashboard-live .bo-t-users .bo-people { gap: 5px !important; }
+  .amin-dashboard-live .bo-t-users .bo-person { padding: 8px 5px !important; }
+  .amin-dashboard-live .bo-t-users .bo-person-key { font-size: 10px !important; }
+  .amin-dashboard-live .bo-t-flow .bo-flow-cols { grid-template-columns: minmax(0,1fr) !important; }
+}
