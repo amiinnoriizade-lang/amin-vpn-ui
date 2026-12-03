@@ -1,0 +1,33 @@
+name: AMIN self-hosted runner smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/amin-runner-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke:
+    name: Verify AMIN test runner host
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Identify runner host
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "RUNNER_SMOKE_TEST=START"
+          echo "HOST=$(hostname)"
+          echo "OS=$(uname -srm)"
+          echo "USER=$(id -un)"
+          echo "UID=$(id -u)"
+          test "$(id -u)" -ne 0
+          echo "NON_ROOT_EXECUTION=PASS"
+          echo "DISK_SPACE:"
+          df -h /
+          echo "RUNNER_SMOKE_TEST=PASS"
