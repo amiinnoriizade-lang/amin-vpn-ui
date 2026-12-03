@@ -21,7 +21,7 @@ const check = (name, pass, detail = "") => {
   console.log("  [" + (pass ? "PASS" : "FAIL") + "] " + name + (detail ? " — " + detail : ""));
 };
 
-check("command-center dashboard rebuild is versioned as 3.2.52", version === "3.2.52");
+check("panel source version is 3.2.55", version === "3.2.55");
 
 check("shared shell loads Cyberstorm styling on every panel page",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}'));
@@ -323,12 +323,25 @@ check("sidebar logo is a standalone crowned AMIN lockup without invalid nested a
   sidebar.includes('class="bo-rail-brand-caption">CYBER PANEL</span>') &&
   !/<a[^>]*>[\\s\\S]*?<a[^>]*>/.test(sidebar));
 check("every permission-gated sidebar destination renders a dedicated icon tile and readable label",
-  sidebar.includes('class="bo-rail-icon-wrap"><a-icon :type="tab.icon"></a-icon></span>') &&
+  sidebar.includes('class="bo-rail-icon-wrap"') &&
+  sidebar.includes('class="bo-rail-svg"') &&
+  sidebar.includes("tab.icon === 'dashboard'") &&
   sidebar.includes('class="bo-rail-label" v-text="tab.title"') &&
   cyberstorm.includes(".bo-rail-icon-wrap") &&
   cyberstorm.includes(".bo-rail-label") &&
   cyberstorm.includes(".bo-rail-item:nth-child(6n+1)") &&
   cyberstorm.includes(".bo-rail-item:nth-child(6n+5)"));
+check("theme picker exposes Cyberstorm and Nebula presets and persists the selection",
+  read("web/html/component/aThemeSwitch.html").includes("AMIN COLOR SYSTEM") &&
+  read("web/html/component/aThemeSwitch.html").includes("themeSwitcher.setSkin('nebula')") &&
+  read("web/html/component/aThemeSwitch.html").includes("localStorage.setItem('amin-ui-skin', skin)"));
+check("Nebula skin changes the shared shell, rail, cards, controls and overlays",
+  cyberstorm.includes('html[data-amin-skin="nebula"] .bo-shell') &&
+  cyberstorm.includes('html[data-amin-skin="nebula"] .bo-rail') &&
+  cyberstorm.includes('html[data-amin-skin="nebula"] .bo-bento .bo-tile') &&
+  cyberstorm.includes('html[data-amin-skin="nebula"] .bo-shell .ant-btn-primary') &&
+  cyberstorm.includes('html[data-amin-skin="nebula"] body :is(.ant-modal-wrap'));
+
 check("sidebar keeps the full crowned logo and menu labels in expanded and collapsed desktop states",
   cyberstorm.includes(".bo-rail-brand-crest") &&
   cyberstorm.includes(".bo-rail--collapsed .bo-rail-brand-name") &&
