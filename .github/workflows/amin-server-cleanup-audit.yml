@@ -1,0 +1,47 @@
+name: AMIN server cleanup audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/amin-server-cleanup-audit.yml"
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Read-only inventory
+        shell: bash
+        run: |
+          set +e
+          echo "===== HOST / USER ====="
+          hostname
+          id
+          echo
+          echo "===== DISK ====="
+          df -h /
+          echo
+          echo "===== LISTENING TCP/UDP PORTS ====="
+          ss -lntup
+          echo
+          echo "===== RUNNING SERVICES ====="
+          systemctl --no-pager --type=service --state=running
+          echo
+          echo "===== ENABLED SERVICES MATCHING RECENT SETUP ====="
+          systemctl list-unit-files --no-pager | grep -Ei 'actions.runner|amin|vpn-ui|xray|nginx|apache|caddy|docker' || true
+          echo
+          echo "===== RUNNER SERVICE ====="
+          systemctl --no-pager status 'actions.runner.amiinnoriizade-lang-amin-vpn-ui.nex916332174-1011726.service' || true
+          echo
+          echo "===== RECENT INSTALL LOCATIONS ====="
+          du -sh /opt/actions-runner /opt/amin* /opt/vpn-ui /tmp/* 2>/dev/null | sort -h | tail -40
+          echo
+          echo "===== RUNNER DIRECTORY CONTENTS ====="
+          find /opt/actions-runner -maxdepth 2 -type f -printf '%p %s bytes\\n' 2>/dev/null | head -80
+          echo
+          echo "===== FIREWALL STATUS ====="
+          command -v ufw >/dev/null && ufw status verbose || echo "ufw not installed"
+          echo
+          echo "===== RECENTLY CREATED SYSTEMD UNITS ====="
+          find /etc/systemd/system -maxdepth 2 -type f -printf '%TY-%Tm-%Td %TH:%TM %p\\n' 2>/dev/null | sort -r | head -40
