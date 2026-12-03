@@ -1229,3 +1229,268 @@ body .ant-modal-wrap .ant-btn-primary {
 body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel,.ant-cascader-menus) :is(.ant-modal-close,.ant-calendar-picker-icon,.ant-time-picker-icon,.ant-cascader-picker-arrow) {
   color:#9ddff0!important;
 }
+
+
+/* ============================================================
+   AMIN COMMAND CENTER — reference-accurate dashboard hierarchy
+   Row 1: verified server location + four live KPI cards
+   Row 2: world map + guardian with the server rack below
+   Row 3: live hardware/server specification cards
+   Following rows: live traffic, recent clients, services and controls
+   ============================================================ */
+.bo-bento.amin-dashboard-layout {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:18px!important;
+  max-width:1600px!important;
+  margin-inline:auto!important;
+}
+.amin-dashboard-overview {
+  order:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(285px,.82fr) minmax(0,1.58fr)!important;
+  gap:16px!important;
+  align-items:stretch!important;
+  min-width:0!important;
+}
+.amin-location-card {
+  min-width:0!important;
+  min-height:260px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  padding:18px!important;
+  overflow:hidden!important;
+  border-color:rgba(54,229,255,.32)!important;
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(54,229,255,.13),transparent 42%),
+    linear-gradient(145deg,rgba(10,25,46,.98),rgba(7,14,30,.98))!important;
+}
+.amin-location-card .bo-world-location {
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:10px 12px!important;
+  min-width:0!important;
+}
+.amin-location-card .bo-world-flag {
+  grid-column:1;
+  grid-row:1;
+  display:grid!important;
+  place-items:center!important;
+  width:46px!important;
+  height:46px!important;
+  font-size:30px!important;
+  border-radius:12px!important;
+  background:rgba(54,229,255,.09)!important;
+  border:1px solid rgba(54,229,255,.25)!important;
+}
+.amin-location-card .bo-world-location-icon { display:none!important; }
+.amin-location-card .bo-world-location-copy {
+  grid-column:2;
+  grid-row:1;
+  min-width:0!important;
+}
+.amin-location-card .bo-country-landmark {
+  grid-column:1 / -1!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:4px 0 0!important;
+  position:relative!important;
+  overflow:hidden!important;
+  border-radius:13px!important;
+  border:1px solid rgba(54,229,255,.26)!important;
+  background:#071326!important;
+}
+.amin-location-card .bo-country-landmark img {
+  display:block!important;
+  width:100%!important;
+  height:128px!important;
+  object-fit:cover!important;
+  object-position:center 45%!important;
+  filter:saturate(1.12) contrast(1.04)!important;
+}
+.amin-location-card .bo-country-landmark figcaption {
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:4px 8px!important;
+  padding:7px 10px!important;
+  color:#bcd3e9!important;
+  background:linear-gradient(90deg,rgba(5,14,29,.97),rgba(13,25,47,.97))!important;
+  font-size:10px!important;
+}
+.amin-location-card .bo-country-landmark figcaption small { color:#7f9bb9!important; }
+.amin-location-card .bo-country-landmark figcaption a { color:#6cecff!important; }
+.amin-dashboard-metrics {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(112px,1fr))!important;
+  gap:14px!important;
+  min-width:0!important;
+  align-content:stretch!important;
+}
+.amin-dashboard-metrics>.amin-metric {
+  min-width:0!important;
+  min-height:112px!important;
+  margin:0!important;
+  padding:16px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:14px!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,rgba(12,27,48,.98),rgba(7,15,31,.98))!important;
+}
+.amin-dashboard-metrics .amin-metric-icon {
+  flex:0 0 48px!important;
+  width:48px!important;
+  height:48px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:14px!important;
+  font-size:22px!important;
+}
+.amin-dashboard-metrics .amin-metric-icon .anticon { font-size:23px!important; }
+.amin-dashboard-metrics .amin-metric-copy { min-width:0!important; }
+.amin-dashboard-metrics .amin-metric-label { font-size:12px!important; }
+.amin-dashboard-metrics .amin-metric-value {
+  display:block!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  font-size:clamp(21px,2.1vw,31px)!important;
+}
+.amin-dashboard-metrics .amin-metric-foot { font-size:9px!important;letter-spacing:.045em; }
+.amin-dashboard-visual {
+  order:1!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1.55fr) minmax(280px,.72fr)!important;
+  gap:16px!important;
+  align-items:stretch!important;
+  min-width:0!important;
+}
+.amin-global-map {
+  min-width:0!important;
+  min-height:420px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  padding:18px!important;
+  overflow:hidden!important;
+}
+.amin-global-map .bo-world-stage {
+  position:relative!important;
+  flex:1 1 auto!important;
+  min-height:330px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  border:1px solid rgba(54,229,255,.2)!important;
+  border-radius:16px!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(27,107,186,.20),transparent 62%),
+    linear-gradient(145deg,rgba(5,17,36,.94),rgba(7,12,29,.96))!important;
+}
+.amin-global-map .bo-world-grid {
+  position:absolute!important;
+  inset:0!important;
+  pointer-events:none!important;
+  opacity:.45!important;
+}
+.amin-global-map .bo-world-image {
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:360px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  filter:drop-shadow(0 0 22px rgba(54,229,255,.35)) saturate(1.18)!important;
+}
+.amin-character-rack {
+  min-width:0!important;
+  min-height:420px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  padding:16px!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 50% 28%,rgba(168,117,255,.16),transparent 48%),
+    linear-gradient(155deg,rgba(13,21,45,.98),rgba(6,13,28,.99))!important;
+}
+.amin-guardian-stage {
+  flex:1 1 auto!important;
+  min-height:235px!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  position:relative!important;
+}
+.amin-guardian-art {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:290px!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+  filter:drop-shadow(0 0 22px rgba(168,117,255,.30)) drop-shadow(0 0 12px rgba(54,229,255,.18))!important;
+}
+.amin-rack-stage {
+  flex:0 0 130px!important;
+  min-height:130px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  border-top:1px solid rgba(54,229,255,.22)!important;
+  background:linear-gradient(180deg,rgba(54,229,255,.035),rgba(168,117,255,.075))!important;
+  border-radius:12px!important;
+}
+.amin-rack-art {
+  display:block!important;
+  width:100%!important;
+  height:124px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  filter:drop-shadow(0 0 14px rgba(54,229,255,.24))!important;
+}
+.amin-dashboard-layout>.amin-server-specs { order:2!important;width:100%!important;min-width:0!important; }
+.amin-dashboard-live { order:3!important; }
+.amin-dashboard-activity { order:4!important; }
+.amin-dashboard-operations { order:5!important; }
+
+@media (min-width:768px) and (max-width:1100px) {
+  .amin-dashboard-overview { grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr)!important;gap:12px!important; }
+  .amin-dashboard-metrics { gap:10px!important;grid-template-rows:repeat(2,minmax(100px,1fr))!important; }
+  .amin-dashboard-metrics>.amin-metric { padding:11px!important;gap:9px!important; }
+  .amin-dashboard-metrics .amin-metric-icon { flex-basis:40px!important;width:40px!important;height:40px!important; }
+  .amin-dashboard-visual { grid-template-columns:minmax(0,1.35fr) minmax(230px,.8fr)!important;gap:12px!important; }
+  .amin-global-map,.amin-character-rack { min-height:360px!important; }
+  .amin-global-map .bo-world-stage { min-height:280px!important; }
+  .amin-guardian-stage { min-height:190px!important; }
+}
+@media (max-width:767px) {
+  .bo-bento.amin-dashboard-layout { gap:12px!important;padding-inline:0!important; }
+  .amin-dashboard-overview { grid-template-columns:minmax(0,1fr)!important;gap:11px!important; }
+  .amin-location-card { min-height:unset!important;padding:13px!important; }
+  .amin-location-card .bo-country-landmark img { height:145px!important; }
+  .amin-dashboard-metrics { grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:9px!important; }
+  .amin-dashboard-metrics>.amin-metric { min-height:102px!important;padding:10px!important;gap:8px!important;border-radius:13px!important; }
+  .amin-dashboard-metrics .amin-metric-icon { flex-basis:36px!important;width:36px!important;height:36px!important;border-radius:10px!important; }
+  .amin-dashboard-metrics .amin-metric-icon .anticon { font-size:18px!important; }
+  .amin-dashboard-metrics .amin-metric-label { font-size:10px!important; }
+  .amin-dashboard-metrics .amin-metric-value { font-size:clamp(18px,5vw,24px)!important; }
+  .amin-dashboard-metrics .amin-metric-foot { font-size:8px!important; }
+  .amin-dashboard-visual { grid-template-columns:minmax(0,1fr)!important;gap:11px!important; }
+  .amin-global-map { min-height:300px!important;padding:12px!important; }
+  .amin-global-map .bo-world-stage { min-height:235px!important; }
+  .amin-global-map .bo-world-image { max-height:255px!important; }
+  .amin-character-rack { min-height:380px!important;padding:12px!important; }
+  .amin-guardian-stage { min-height:230px!important; }
+  .amin-guardian-art { max-height:260px!important; }
+  .amin-rack-stage { flex-basis:112px!important;min-height:112px!important; }
+  .amin-rack-art { height:106px!important; }
+}
