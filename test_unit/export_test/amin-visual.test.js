@@ -25,8 +25,9 @@ check("subscription page keeps its layout but uses the AMIN Cyberstorm palette",
   read("web/html/settings/panel/subscription/subpage.html").includes('id="amin-subscription-cyberstorm"') &&
   read("web/html/settings/panel/subscription/subpage.html").includes('rgba(13,25,47,.97)') &&
   read("web/html/settings/panel/subscription/subpage.html").includes('QR codes remain on a white field'));
-check("dashboard loads the additive Cyberstorm layer from its base path",
-  dashboard.includes('@import url("{{ .base_path }}assets/css/amin-cyberstorm.css");'));
+check("dashboard inherits the additive Cyberstorm layer from the shared panel shell",
+  sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}') &&
+  !dashboard.includes('@import url("{{ .base_path }}assets/css/amin-cyberstorm.css");'));
 check("Cyberstorm styling preserves the four semantic dashboard grid definitions",
   !cyberstorm.includes("grid-template") &&
   !cyberstorm.includes(".amin-dashboard-") &&
@@ -125,12 +126,12 @@ check("dashboard shows an IPv6 egress address when IPv4 is unavailable",
 check("subscription usage and expiry details use two columns on desktop and one on mobile",
   /<a-descriptions bordered :column="isMobile \? 1 : 2" size="small">/.test(subscription));
 
-check("subscription uses a light readable surface with RGB accents and no lightning overlays",
-  subscription.includes("AMIN LIGHT CUSTOMER SUBSCRIPTION") &&
-  subscription.includes("subscription-page:before") &&
-  subscription.includes("content:none!important") &&
-  subscription.includes("#ffffff") &&
-  subscription.includes("linear-gradient(105deg,#20cde5,#548bff,#c05bdf,#ff65bd)"));
+check("subscription uses the dark AMIN Cyberstorm palette while preserving scan-safe QR surfaces",
+  subscription.includes('id="amin-subscription-cyberstorm"') &&
+  subscription.includes("rgba(13,25,47,.97)") &&
+  subscription.includes("linear-gradient(145deg,#040812 0%,#071226 52%,#09091b 100%)") &&
+  subscription.includes("QR codes remain on a white field") &&
+  !subscription.includes("AMIN LIGHT CUSTOMER SUBSCRIPTION"));
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
