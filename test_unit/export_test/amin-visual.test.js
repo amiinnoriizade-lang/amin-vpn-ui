@@ -36,6 +36,12 @@ check("Cyberstorm skin reaches modal, drawer, select and notification portals ou
   cyberstorm.includes("body :is(.ant-modal-root,.ant-drawer) .ant-btn-primary") &&
   cyberstorm.includes("body :is(.ant-modal-root,.ant-drawer) .ant-form-item-label>label"));
 
+check("Ant Design Vue 1.x body-mounted overlays use Cyberstorm styling",
+  cyberstorm.includes("body :is(.ant-modal-wrap,.ant-calendar-picker-container,.ant-time-picker-panel") &&
+  cyberstorm.includes("body .ant-modal-wrap .ant-btn-primary") &&
+  cyberstorm.includes(".ant-calendar-selected-day .ant-calendar-date") &&
+  cyberstorm.includes(".ant-cascader-menu-item:hover"));
+
 check("subscription page keeps its layout but uses the AMIN Cyberstorm palette",
   read("web/html/settings/panel/subscription/subpage.html").includes('id="amin-subscription-cyberstorm"') &&
   read("web/html/settings/panel/subscription/subpage.html").includes('rgba(13,25,47,.97)') &&
