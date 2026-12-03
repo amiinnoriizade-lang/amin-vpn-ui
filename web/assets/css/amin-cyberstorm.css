@@ -1165,3 +1165,16 @@ body :is(.ant-select-dropdown-menu-item:hover,.ant-dropdown-menu-item:hover) { b
   .bo-shell .ant-modal-body { max-height:calc(100dvh - 150px);overflow:auto; }
   .bo-shell .ant-btn { white-space:normal; }
 }
+
+body :is(.ant-modal-root,.ant-drawer,.ant-select-dropdown,.ant-dropdown,.ant-popover,.ant-tooltip,.ant-message,.ant-notification) :is(.ant-input,.ant-input-number,.ant-select-selection,.ant-input-affix-wrapper,.ant-time-picker-input,.ant-calendar-picker-input,textarea) {
+  color:#eaf5ff!important;background:#071326!important;border-color:rgba(78,174,220,.34)!important;border-radius:9px!important;
+}
+body :is(.ant-modal-root,.ant-drawer,.ant-select-dropdown,.ant-dropdown,.ant-popover,.ant-tooltip,.ant-message,.ant-notification) .ant-btn {
+  color:#d9eaff!important;background:linear-gradient(145deg,#13243e,#0b172b)!important;border:1px solid rgba(92,167,210,.35)!important;border-radius:9px!important;
+}
+body :is(.ant-modal-root,.ant-drawer) .ant-btn-primary {
+  color:#04111c!important;background:linear-gradient(105deg,#36e5ff,#83b8ff 55%,#a875ff)!important;border:0!important;
+}
+body :is(.ant-modal-root,.ant-drawer) .ant-form-item-label>label,
+body :is(.ant-modal-root,.ant-drawer) .ant-modal-confirm-title,
+body :is(.ant-modal-root,.ant-drawer) .ant-modal-confirm-content { color:#dcecff!important; }
