@@ -1891,3 +1891,148 @@ body:has(.subscription-page),body:has(#subscription),body:has(.sub-page) {
  .amin-dashboard-metrics>.amin-metric{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
  .amin-dashboard-metrics>.amin-metric:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.38),0 0 28px color-mix(in srgb,currentColor 18%,transparent)!important}
 }
+
+
+/* === AMIN reference side-rail: compact neon navigation on the right ===
+   Keep the existing permission-filtered Vue tabs and route behavior intact. */
+@media (min-width: 1101px) {
+  .bo-rail {
+    flex: 0 0 108px !important;
+    width: 108px !important;
+    min-width: 108px !important;
+    max-width: 108px !important;
+    padding: 18px 7px 14px !important;
+    gap: 14px !important;
+    background:
+      radial-gradient(ellipse at 50% 4%, rgba(54,231,255,.17), transparent 44%),
+      linear-gradient(180deg, #071426 0%, #080d1d 52%, #10091d 100%) !important;
+    border-left: 1px solid rgba(54,231,255,.32) !important;
+    box-shadow: -16px 0 44px rgba(0,0,0,.42), inset 1px 0 0 rgba(255,255,255,.035) !important;
+  }
+  .bo-rail-brand {
+    min-height: 78px !important;
+    padding: 10px 4px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-bottom: 1px solid rgba(54,231,255,.2) !important;
+    position: relative;
+  }
+  .bo-rail-brand:after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 22%;
+    width: 56%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #36e7ff, #b36bff, transparent);
+    box-shadow: 0 0 12px rgba(54,231,255,.7);
+  }
+  .bo-rail-brand a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid rgba(54,231,255,.3);
+    border-radius: 15px;
+    background: linear-gradient(145deg, rgba(54,231,255,.12), rgba(166,107,255,.1));
+    box-shadow: inset 0 0 18px rgba(54,231,255,.08), 0 0 22px rgba(54,231,255,.09);
+  }
+  .bo-rail-brand-text {
+    font-size: 15px !important;
+    letter-spacing: .035em !important;
+    background: linear-gradient(110deg, #fff4bf 0%, #ffd45c 36%, #36e7ff 78%, #fff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none !important;
+  }
+  .bo-rail-nav {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 4px 0 !important;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(54,231,255,.25) transparent;
+  }
+  .bo-rail-item {
+    min-height: 66px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px 4px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(100,160,210,.12) !important;
+    background: linear-gradient(145deg, rgba(17,34,58,.68), rgba(8,17,33,.76)) !important;
+    color: #a9bfd8 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    font-size: 10px !important;
+    letter-spacing: .01em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+  }
+  .bo-rail-item .anticon {
+    display: block !important;
+    margin: 0 !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    color: #65dff4 !important;
+    filter: drop-shadow(0 0 7px rgba(54,231,255,.55));
+    transition: transform .22s ease, filter .22s ease;
+  }
+  .bo-rail-item:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(54,231,255,.45) !important;
+    background: linear-gradient(145deg, rgba(20,66,91,.8), rgba(26,23,62,.86)) !important;
+    box-shadow: 0 0 22px rgba(54,231,255,.12), inset 0 0 16px rgba(54,231,255,.06) !important;
+  }
+  .bo-rail-item:hover .anticon { transform: translateY(-2px) scale(1.08); }
+  .bo-rail-item.is-active {
+    color: #fff !important;
+    border-color: rgba(54,231,255,.72) !important;
+    background: linear-gradient(145deg, rgba(21,94,119,.62), rgba(57,35,102,.72), rgba(86,28,76,.48)) !important;
+    box-shadow: 0 0 20px rgba(54,231,255,.17), inset 0 0 20px rgba(54,231,255,.11), 0 0 1px 1px rgba(54,231,255,.12) !important;
+  }
+  .bo-rail-item.is-active:before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -1px;
+    top: 17px;
+    width: 3px;
+    height: 32px;
+    margin: 0 !important;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #36e7ff, #b36bff, #ff55c8);
+    box-shadow: 0 0 12px #36e7ff;
+  }
+  .bo-rail-item.is-active .anticon {
+    color: #fff !important;
+    filter: drop-shadow(0 0 9px #36e7ff) drop-shadow(0 0 15px rgba(179,107,255,.65));
+  }
+  .bo-rail-foot {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 0 2px !important;
+    border-top: 1px solid rgba(54,231,255,.2) !important;
+  }
+  .bo-rail-foot a-theme-switch { width: 100%; display: flex; justify-content: center; }
+  .bo-rail-collapse {
+    width: 42px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(145deg, rgba(54,231,255,.15), rgba(166,107,255,.12)) !important;
+    border: 1px solid rgba(54,231,255,.34) !important;
+    box-shadow: 0 0 16px rgba(54,231,255,.1) !important;
+  }
+}
