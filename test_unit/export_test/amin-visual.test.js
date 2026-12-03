@@ -21,7 +21,7 @@ const check = (name, pass, detail = "") => {
   console.log("  [" + (pass ? "PASS" : "FAIL") + "] " + name + (detail ? " — " + detail : ""));
 };
 
-check("command-center dashboard rebuild is versioned as 3.2.51", version === "3.2.51");
+check("command-center dashboard rebuild is versioned as 3.2.52", version === "3.2.52");
 
 check("shared shell loads Cyberstorm styling on every panel page",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}'));
@@ -213,19 +213,18 @@ check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian img/.test(neon));
 
-check("reference dashboard places verified server location beside four real live KPI cards",
-  dashboard.includes('class="amin-dashboard-overview"') &&
-  dashboard.includes('class="bo-tile amin-location-card"') &&
+check("reference dashboard replaces four floating KPI tiles with one unified live command card",
+  dashboard.includes('class="bo-tile amin-command-card"') &&
   dashboard.includes('class="amin-dashboard-metrics"') &&
-  dashboard.includes('class="bo-tile amin-metric amin-metric--online"') &&
-  dashboard.includes('class="bo-tile amin-metric amin-metric--users"') &&
-  dashboard.includes('class="bo-tile amin-metric amin-metric--upload"') &&
-  dashboard.includes('class="bo-tile amin-metric amin-metric--download"') &&
+  dashboard.includes('class="amin-metric amin-metric--online"') &&
+  dashboard.includes('class="amin-metric amin-metric--users"') &&
+  dashboard.includes('class="amin-metric amin-metric--upload"') &&
+  dashboard.includes('class="amin-metric amin-metric--download"') &&
   dashboard.includes('panelLandmark.url') && dashboard.includes('countryFlag(panelLoc.countryCode)') &&
   dashboard.includes('userStats.online') && dashboard.includes('userStats.total') &&
   dashboard.includes('userStats.depleted') && dashboard.includes("ifaceRate('up')") &&
   dashboard.includes("ifaceRate('down')") &&
-  dashboard.indexOf('class="bo-tile amin-location-card"') < dashboard.indexOf('class="amin-dashboard-metrics"'));
+  !dashboard.includes('class="bo-tile amin-metric'));
 check("server landmark uses only country images bundled in the repository",
   dashboard.includes("localCountryAssets.includes(code)") &&
   dashboard.includes("'ae', 'br', 'cn', 'de', 'fi', 'jp', 'nl', 'ru', 'ua', 'us'") &&
