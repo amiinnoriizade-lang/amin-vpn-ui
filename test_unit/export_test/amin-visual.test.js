@@ -209,6 +209,39 @@ check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian img/.test(neon));
 
+check("reference dashboard places verified server location beside four real live KPI cards",
+  dashboard.includes('class="amin-dashboard-overview"') &&
+  dashboard.includes('class="amin-location-card"') &&
+  dashboard.includes('class="amin-dashboard-metrics"') &&
+  dashboard.includes('class="amin-metric amin-metric--online"') &&
+  dashboard.includes('class="amin-metric amin-metric--users"') &&
+  dashboard.includes('class="amin-metric amin-metric--upload"') &&
+  dashboard.includes('class="amin-metric amin-metric--download"') &&
+  dashboard.includes('panelLandmark.url') && dashboard.includes('countryFlag(panelLoc.countryCode)') &&
+  dashboard.includes('userStats.online') && dashboard.includes('userStats.total') &&
+  dashboard.includes('userStats.depleted') && dashboard.includes("ifaceRate('up')") &&
+  dashboard.includes("ifaceRate('down')") &&
+  dashboard.indexOf('class="amin-location-card"') < dashboard.indexOf('class="amin-dashboard-metrics"'));
+check("reference visual row places the world map beside the guardian and rack beneath the character",
+  dashboard.includes('class="amin-global-map"') &&
+  dashboard.includes('assets/img/amin-world-map.png') &&
+  dashboard.includes('class="amin-character-rack"') &&
+  dashboard.includes('assets/img/amin-character.png') &&
+  dashboard.includes('assets/img/amin-server-rack.png') &&
+  dashboard.indexOf('class="amin-guardian-stage"') < dashboard.indexOf('class="amin-rack-stage"') &&
+  !dashboard.includes('class="bo-world-rack"'));
+check("recent connections are retained below the server artwork in the activity section",
+  dashboard.indexOf('class="amin-dashboard-activity"') < dashboard.indexOf('class="bo-tile bo-t-recent"') &&
+  dashboard.includes('recentConnections.length') &&
+  dashboard.includes('class="bo-t-svc"'));
+check("new dashboard composition has desktop, tablet and phone layouts",
+  cyberstorm.includes(".amin-dashboard-overview {") &&
+  cyberstorm.includes(".amin-dashboard-visual {") &&
+  cyberstorm.includes(".amin-dashboard-metrics {") &&
+  cyberstorm.includes("@media (min-width:768px) and (max-width:1100px)") &&
+  cyberstorm.includes("@media (max-width:767px)") &&
+  cyberstorm.includes(".amin-rack-stage {"));
+
 check("dashboard contains the two new composition rows alongside the retained live-data sections",
   dashboard.includes('<div class="bo-bento amin-dashboard-layout" v-else>') &&
   dashboard.includes('<section class="amin-dashboard-overview"') &&
