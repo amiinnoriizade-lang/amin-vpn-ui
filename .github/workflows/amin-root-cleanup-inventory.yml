@@ -1,0 +1,38 @@
+name: AMIN root cleanup inventory
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Root capability and exact service inventory
+        shell: bash
+        run: |
+          set +e
+          echo "===== SUDO ACCESS ====="
+          sudo -n -l 2>&1
+          echo
+          echo "===== ROOT PORT / PROCESS MAP ====="
+          sudo -n ss -lntup 2>&1
+          echo
+          echo "===== VPN / PANEL SERVICE UNITS ====="
+          sudo -n systemctl --no-pager --type=service --all | grep -Ei 'vpn|xray|strongswan|xl2tp|ipsec|openvpn|wireguard|ocserv|3proxy|sing-box|hysteria|tuic|amin' || true
+          echo
+          echo "===== INSTALLED RELATED PACKAGES ====="
+          dpkg-query -W -f='${binary:Package} ${Version}\n' 2>/dev/null | grep -Ei 'xray|strongswan|xl2tp|ppp|openvpn|wireguard|ocserv|sing-box|hysteria|freeradius|vpn-ui' || true
+          echo
+          echo "===== RELATED PROCESSES ====="
+          ps auxww | grep -Ei '[x]ray|[v]pn-ui|[s]trongswan|[x]l2tp|[o]penvpn|[w]ireguard|[s]ing-box|[h]ysteria|[f]reeradius'
+          echo
+          echo "===== RELATED PATHS ====="
+          sudo -n find /etc /usr/local /opt -maxdepth 3 \( -iname '*xray*' -o -iname '*vpn-ui*' -o -iname '*amin-ui*' -o -iname '*strongswan*' -o -iname '*xl2tp*' -o -iname '*openvpn*' -o -iname '*sing-box*' -o -iname '*hysteria*' \) -print 2>/dev/null | head -300
+          echo
+          echo "===== FIREWALL RULES ====="
+          sudo -n nft list ruleset 2>&1 | head -200
+          sudo -n iptables-save 2>&1 | head -200
+          echo
+          echo "===== DISK TOP LEVEL ====="
+          sudo -n du -xhd1 /opt /usr/local /var 2>/dev/null | sort -h
