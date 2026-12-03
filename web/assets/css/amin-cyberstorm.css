@@ -1800,3 +1800,131 @@ html[data-amin-skin="nebula"] .bo-theme-preset.is-selected{background:rgba(132,7
  html[data-amin-skin="nebula"] .bo-shell .ant-btn{transition:all .2s ease!important}
  html[data-amin-skin="nebula"] .bo-bento .bo-tile:hover{transform:translateY(-2px);box-shadow:0 20px 48px rgba(0,0,0,.42),0 0 30px rgba(189,130,255,.15)!important}
 }
+
+
+/* ============================================================
+   AMIN NEBULA — selectable full-panel skin
+   Applied only when the user selects NEBULA in the theme picker.
+   ============================================================ */
+html[data-amin-skin="nebula"] {
+  --amin-cyber-bg:#080511;
+  --amin-cyber-panel:rgba(20,10,31,.97);
+  --amin-cyber-line:rgba(202,104,255,.34);
+  --amin-cyber-cyan:#65f3e7;
+  --amin-cyber-blue:#7897ff;
+  --amin-cyber-violet:#c77bff;
+  --amin-cyber-pink:#ff69c9;
+  --amin-cyber-green:#74f6bd;
+  --amin-cyber-gold:#ffc978;
+  color-scheme:dark;
+}
+html[data-amin-skin="nebula"],
+html[data-amin-skin="nebula"] body {
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(190,72,255,.20),transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(255,73,177,.15),transparent 32%),
+    radial-gradient(ellipse at 50% 100%,rgba(49,223,213,.10),transparent 42%),
+    #080511!important;
+}
+html[data-amin-skin="nebula"] .bo-shell {
+  color:#f8edff!important;
+  background:
+    radial-gradient(ellipse at 10% 12%,rgba(196,81,255,.14),transparent 36%),
+    radial-gradient(ellipse at 92% 18%,rgba(255,77,180,.12),transparent 34%),
+    linear-gradient(145deg,#080511 0%,#160b25 52%,#090d20 100%)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell:after {
+  opacity:.22;
+  background-image:linear-gradient(rgba(206,124,255,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(206,124,255,.075) 1px,transparent 1px);
+}
+html[data-amin-skin="nebula"] .bo-main,
+html[data-amin-skin="nebula"] .bo-content { background:transparent!important; }
+html[data-amin-skin="nebula"] .bo-rail {
+  background:linear-gradient(180deg,#10091d 0%,#0b1023 52%,#19091f 100%)!important;
+  border-color:rgba(211,111,255,.40)!important;
+  box-shadow:-12px 0 42px rgba(0,0,0,.42),inset -1px 0 rgba(220,116,255,.12)!important;
+}
+html[data-amin-skin="nebula"] .bo-rail-brand-link,
+html[data-amin-skin="nebula"] .bo-rail-item {
+  border-color:rgba(203,120,255,.20)!important;
+}
+html[data-amin-skin="nebula"] .bo-rail-brand-name {
+  color:#fff1ff!important;
+  text-shadow:0 0 12px rgba(255,105,201,.72),0 0 26px rgba(190,110,255,.42)!important;
+}
+html[data-amin-skin="nebula"] .bo-rail-brand-caption { color:#e1a4ff!important; }
+html[data-amin-skin="nebula"] .bo-rail-icon-wrap {
+  border-color:currentColor!important;
+  background:color-mix(in srgb,currentColor 18%,rgba(20,8,35,.65))!important;
+  box-shadow:0 0 18px color-mix(in srgb,currentColor 28%,transparent),inset 0 1px rgba(255,255,255,.10)!important;
+}
+html[data-amin-skin="nebula"] .bo-rail-item:nth-child(6n+1) { color:#65f3e7!important; }
+html[data-amin-skin="nebula"] .bo-rail-item:nth-child(6n+2) { color:#8df5b9!important; }
+html[data-amin-skin="nebula"] .bo-rail-item:nth-child(6n+3) { color:#c58aff!important; }
+html[data-amin-skin="nebula"] .bo-rail-item:nth-child(6n+4) { color:#ffc978!important; }
+html[data-amin-skin="nebula"] .bo-rail-item:nth-child(6n+5) { color:#ff70c9!important; }
+html[data-amin-skin="nebula"] .bo-rail-item:nth-child(6n) { color:#83a8ff!important; }
+html[data-amin-skin="nebula"] .bo-rail-item.is-active {
+  color:#fff!important;
+  border-color:rgba(255,105,201,.72)!important;
+  background:linear-gradient(145deg,rgba(186,78,225,.28),rgba(70,74,160,.25),rgba(21,13,39,.96))!important;
+  box-shadow:0 0 22px rgba(255,105,201,.20),inset 0 0 18px rgba(190,110,255,.13)!important;
+}
+html[data-amin-skin="nebula"] .bo-rail-item.is-active .bo-rail-icon-wrap {
+  color:#ff9bdc!important;border-color:#ff80d2!important;background:rgba(255,105,201,.20)!important;
+  box-shadow:0 0 20px rgba(255,105,201,.38)!important;
+}
+html[data-amin-skin="nebula"] .bo-topbar {
+  background:linear-gradient(90deg,rgba(17,9,31,.96),rgba(26,12,39,.88))!important;
+  border-color:rgba(206,119,255,.32)!important;
+  box-shadow:0 8px 34px rgba(0,0,0,.32),0 1px 18px rgba(255,105,201,.09)!important;
+}
+html[data-amin-skin="nebula"] .bo-bento .bo-tile,
+html[data-amin-skin="nebula"] .bo-shell .ant-card {
+  color:#f8edff!important;
+  background:linear-gradient(145deg,rgba(29,15,45,.97),rgba(12,10,29,.98))!important;
+  border:1px solid rgba(202,104,255,.31)!important;
+  border-radius:18px!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.055),0 0 26px rgba(201,93,255,.08)!important;
+  backdrop-filter:blur(15px);
+}
+html[data-amin-skin="nebula"] .bo-bento .bo-tile:before {
+  background:linear-gradient(90deg,transparent,#65f3e7,#c77bff,#ff69c9,transparent)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell :is(h1,h2,h3,h4,h5,.ant-typography,.ant-card-head-title,.ant-card-extra) { color:#f8edff!important; }
+html[data-amin-skin="nebula"] .bo-shell :is(.ant-form-item-label>label,.ant-descriptions-item-label,.ant-statistic-title,.ant-empty-description) { color:#c6a9dc!important; }
+html[data-amin-skin="nebula"] .bo-shell :is(.ant-input,.ant-input-number,.ant-select-selection,.ant-input-affix-wrapper,.ant-time-picker-input,textarea) {
+  color:#fff1ff!important;background:rgba(12,8,27,.88)!important;border-color:rgba(205,116,255,.38)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell :is(.ant-input:focus,.ant-input-number:focus,.ant-select-focused .ant-select-selection,.ant-input-affix-wrapper-focused) {
+  border-color:#ff79d0!important;box-shadow:0 0 0 2px rgba(255,105,201,.14),0 0 16px rgba(199,123,255,.12)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell .ant-btn-primary {
+  color:#180b27!important;
+  background:linear-gradient(105deg,#65f3e7,#a58cff 52%,#ff79ce)!important;
+  border:0!important;box-shadow:0 0 22px rgba(255,105,201,.20)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell :is(.ant-table-thead>tr>th,.ant-table-tbody>tr>td) {
+  border-color:rgba(202,104,255,.20)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell .ant-table-thead>tr>th {
+  color:#f0caff!important;background:linear-gradient(90deg,#25113c,#21142f)!important;
+}
+html[data-amin-skin="nebula"] .bo-shell .ant-table-tbody>tr>td { color:#f2e7fb!important;background:rgba(15,9,29,.78)!important; }
+html[data-amin-skin="nebula"] .bo-shell .ant-table-tbody>tr:hover>td { background:rgba(199,123,255,.13)!important; }
+html[data-amin-skin="nebula"] body :is(.ant-modal-wrap,.ant-drawer,.ant-select-dropdown,.ant-dropdown,.ant-popover,.ant-tooltip,.ant-message,.ant-notification) :is(.ant-modal-content,.ant-drawer-content,.ant-popover-inner,.ant-select-dropdown,.ant-dropdown-menu,.ant-tooltip-inner,.ant-message-notice-content,.ant-notification-notice) {
+  color:#f8edff!important;background:linear-gradient(145deg,#211231,#100b22)!important;
+  border-color:rgba(202,104,255,.38)!important;box-shadow:0 18px 48px rgba(0,0,0,.52),0 0 26px rgba(255,105,201,.08)!important;
+}
+html[data-amin-skin="nebula"] .bo-theme-menu {
+  color:#f8edff!important;background:linear-gradient(145deg,#211231,#100b22)!important;
+}
+html[data-amin-skin="nebula"] .bo-theme-preset {
+  color:#e9d7f7!important;border-color:rgba(202,104,255,.25)!important;background:rgba(255,255,255,.035)!important;
+}
+html[data-amin-skin="nebula"] .bo-theme-preset.is-selected {
+  color:#fff!important;border-color:#ff79ce!important;background:rgba(199,123,255,.16)!important;
+}
+html[data-amin-skin="nebula"] .bo-theme-swatch-nebula {
+  background:linear-gradient(120deg,#65f3e7,#a58cff,#ff69c9)!important;
+}
