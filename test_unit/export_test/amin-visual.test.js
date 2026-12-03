@@ -29,10 +29,13 @@ check("subscription page keeps its layout but uses the AMIN Cyberstorm palette",
 check("dashboard inherits the additive Cyberstorm layer from the shared panel shell",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}') &&
   !dashboard.includes('@import url("{{ .base_path }}assets/css/amin-cyberstorm.css");'));
-check("Cyberstorm styling preserves the four semantic dashboard grid definitions",
-  !cyberstorm.includes("grid-template") &&
-  !cyberstorm.includes(".amin-dashboard-") &&
-  dashboard.split('<section class="amin-dashboard-').length - 1 === 4);
+check("Cyberstorm styling rebuilds the four semantic dashboard sections without removing their markup",
+  cyberstorm.includes(".amin-dashboard-hero") &&
+  cyberstorm.includes(".amin-dashboard-live") &&
+  cyberstorm.includes(".amin-dashboard-activity") &&
+  cyberstorm.includes(".amin-dashboard-operations") &&
+  dashboard.split('<section class="amin-dashboard-').length - 1 === 4 &&
+  cyberstorm.includes(".bo-rail-brand .bo-rail-brand-crest"));
 check("global map status is bound to the verified panel egress lookup",
   dashboard.includes('v-if="panelLoc.found && panelLocationText"') &&
   dashboard.includes('PANEL EGRESS · [[ panelLocationText ]]') &&
