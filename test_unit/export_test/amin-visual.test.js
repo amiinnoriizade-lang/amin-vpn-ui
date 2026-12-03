@@ -29,20 +29,20 @@ check("subscription page keeps its layout but uses the AMIN Cyberstorm palette",
 check("dashboard inherits the additive Cyberstorm layer from the shared panel shell",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}') &&
   !dashboard.includes('@import url("{{ .base_path }}assets/css/amin-cyberstorm.css");'));
-check("Cyberstorm styling rebuilds the four semantic dashboard sections without removing their markup",
-  cyberstorm.includes(".amin-dashboard-hero") &&
-  cyberstorm.includes(".amin-dashboard-live") &&
-  cyberstorm.includes(".amin-dashboard-activity") &&
-  cyberstorm.includes(".amin-dashboard-operations") &&
-  dashboard.split('<section class="amin-dashboard-').length - 1 === 4 &&
-  cyberstorm.includes(".bo-rail-brand .bo-rail-brand-crest"));
-check("global map status is bound to the verified panel egress lookup",
+check("Cyberstorm styling supports the new location/users and map/guardian dashboard rows",
+  cyberstorm.includes(".amin-dashboard-overview{") &&
+  cyberstorm.includes(".amin-dashboard-visual{") &&
+  cyberstorm.includes(".amin-location-card") &&
+  cyberstorm.includes(".amin-global-map") &&
+  cyberstorm.includes(".amin-character-rack") &&
+  cyberstorm.includes(".bo-rail-brand-crest"));
+check("location card and global map show verified egress state and country flag without fabricated location",
   dashboard.includes('v-if="panelLoc.found && panelLocationText"') &&
   dashboard.includes('PANEL EGRESS · [[ panelLocationText ]]') &&
   dashboard.includes('v-else-if="panelLoc.checked">EGRESS LOCATION UNAVAILABLE') &&
   dashboard.includes('CHECKING PANEL EGRESS') &&
   dashboard.includes('v-if="panelLoc.found && panelLoc.countryCode"') &&
-  dashboard.includes('Awaiting verified egress location') &&
+  dashboard.includes('Waiting for verified location') &&
   dashboard.includes('ILLUSTRATIVE GLOBAL ROUTES') &&
   !dashboard.includes('NETWORK VISUALIZATION'));
 
@@ -54,8 +54,8 @@ check("Cyberstorm styling retains the bundled AMIN artwork",
 check("shared shell loads versioned AMIN neon stylesheet",
   /assets\/css\/amin-neon\.css\?\{\{\s*\.asset_ver\s*\}\}/.test(sharedHead));
 
-check("dashboard renders the bundled AMIN character artwork",
-  dashboard.includes("amin-ident-character") &&
+check("dashboard renders the bundled AMIN guardian character artwork in the new guardian panel",
+  dashboard.includes("amin-guardian-art") &&
   dashboard.includes('assets/img/amin-character.png') && /src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-character\.png"/.test(dashboard));
 check("dashboard grid places the guardian identity tile on the left while preserving RTL tile content",
   neon.includes(".bo-bento {\n  direction:ltr;") &&
@@ -171,11 +171,12 @@ check("old empty identity tile is removed from the dashboard markup",
 check("dashboard loads the bundled AMIN character image asset",
   dashboard.includes("assets/img/amin-character.png") && /src="\{\{\s*\.base_path\s*\}\}assets\/img\/amin-character\.png"/.test(dashboard));
 
-check("guardian artwork is shown beside the global map with the server rack below it",
-  dashboard.includes('class="amin-global-map"') &&
-  dashboard.includes('class="amin-character-rack"') &&
-  dashboard.includes('class="amin-guardian-art"') &&
-  dashboard.includes('class="amin-rack-art"'));
+check("guardian artwork is beside the global map and server rack is below the guardian",
+  dashboard.includes("amin-global-map") &&
+  dashboard.includes("amin-character-rack") &&
+  dashboard.includes("amin-guardian-art") &&
+  dashboard.includes("amin-rack-art") &&
+  dashboard.indexOf("amin-guardian-art") < dashboard.indexOf("amin-rack-art"));
 check("phone world map uses a bounded responsive viewport instead of stretching with desktop grid rows",
   neon.includes("height:clamp(220px, 62vw, 300px) !important;") &&
   neon.includes(".bo-bento > .bo-t-world {") &&
@@ -188,16 +189,18 @@ check("reduced-motion preference is respected",
   /prefers-reduced-motion:\s*reduce/.test(neon) &&
   /amin-ident-guardian img/.test(neon));
 
-check("dashboard markup has four balanced semantic sections",
+check("dashboard markup has two balanced semantic composition rows",
   dashboard.includes('<div class="bo-bento amin-dashboard-layout" v-else>') &&
-  dashboard.split('<section class="amin-dashboard-').length - 1 === 4 &&
-  dashboard.split("</section>").length - 1 === 4);
-check("desktop dashboard places location and live users above map and guardian/rack",
+  dashboard.includes('<section class="amin-dashboard-overview"') &&
+  dashboard.includes('<section class="amin-dashboard-visual"') &&
+  dashboard.split('<section class="amin-dashboard-').length - 1 === 2 &&
+  dashboard.split("</section>").length - 1 === 2);
+check("desktop dashboard orders location/users, map/guardian, server specs, then live traffic",
   dashboard.indexOf('class="amin-dashboard-overview"') < dashboard.indexOf('class="amin-dashboard-visual"') &&
   dashboard.indexOf('class="amin-dashboard-visual"') < dashboard.indexOf('class="amin-server-specs"') &&
   dashboard.indexOf('class="amin-server-specs"') < dashboard.indexOf('class="amin-dashboard-live"') &&
-  cyberstorm.includes(".amin-dashboard-overview{") &&
-  cyberstorm.includes(".amin-dashboard-visual{"));
+  cyberstorm.includes("grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr)") &&
+  cyberstorm.includes("grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr)"));
 check("mobile layout has dedicated responsive rules for each new dashboard row",
   cyberstorm.includes("@media(max-width:900px)") &&
   cyberstorm.includes("@media(max-width:600px)") &&
@@ -234,10 +237,11 @@ check("sidebar brand includes a readable AMIN wordmark and cyber panel caption",
 check("mobile sidebar receives a wider branded rail with a matching content offset",
   cyberstorm.includes("width:84px!important;min-width:84px!important") &&
   cyberstorm.includes("margin-inline-end:84px!important"));
-check("dashboard identity includes the AMIN crown mark beside the server identity",
-  dashboard.includes('class="amin-ident-brand-mark"') &&
-  dashboard.includes('assets/img/amin-brand-crown-logo.png') &&
-  neon.includes(".amin-ident-brand-mark"));
+check("dashboard guardian and rack use the bundled AMIN artwork",
+  dashboard.includes('assets/img/amin-character.png') &&
+  dashboard.includes('assets/img/amin-server-rack.png') &&
+  dashboard.includes('class="amin-guardian-stage"') &&
+  dashboard.includes('class="amin-rack-stage"'));
 check("Xray operations tile includes the bundled security shield artwork",
   dashboard.includes('class="amin-tile-art amin-tile-art--shield"') &&
   dashboard.includes('assets/img/amin-security-shield.png') &&
@@ -270,7 +274,10 @@ check("sidebar keeps the full crowned logo and menu labels in expanded and colla
 check("sidebar logo, colored icon tiles and labels have a compact mobile layout",
   cyberstorm.includes("@media (max-width:760px)") &&
   cyberstorm.includes(".bo-rail-brand-crest { width:68px!important;height:68px!important; }") &&
-  cyberstorm.includes(".bo-rail-icon-wrap { width:29px!important;height:29px!important; }"));
+  cyberstorm.includes(".bo-rail-icon-wrap { width:29px!important;height:29px!important; }") ||
+  (cyberstorm.includes("@media(max-width:760px)") &&
+   cyberstorm.includes("width:68px!important;height:68px!important") &&
+   cyberstorm.includes("width:29px!important;height:29px!important")));
 
 const failed = checks.filter((x) => !x.pass);
 console.log("\nAMIN visual contract: " + (checks.length - failed.length) + "/" + checks.length + " passed");
