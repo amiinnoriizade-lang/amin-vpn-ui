@@ -39,7 +39,6 @@
 
 
     <section class="amin-dashboard-overview" aria-label="Server location and live statistics">
-    <section class="amin-dashboard-overview" aria-label="Server location and live users">
       <article class="bo-tile amin-location-card" aria-label="Verified server location">
         <div class="bo-tile-head"><div><span class="bo-world-kicker">AMIN SERVER / LOCATION</span><h3 class="bo-tile-title">Server location</h3></div><span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">[[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">LOCATION UNAVAILABLE</template><template v-else>DETECTING LOCATION</template></span></div>
         <div class="bo-world-location">
@@ -369,12 +368,6 @@
       </div>
       <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
     </article>
-        <!-- ===== recent connections ===== -->
-    {{ if .perms.accessInbounds }}
-    
-    {{ end }}
-
-
     <!-- ===== VPN services =====
          Core Settings only. The daemon states come from /panel/core/status,
          which that permission gates, and every chip navigates to the Core page,
