@@ -13,6 +13,15 @@
     :overlay-class-name="themeSwitcher.currentTheme">
     <template slot="content">
       <div class="bo-theme-menu">
+        <div class="bo-theme-presets">
+          <div class="bo-theme-presets-title">AMIN COLOR SYSTEM</div>
+          <button type="button" class="bo-theme-preset" :class="{ 'is-selected': themeSwitcher.skin === 'cyberstorm' }" @click="themeSwitcher.setSkin('cyberstorm')">
+            <span class="bo-theme-swatch bo-theme-swatch-cyber"></span><span>CYBERSTORM</span><span class="bo-theme-check">✓</span>
+          </button>
+          <button type="button" class="bo-theme-preset" :class="{ 'is-selected': themeSwitcher.skin === 'nebula' }" @click="themeSwitcher.setSkin('nebula')">
+            <span class="bo-theme-swatch bo-theme-swatch-nebula"></span><span>NEBULA</span><span class="bo-theme-check">✓</span>
+          </button>
+        </div>
         <div id="change-theme" class="bo-theme-row" @mousedown="themeSwitcher.animationsOff()">
           <span>{{ i18n "menu.dark" }}</span>
           <a-switch size="small" :checked="themeSwitcher.isDarkTheme"
@@ -56,6 +65,8 @@
     const darkModePreference = localStorage.getItem('dark-mode');
     const isDarkTheme = darkModePreference === null ? true : darkModePreference === 'true';
     const isUltra = localStorage.getItem('isUltraDarkThemeEnabled') === 'true';
+    const savedSkin = localStorage.getItem('amin-ui-skin') || 'cyberstorm';
+    document.documentElement.setAttribute('data-amin-skin', savedSkin);
     if (isUltra) {
       document.documentElement.setAttribute('data-theme', 'ultra-dark');
     }
@@ -84,6 +95,13 @@
       },
       isDarkTheme,
       isUltra,
+      skin: savedSkin,
+      setSkin(skin) {
+        if (skin !== 'cyberstorm' && skin !== 'nebula') return;
+        this.skin = skin;
+        document.documentElement.setAttribute('data-amin-skin', skin);
+        localStorage.setItem('amin-ui-skin', skin);
+      },
       get currentTheme() {
         return this.isDarkTheme ? 'dark' : 'light';
       },
