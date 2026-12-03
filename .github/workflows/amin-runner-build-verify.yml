@@ -1,0 +1,76 @@
+name: AMIN self-hosted runner build verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - amin-runner-verification
+    paths:
+      - .github/workflows/amin-runner-build-verify.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    name: Verify cleaned server and build AMIN-UI
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify runner host and clean server state
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          echo "HOST=$(hostname)"
+          echo "RUNNER_USER=$(id -un)"
+          echo "RUNNER_UID=$(id -u)"
+          test "$(hostname)" = "nex916332174-1011726"
+          test "$(id -u)" -ne 0
+          systemctl is-active --quiet actions.runner.amiinnoriizade-lang-amin-vpn-ui.nex916332174-1011726.service
+          echo "RUNNER_SERVICE=ACTIVE"
+          if ss -lntup | grep -E ':(208[3-7]|7575|2097|1195|1701|500|4500)([[:space:]]|$)'; then
+            echo "ERROR: a removed panel/VPN port is still listening" >&2
+            exit 1
+          fi
+          echo "PANEL_AND_VPN_PORTS=CLEAN"
+          df -h /
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Compile AMIN-UI on the self-hosted server
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          command -v gcc
+          go version
+          go build -trimpath -o "$RUNNER_TEMP/amin-vpn-ui-verify" .
+          test -s "$RUNNER_TEMP/amin-vpn-ui-verify"
+          file "$RUNNER_TEMP/amin-vpn-ui-verify"
+          echo "AMIN_GO_BUILD=PASS"
+
+      - name: Run Go unit tests
+        run: go test -count=1 ./...
+
+      - name: Run frontend model and export tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node test_unit/export_test/export.test.js
+          node test_unit/export_test/model.test.js
+          node test_unit/export_test/amin-visual.test.js
+
+      - name: Clean verification build output
+        if: always()
+        run: rm -f "$RUNNER_TEMP/amin-vpn-ui-verify"
