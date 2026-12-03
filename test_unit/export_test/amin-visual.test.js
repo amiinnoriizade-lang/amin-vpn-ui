@@ -63,8 +63,9 @@ check("dashboard recent-connections tile uses caller-scoped live endpoints and i
   dashboard.includes("HttpUtil.post('/panel/api/inbounds/lastOnline')") &&
   dashboard.includes("{{ if .perms.accessInbounds }}") &&
   dashboard.includes(".filter(connection => connection.online || connection.lastOnlineMs > 0)") &&
-  neon.includes(".bo-bento > .bo-t-recent") &&
-  neon.includes(".bo-bento > .bo-t-recent { grid-column:span 6; }"));
+  neon.includes(".amin-dashboard-activity > .bo-t-recent") &&
+  neon.includes(".amin-dashboard-activity > .bo-t-recent:before") &&
+  neon.includes(".amin-dashboard-activity > .bo-t-recent { grid-column:span 6; }"));
 
 check("recent-connections labels are localized and online clients never receive a fabricated last-seen time",
   dashboard.includes('{{ i18n "pages.index.recentConnections" }}') &&
