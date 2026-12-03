@@ -186,6 +186,11 @@ func runWebServer() {
 		log.Fatalf("Error initializing database: %v", err)
 	}
 
+	if os.Getenv("AMIN_PREVIEW_MODE") == "1" {
+		runPreviewServer()
+		return
+	}
+
 	// Give the VPN-protocol accounts that predate their subscription support a subId,
 	// so they have a subscription link at all. This runs on every start rather than
 	// only from MigrateDB, because MigrateDB is reached only by the `migrate`

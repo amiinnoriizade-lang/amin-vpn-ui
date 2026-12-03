@@ -161,6 +161,77 @@
 </style>
 
 
+<style id="amin-subscription-cyberstorm">
+/* Keep the subscription page's existing content and responsive geometry; align its surfaces with AMIN Cyberstorm. */
+.subscription-page{
+  --sub-ink:#eaf5ff;--sub-muted:#91a7c3;--sub-line:rgba(75,190,230,.24);--sub-paper:rgba(8,17,34,.96);
+  --sub-canvas:#040812;--sub-teal:#36e5ff;--sub-blue:#5487ff;--sub-gold:#ffd36a;
+  color:var(--sub-ink)!important;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(35,111,190,.18),transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(144,58,210,.15),transparent 32%),
+    linear-gradient(145deg,#040812 0%,#071226 52%,#09091b 100%)!important;
+}
+.subscription-page .amin-sub-hero{
+  border:1px solid rgba(54,229,255,.32);
+  background:linear-gradient(112deg,rgba(8,17,34,.98),rgba(9,20,42,.94) 55%,rgba(27,15,48,.94));
+  box-shadow:0 16px 46px rgba(0,0,0,.38),0 0 34px rgba(54,229,255,.10),inset 0 1px rgba(255,255,255,.05);
+}
+.subscription-page .amin-sub-hero:before{
+  width:52%;background:linear-gradient(90deg,rgba(54,229,255,.13),rgba(168,117,255,.08),transparent);
+}
+.subscription-page .amin-sub-hero img{filter:drop-shadow(0 0 22px rgba(54,229,255,.28)) drop-shadow(0 12px 20px rgba(0,0,0,.35))}
+.subscription-page .amin-sub-hero-kicker{background:rgba(54,229,255,.12);color:#65edff!important;border:1px solid rgba(54,229,255,.25)}
+.subscription-page .amin-sub-hero-kicker:before{background:#45f2b1;box-shadow:0 0 12px #45f2b1}
+.subscription-page .amin-sub-hero-title{color:#f2f8ff!important;text-shadow:0 0 22px rgba(54,229,255,.18)!important}
+.subscription-page .amin-sub-hero-caption{color:#9bb0ca!important}
+.subscription-page .subscription-card,.subscription-page .subscription-connection-card{
+  border:1px solid rgba(69,204,245,.27)!important;border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(13,25,47,.97),rgba(5,11,25,.98))!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 26px rgba(54,229,255,.065)!important;color:#eaf5ff!important;
+}
+.subscription-page .subscription-card>.ant-card-head,.subscription-page .subscription-connection-card>.ant-card-head{
+  background:rgba(8,17,34,.94)!important;border-bottom:1px solid rgba(94,159,205,.18)!important;
+}
+.subscription-page .ant-card-head-title,.subscription-page .ant-card-extra{color:#eaf5ff!important}
+.subscription-page .ant-tag,.subscription-page .qr-tag{
+  border:1px solid rgba(54,229,255,.25)!important;background:rgba(54,229,255,.10)!important;color:#75edff!important;
+}
+.subscription-page .qr-box{border:1px solid rgba(54,229,255,.24);background:rgba(4,12,27,.82);box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 22px rgba(54,229,255,.06)}
+/* QR codes remain on a white field so every client can scan them reliably. */
+.subscription-page .qr-bg,.subscription-page .qr-bg-sub,.subscription-page .qr-bg-sub-inner,.subscription-page .qr-cv{background:#fff!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-view,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-row,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{border-color:rgba(94,159,205,.22)!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label{background:rgba(54,229,255,.08)!important;color:#9bb0ca!important}
+.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{background:rgba(4,12,27,.72)!important;color:#eaf5ff!important}
+.subscription-page .subscription-connection-heading{color:#eaf5ff!important;text-shadow:0 0 16px rgba(54,229,255,.15)!important}
+.subscription-page .connection-field{border-color:rgba(94,159,205,.22);background:rgba(4,12,27,.72)}
+.subscription-page .connection-field-label,.subscription-page .connection-help{color:#91a7c3!important}
+.subscription-page .connection-field-value{color:#eaf5ff!important}
+.subscription-page .connection-copy{border-color:rgba(54,229,255,.28)!important;background:rgba(54,229,255,.10)!important;color:#75edff!important}
+.subscription-page .subscription-link-box{border-color:rgba(54,229,255,.24);background:rgba(4,12,27,.88)!important;color:#aeefff!important}
+.subscription-page .subscription-link-box:hover{border-color:rgba(54,229,255,.55)!important;background:rgba(8,22,42,.96)!important}
+.subscription-page .sub-config-btn,.subscription-page .ant-btn-primary{
+  border:1px solid transparent!important;background:linear-gradient(110deg,#36e5ff,#8a9cff 58%,#a875ff)!important;
+  color:#04111c!important;box-shadow:0 0 20px rgba(54,229,255,.20)!important;font-weight:850;
+}
+.subscription-page .sub-config-btn:hover,.subscription-page .ant-btn-primary:hover{filter:brightness(1.08)}
+.subscription-page .ant-btn:not(.ant-btn-primary):not(.connection-copy){border-color:rgba(94,159,205,.28)!important;background:rgba(8,17,34,.86)!important;color:#dcecff!important}
+.subscription-page .ant-progress-inner{background:rgba(94,159,205,.18)!important}
+.subscription-page .ant-progress-bg{background:linear-gradient(90deg,#36e5ff,#45f2b1)!important;box-shadow:0 0 12px rgba(54,229,255,.28)}
+.subscription-page .ant-input,.subscription-page .ant-select-selection{border-color:rgba(72,185,225,.30)!important;background:rgba(4,12,27,.82)!important;color:#eaf5ff!important}
+.subscription-page .ant-input::placeholder{color:#7188a5!important}
+.subscription-page .ant-divider{border-color:rgba(94,159,205,.20)!important;color:#9bb0ca!important}
+.subscription-page .ant-popover-inner{border:1px solid rgba(54,229,255,.28)!important;background:rgba(8,17,34,.98)!important}
+.subscription-page .ant-popover-inner-content{color:#eaf5ff!important}
+@media(max-width:767px){
+ .subscription-page .amin-sub-hero{box-shadow:0 12px 30px rgba(0,0,0,.34),0 0 20px rgba(54,229,255,.08)}
+ .subscription-page .subscription-card,.subscription-page .subscription-connection-card{box-shadow:0 10px 28px rgba(0,0,0,.30)!important}
+}
+</style>
+
 {{ template "page/body_start" .}}
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' subscription-page'">
     <a-layout-content class="p-2">
@@ -430,74 +501,11 @@
 <script src="{{ .base_path }}assets/js/subscription.js?{{ .asset_ver }}"></script>
 
 
-<style id="amin-subscription-light-rgb">
-/* AMIN LIGHT CUSTOMER SUBSCRIPTION: bright, calm surfaces with restrained RGB neon. */
-.subscription-page,.subscription-page *{color-scheme:light}
-.subscription-page{
-  color:#18243a!important;
-  background:
-    radial-gradient(ellipse at 8% 4%,rgba(54,231,255,.20),transparent 34%),
-    radial-gradient(ellipse at 92% 10%,rgba(255,85,200,.13),transparent 31%),
-    radial-gradient(ellipse at 70% 92%,rgba(166,107,255,.14),transparent 35%),
-    linear-gradient(135deg,#f7fbff 0%,#f1f8ff 48%,#fbf7ff 100%)!important;
-  background-attachment:fixed!important;
-}
-.subscription-page:before,.subscription-page:after{content:none!important;display:none!important;animation:none!important}
-.subscription-page .amin-sub-hero{
-  border:1px solid transparent;
-  background:linear-gradient(110deg,#ffffff,#f0fbff 48%,#fff5fc) padding-box,
-    linear-gradient(105deg,#20cde5,#548bff,#c05bdf,#ff65bd) border-box!important;
-  box-shadow:0 16px 42px rgba(48,85,145,.13),0 0 22px rgba(54,231,255,.12)!important;
-}
-.subscription-page .amin-sub-hero:after{background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(255,255,255,.20) 42%,rgba(255,255,255,.94) 100%)!important}
-.subscription-page .amin-sub-hero-title{color:#172554!important;text-shadow:0 2px 12px rgba(54,130,220,.12)!important}
-.subscription-page .amin-sub-hero-caption{color:#52647e!important}
-.subscription-page .amin-sub-hero-kicker{color:#087f9b!important;text-shadow:none!important}
-.subscription-page .subscription-card,.subscription-page .subscription-connection-card{
-  color:#1b2940!important;background:linear-gradient(145deg,#fff 0%,#fafdff 60%,#fffaff 100%)!important;
-  border:1px solid transparent!important;border-radius:20px!important;
-  background-clip:padding-box!important;
-  box-shadow:0 14px 38px rgba(38,68,112,.11),0 0 0 1px rgba(54,140,220,.10),0 0 20px rgba(54,231,255,.09)!important;
-  backdrop-filter:blur(10px);
-}
-.subscription-page .subscription-card>.ant-card-head,.subscription-page .subscription-connection-card>.ant-card-head{
-  background:linear-gradient(105deg,#087f91,#3978d6 58%,#9654bd)!important;
-  animation:none!important;border-bottom:1px solid rgba(54,231,255,.42)!important;
-}
-.subscription-page .ant-card-head-title,.subscription-page .ant-card-extra{color:#fff!important}
-.subscription-page .subscription-card>.ant-card-body,.subscription-page .subscription-connection-card>.ant-card-body{color:#26364e!important}
-.subscription-page .subscription-connection-heading{color:#172554!important;text-shadow:none!important}
-.subscription-page .connection-field{
-  background:linear-gradient(110deg,#f7fcff,#f8f6ff)!important;
-  border:1px solid rgba(68,139,205,.20)!important;box-shadow:inset 0 1px 0 #fff,0 3px 12px rgba(40,70,120,.045)!important;
-}
-.subscription-page .connection-field-label{color:#64748b!important}
-.subscription-page .connection-field-value{color:#172554!important}
-.subscription-page .connection-help{color:#596b83!important}
-.subscription-page .subscription-link-box,.dark.subscription-page .subscription-link-box,.light.subscription-page .subscription-link-box{
-  background:#f4f9ff!important;color:#164e70!important;border:1px solid rgba(54,160,210,.32)!important;
-  box-shadow:inset 0 0 14px rgba(54,231,255,.06),0 3px 12px rgba(40,70,120,.06)!important;
-}
-.subscription-page .subscription-link-box:hover{background:#fff!important;border-color:#548bff!important}
-.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label{background:#edf5ff!important;color:#344760!important}
-.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{background:#fff!important;color:#172554!important}
-.subscription-page .ant-descriptions-bordered .ant-descriptions-view,.subscription-page .ant-descriptions-bordered .ant-descriptions-row,.subscription-page .ant-descriptions-bordered .ant-descriptions-item-label,.subscription-page .ant-descriptions-bordered .ant-descriptions-item-content{border-color:#d8e6f5!important}
-.subscription-page .ant-tag{color:#3155a0!important;background:#eef5ff!important;border-color:#c9dcf5!important}
-.subscription-page .qr-box{background:linear-gradient(145deg,#fff,#f3f9ff)!important;border:1px solid rgba(54,160,210,.25)!important;box-shadow:0 8px 24px rgba(40,70,120,.08),0 0 18px rgba(54,231,255,.08)!important}
-.subscription-page .qr-bg-sub{background:#fff!important}
-.subscription-page .sub-config-btn,.subscription-page .connection-copy,.subscription-page .ant-btn-primary{
-  color:#071a31!important;background:linear-gradient(105deg,#20cde5,#548bff 58%,#c05bdf)!important;
-  border:0!important;box-shadow:0 5px 16px rgba(65,118,210,.20),0 0 14px rgba(54,231,255,.16)!important;
-}
-.subscription-page .ant-progress-inner{background:#e8f1fb!important}
-.subscription-page .ant-progress-bg{background:linear-gradient(90deg,#20cde5,#548bff,#c05bdf)!important}
-.subscription-page .ant-input,.subscription-page .ant-select-selection{background:#fff!important;color:#172554!important;border-color:#cbdcf0!important}
-.subscription-page .ant-input::placeholder{color:#8796aa!important}
-.subscription-page a,.subscription-page .ant-typography{color:#245b9a}
+<style id="amin-subscription-responsive">
+/* Responsive sizing only. Cyberstorm colors and surfaces are defined above. */
 @media(max-width:767px){
  .subscription-page{padding:10px!important;background-attachment:scroll!important}
  .subscription-page .amin-sub-hero{min-height:220px}
- .subscription-page .amin-sub-hero:after{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.24) 38%,rgba(255,255,255,.96) 100%)!important}
  .subscription-page .amin-sub-hero-copy{padding:0 14px 16px!important}
  .subscription-page .amin-sub-hero-title{font-size:clamp(24px,7vw,30px)!important}
  .subscription-page .connection-field{align-items:flex-start;flex-wrap:wrap}

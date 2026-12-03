@@ -34,40 +34,107 @@
 
   <div class="bo-bento amin-dashboard-layout" v-else>
 
-    <section class="amin-dashboard-hero" aria-label="AMIN server identity and global network">
-    <!-- ===== identity ===== -->
-    <article class="bo-tile bo-t-ident" aria-label='{{ i18n "pages.index.systemStatus" }}'>
-      <span class="amin-ident-guardian amin-ident-character" aria-hidden="true"><img src="{{ .base_path }}assets/img/amin-character.png" alt="" loading="eager" decoding="async"></span>
-      <div class="bo-ident-top">
-        <!-- The mark is painted as a CSS mask rather than an <svg><use>, so the
-             brand colour lives in components.css (where dark mode can override
-             the few brands that vanish on a dark surface) and only the one
-             logo the machine actually needs is ever fetched. -->
-        <span class="bo-ident-logo bo-distro" :class="'bo-distro--' + distroKey"
-          :style="{ maskImage: distroMask, WebkitMaskImage: distroMask }"
-          role="img" :aria-label="status.osName || 'Linux'"></span>
-        <div class="bo-ident-name">
-          <div class="bo-ident-nameline">
-            <p class="bo-ident-os">[[ serverLabel ]]</p>
-            <!-- The rename relabels the panel for every admin and is offered
-                 nowhere but here, so it answers to the bit that lets this page act.
-                 It used to AND the panel-settings bit on top; that is gone because a
-                 reseller's derived mask carries no settings bit, so the AND made
-                 their AllowOverviewManage column inert. Without the bit the label is
-                 still shown, just not editable. -->
-            {{ if .perms.manageOverview }}
-            <button type="button" class="bo-ident-edit" @click="openRenameServer"
-              title='{{ i18n "edit" }}' aria-label='{{ i18n "edit" }}'>
-              <svg class="bo-icon bo-icon-14" aria-hidden="true"><use href="#bo-i-pencil"></use></svg>
-            </button>
-            {{ end }}
+    <!-- Live KPI strip: every value is bound to the existing panel model. -->
+    
+
+
+    <section class="amin-dashboard-overview" aria-label="Server location and live statistics">
+      <article class="bo-tile amin-location-card" aria-label="Verified server location">
+        <div class="bo-tile-head"><div><span class="bo-world-kicker">AMIN SERVER / LOCATION</span><h3 class="bo-tile-title">Server location</h3></div><span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">[[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">LOCATION UNAVAILABLE</template><template v-else>DETECTING LOCATION</template></span></div>
+        <div class="bo-world-location">
+          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
+          <span class="bo-world-location-icon">⌖</span>
+          <div class="bo-world-location-copy">
+            <small>PANEL EGRESS COUNTRY</small>
+            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
+            <strong v-else>Location unavailable</strong>
+            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
           </div>
-          <p class="bo-ident-sub" v-if="status.osName">[[ status.osName ]] [[ status.osVersion ]]</p>
+          <figure class="bo-country-landmark" v-if="panelLandmark.url">
+            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
+            <figcaption>
+              <span>[[ panelLandmark.title ]]</span>
+              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
+              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Verified server egress</span><span v-else><i class="bo-world-legend-cyan"></i> Waiting for verified location</span></div>
+      </article>
+      <article class="bo-tile amin-command-card" aria-label="AMIN live command center">
+        <div class="amin-command-head">
+          <div><span class="bo-world-kicker">AMIN COMMAND / LIVE TELEMETRY</span><h3 class="bo-tile-title">Live command center</h3></div>
+          <span class="bo-world-live"><i></i> LIVE DATA</span>
+        </div>
+        <div class="amin-dashboard-metrics" aria-label="Live user and traffic statistics">
+        <div class="amin-metric amin-metric--online" aria-label="Online users">
+          <span class="amin-metric-icon"><a-icon type="user"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "online" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ userStats.online ]]</strong>
+            <span class="amin-metric-foot">LIVE CONNECTIONS</span>
+          </div>
+        </div>
+        <div class="amin-metric amin-metric--users" aria-label="Total users">
+          <span class="amin-metric-icon"><a-icon type="team"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "pages.index.totalUsers" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ userStats.total ]]</strong>
+            <span class="amin-metric-foot">DEPLETED: [[ userStats.depleted ]]</span>
+          </div>
+        </div>
+        <div class="amin-metric amin-metric--upload" aria-label="Live upload speed">
+          <span class="amin-metric-icon"><a-icon type="arrow-up"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "pages.index.upload" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<small>/s</small></strong>
+            <span class="amin-metric-foot">SENT: [[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span>
+          </div>
+        </div>
+        <div class="amin-metric amin-metric--download" aria-label="Live download speed">
+          <span class="amin-metric-icon"><a-icon type="arrow-down"></a-icon></span>
+          <div class="amin-metric-copy">
+            <span class="amin-metric-label">{{ i18n "pages.index.download" }}</span>
+            <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<small>/s</small></strong>
+            <span class="amin-metric-foot">RECEIVED: [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span>
+          </div>
         </div>
       </div>
+      </article>
+    </section>
+    <section class="amin-dashboard-visual" aria-label="Global network and AMIN server artwork">
+      <article class="bo-tile amin-global-map" aria-label="AMIN global network map">
+        <div class="bo-tile-head bo-world-head">
+        <div>
+          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
+          <h3 class="bo-tile-title">Global Network Map</h3>
+        </div>
+        <span class="bo-world-live" role="status" aria-live="polite"><i></i><template v-if="panelLoc.found && panelLocationText">PANEL EGRESS · [[ panelLocationText ]]</template><template v-else-if="panelLoc.checked">EGRESS LOCATION UNAVAILABLE</template><template v-else>CHECKING PANEL EGRESS</template></span>
+      </div>
+        <div class="bo-world-stage">
+        <div class="bo-world-grid" aria-hidden="true"></div>
+        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
+        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
+        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
+      </div>
+      </article>
+      <article class="bo-tile amin-character-rack" aria-label="AMIN server guardian and rack">
+        <div class="bo-tile-head"><div><span class="bo-world-kicker">AMIN INFRASTRUCTURE</span><h3 class="bo-tile-title">Server guardian</h3></div><span class="amin-server-specs-state"><i></i> AMIN CORE</span></div>
+        <div class="amin-guardian-stage"><img class="amin-guardian-art" src="{{ .base_path }}assets/img/amin-character.png" alt="AMIN cyber guardian" loading="eager" decoding="async"></div>
+        <div class="amin-rack-stage"><img class="amin-rack-art" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server rack" loading="lazy" decoding="async"></div>
+      </article>
+    </section>
 
-      <!-- One labelled line per fact. Each row's icon is tinted so the eye can
-           find a row by colour before reading it. -->
+    <!-- Dedicated server profile: hardware and health are no longer squeezed
+         into the identity/character card. All values remain live panel bindings. -->
+    <article class="bo-tile amin-server-specs" aria-label="Live server specifications">
+      <div class="bo-tile-head amin-server-specs-head">
+        <div>
+          <span class="bo-world-kicker">AMIN SERVER / LIVE TELEMETRY</span>
+          <h3 class="bo-tile-title">{{ i18n "pages.index.systemStatus" }}</h3>
+        </div>
+        <span class="amin-server-specs-state"><i></i> LIVE SYSTEM DATA</span>
+      </div>
       <dl class="bo-spec">
         <!-- Order is deliberate: where this panel egresses and how long the two
              things that can independently restart (the panel, the machine) have
@@ -134,74 +201,7 @@
       </dl>
     </article>
 
-    
-
-    <!-- ===== AMIN global network map ===== -->
-    <article class="bo-tile bo-t-world" aria-label="AMIN global network map">
-      <div class="bo-tile-head bo-world-head">
-        <div>
-          <span class="bo-world-kicker">AMIN NETWORK / GLOBAL VIEW</span>
-          <h3 class="bo-tile-title">Global Network Map</h3>
-        </div>
-        <span class="bo-world-live"><i></i> NETWORK VISUALIZATION</span>
-      </div>
-      <div class="bo-world-stage">
-        <div class="bo-world-grid" aria-hidden="true"></div>
-        <img class="bo-world-image" src="{{ .base_path }}assets/img/amin-world-map.png" alt="AMIN illuminated world network map" loading="eager" decoding="async">
-        <img class="bo-world-rack" src="{{ .base_path }}assets/img/amin-server-rack.png" alt="AMIN server infrastructure" loading="lazy" decoding="async">
-        <div class="bo-world-caption bo-world-caption--left"><span class="bo-world-caption-dot"></span> ILLUSTRATIVE GLOBAL ROUTES</div>
-        <div class="bo-world-caption bo-world-caption--right">ENCRYPTED • LOW LATENCY</div>
-      </div>
-      <div class="bo-world-footer">
-        <div class="bo-world-location">
-          <span class="bo-world-flag" v-if="panelLoc.found && panelLoc.countryCode" :aria-label="panelLocationText">[[ countryFlag(panelLoc.countryCode) ]]</span>
-          <span class="bo-world-location-icon">⌖</span>
-          <div class="bo-world-location-copy">
-            <small>PANEL EGRESS COUNTRY</small>
-            <strong v-if="panelLocationText">[[ panelLocationText ]]</strong>
-            <strong v-else>Location unavailable</strong>
-            <em v-if="panelLoc.ipv4 || panelLoc.ipv6">[[ panelLoc.ipv4 || panelLoc.ipv6 ]]</em>
-          </div>
-          <figure class="bo-country-landmark" v-if="panelLandmark.url">
-            <img :src="panelLandmark.url" :alt="panelLandmark.title || ('Landmark in ' + panelLocationText)" loading="lazy" referrerpolicy="no-referrer" @error="panelLandmark.url = ''">
-            <figcaption>
-              <span>[[ panelLandmark.title ]]</span>
-              <small v-if="panelLandmark.attribution">[[ panelLandmark.attribution ]]</small>
-              <a v-if="panelLandmark.sourceUrl" :href="panelLandmark.sourceUrl" target="_blank" rel="noopener noreferrer">Source / license</a>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="bo-world-legend"><span><i class="bo-world-legend-cyan"></i> Gateway</span><span><i class="bo-world-legend-purple"></i> Route</span><span><i class="bo-world-legend-green"></i> Secure</span></div>
-      </div>
-    </article>
-
-    
-
-    </section>
-
     <section class="amin-dashboard-live" aria-label="Live users, traffic and system resources">
-    <!-- ===== user status ===== -->
-    <article class="bo-tile bo-t-users" aria-label='{{ i18n "clients" }}'>
-      <div class="bo-tile-head"><h3 class="bo-tile-title">{{ i18n "clients" }}</h3></div>
-      <div class="bo-people">
-        <div class="bo-person bo-person--total">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.total ]]</span>
-          <span class="bo-person-key">{{ i18n "pages.inbounds.totalUsers" }}</span>
-        </div>
-        <div class="bo-person bo-person--online">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.online ]]</span>
-          <span class="bo-person-key">{{ i18n "online" }}</span>
-        </div>
-        <div class="bo-person bo-person--depleted">
-          <svg class="bo-person-ico" aria-hidden="true"><use href="#bo-i-user"></use></svg>
-          <span class="bo-person-val num">[[ userStats.depleted ]]</span>
-          <span class="bo-person-key">{{ i18n "depleted" }}</span>
-        </div>
-      </div>
-    </article>
-
     
 
     <!-- ===== throughput ===== -->
@@ -357,9 +357,7 @@
     </section>
 
     <section class="amin-dashboard-activity" aria-label="Recent connections and VPN services">
-    <!-- ===== recent connections ===== -->
-    {{ if .perms.accessInbounds }}
-    <article class="bo-tile bo-t-recent" aria-label="Recent connections">
+      <article class="bo-tile bo-t-recent" aria-label="Recent connections">
       <div class="bo-tile-head">
         <h3 class="bo-tile-title">{{ i18n "pages.index.recentConnections" }}</h3>
         <span class="bo-recent-count"><span class="bo-recent-count-led"></span>[[ userStats.online ]] {{ i18n "online" }}</span>
@@ -376,9 +374,6 @@
       </div>
       <div class="bo-recent-empty" v-else>{{ i18n "pages.index.connectionHistoryEmpty" }}</div>
     </article>
-    {{ end }}
-
-
     <!-- ===== VPN services =====
          Core Settings only. The daemon states come from /panel/core/status,
          which that permission gates, and every chip navigates to the Core page,
@@ -410,6 +405,8 @@
     <section class="amin-dashboard-operations" aria-label="VPN engine and AMIN panel controls">
     <!-- ===== Xray ===== -->
     <article class="bo-tile bo-t-xray" aria-label='{{ i18n "pages.index.xrayStatus" }}'>
+      <img class="amin-tile-art amin-tile-art--shield" src="{{ .base_path }}assets/img/amin-security-shield.png"
+        alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="bo-tile-head">
         <h3 class="bo-tile-title">{{ i18n "pages.index.xrayStatus" }}</h3>
         <a-popover v-if="status.xray.state == 'error'" :overlay-class-name="themeSwitcher.currentTheme">
@@ -489,6 +486,8 @@
 
     <!-- ===== VPN-UI panel + updater ===== -->
     <article class="bo-tile bo-t-vpnui" aria-label="AMIN-UI">
+      <img class="amin-tile-art amin-tile-art--widgets" src="{{ .base_path }}assets/img/amin-dashboard-widgets.png"
+        alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="bo-tile-head">
         <h3 class="bo-tile-title">AMIN-UI</h3>
         <button type="button" class="bo-icon-btn bo-icon-btn--accent"
@@ -2386,10 +2385,12 @@
           br: 'Christ the Redeemer · Brazil',
           ua: 'Saint Sophia Cathedral · Ukraine',
         };
-        // The landmark is served from this panel's own assets. VPN node
-        // selection never affects this country code or image.
+        // Only use country images that are actually bundled. An unknown
+        // country must not create a broken image request in the location card.
+        // VPN node selection never affects this panel-egress country or image.
+        const localCountryAssets = ['ae', 'br', 'cn', 'de', 'fi', 'jp', 'nl', 'ru', 'ua', 'us'];
         this.panelLandmark = {
-          url: basePath + 'assets/img/countries/' + code + '.png',
+          url: localCountryAssets.includes(code) ? basePath + 'assets/img/countries/' + code + '.png' : '',
           title: titles[code] || (GeoUtil.countryName(code.toUpperCase()) + ' landmark'),
           sourceUrl: '',
           attribution: 'AMIN UI local country asset',

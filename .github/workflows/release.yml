@@ -28,13 +28,13 @@ jobs:
 
     steps:
       - name: Checkout source and pinned submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
@@ -65,7 +65,7 @@ jobs:
           go test -count=1 ./...
 
       - name: Set up Node.js for frontend model/export tests
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -75,6 +75,15 @@ jobs:
           node test_unit/export_test/model.test.js
 
           node test_unit/export_test/amin-visual.test.js
+
+      - name: Upload verified pull request build
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v6
+        with:
+          name: amin-ui-linux-amd64-${{ github.sha }}
+          path: vpn-ui-amd64
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Read panel version
         id: panel-version
