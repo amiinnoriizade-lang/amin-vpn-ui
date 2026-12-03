@@ -377,3 +377,281 @@ body {
 @media(prefers-reduced-motion:reduce) {
   .amin-dashboard-layout *,.bo-rail * { animation:none!important;transition:none!important; }
 }
+
+
+/* ============================================================
+   AMIN 3.2.48 — structural command-centre rebuild
+   ============================================================ */
+
+/* New server profile is a separate dashboard region, not content inside
+   the character/identity tile. */
+.amin-dashboard-layout > .amin-server-specs {
+  width:100%!important;min-width:0!important;order:2!important;
+  padding:clamp(18px,2vw,28px)!important;
+  border:1px solid rgba(54,229,255,.28)!important;border-radius:22px!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(54,229,255,.12),transparent 34%),
+    radial-gradient(ellipse at 8% 100%,rgba(166,107,255,.11),transparent 38%),
+    linear-gradient(145deg,rgba(10,25,47,.98),rgba(5,12,27,.99))!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)!important;
+}
+.amin-server-specs-head {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:14px!important;padding-bottom:15px!important;margin-bottom:16px!important;
+  border-bottom:1px solid rgba(86,177,225,.2)!important;
+}
+.amin-server-specs-head .bo-tile-title {
+  margin:4px 0 0!important;font-size:clamp(19px,2vw,27px)!important;
+  font-weight:950!important;letter-spacing:.025em!important;color:#f2faff!important;
+}
+.amin-server-specs-state {
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  padding:8px 12px!important;border-radius:999px!important;
+  border:1px solid rgba(85,242,173,.28)!important;
+  color:#8dffd0!important;background:rgba(85,242,173,.07)!important;
+  font-size:9px!important;font-weight:900!important;letter-spacing:.12em!important;white-space:nowrap;
+}
+.amin-server-specs-state i {
+  width:7px;height:7px;border-radius:50%;background:#55f2ad;
+  box-shadow:0 0 12px #55f2ad;display:inline-block;
+}
+.amin-server-specs .bo-spec {
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:11px!important;margin:0!important;padding:0!important;
+}
+.amin-server-specs .bo-spec-row {
+  display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;align-content:center!important;
+  column-gap:10px!important;row-gap:5px!important;min-width:0!important;min-height:84px!important;
+  padding:13px!important;border:1px solid rgba(92,167,213,.2)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(14,34,59,.86),rgba(6,15,32,.92))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.025)!important;
+}
+.amin-server-specs .bo-spec-ico {
+  grid-column:1!important;grid-row:1 / span 2!important;
+  width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+  align-self:center!important;border-radius:11px!important;
+  background:rgba(54,229,255,.1)!important;color:#56eaff!important;
+  border:1px solid rgba(54,229,255,.2)!important;
+}
+.amin-server-specs .bo-spec-key {
+  grid-column:2!important;grid-row:1!important;min-width:0!important;
+  color:#82a8c9!important;font-size:9px!important;font-weight:850!important;
+  letter-spacing:.11em!important;text-transform:uppercase!important;
+}
+.amin-server-specs .bo-spec-val {
+  grid-column:2!important;grid-row:2!important;min-width:0!important;margin:0!important;
+  color:#f1f8ff!important;font-size:clamp(12px,1vw,15px)!important;
+  font-weight:850!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  white-space:normal!important;
+}
+.amin-server-specs .bo-spec-val.bo-ok { color:#72f5ba!important; }
+.amin-server-specs .bo-spec-val.bo-warn { color:#ffd27b!important; }
+
+/* Identity card is now a brand/host identity panel only. */
+.amin-dashboard-hero>.bo-t-ident {
+  min-height:440px!important;position:relative!important;overflow:hidden!important;
+  padding:24px!important;display:flex!important;flex-direction:column!important;
+  justify-content:flex-start!important;
+  background:
+    radial-gradient(ellipse at 20% 85%,rgba(54,229,255,.18),transparent 43%),
+    radial-gradient(ellipse at 90% 8%,rgba(166,107,255,.17),transparent 42%),
+    linear-gradient(145deg,#0b1c34,#050c1b 80%)!important;
+}
+.amin-dashboard-hero>.bo-t-ident .bo-ident-top {
+  position:relative!important;z-index:3!important;display:grid!important;
+  grid-template-columns:42px 76px minmax(0,1fr)!important;align-items:center!important;
+  gap:12px!important;padding:10px!important;margin:0!important;
+  border:1px solid rgba(54,229,255,.2)!important;border-radius:17px!important;
+  background:rgba(4,13,29,.72)!important;backdrop-filter:blur(12px);
+}
+.amin-dashboard-hero>.bo-t-ident .amin-ident-brand-mark {
+  width:76px!important;height:76px!important;margin:0!important;
+  filter:drop-shadow(0 0 13px rgba(255,211,106,.42)) drop-shadow(0 0 24px rgba(54,229,255,.25))!important;
+}
+.amin-dashboard-hero>.bo-t-ident .bo-ident-os {
+  color:#f5fbff!important;font-size:clamp(17px,1.7vw,23px)!important;
+  font-weight:950!important;overflow-wrap:anywhere;
+}
+.amin-dashboard-hero>.bo-t-ident .bo-ident-sub { color:#8eabc9!important;font-size:11px!important; }
+.amin-dashboard-hero>.bo-t-ident .amin-ident-guardian {
+  position:absolute!important;z-index:1!important;left:2%!important;right:auto!important;
+  bottom:0!important;width:72%!important;height:70%!important;max-width:330px!important;
+  display:block!important;pointer-events:none!important;opacity:.97!important;
+}
+.amin-dashboard-hero>.bo-t-ident .amin-ident-guardian img {
+  width:100%!important;height:100%!important;object-fit:contain!important;
+  object-position:left bottom!important;
+  filter:drop-shadow(0 0 20px rgba(54,229,255,.28))!important;
+}
+.amin-dashboard-hero>.bo-t-ident:after {
+  content:"AMIN • SECURE NETWORK";position:absolute;z-index:2;right:18px;bottom:18px;
+  color:rgba(119,224,255,.68);font-size:9px;font-weight:900;letter-spacing:.17em;
+  writing-mode:vertical-rl;pointer-events:none;
+}
+
+/* Global map is the main visual canvas; landmark photo is a true feature card. */
+.amin-dashboard-hero>.bo-t-world {
+  min-height:440px!important;padding:22px!important;display:flex!important;flex-direction:column!important;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(20,103,183,.2),transparent 58%),
+    linear-gradient(145deg,#08182f,#050b1b)!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-stage {
+  min-height:300px!important;height:clamp(300px,29vw,420px)!important;flex:1 1 auto!important;
+  border-radius:20px!important;border:1px solid rgba(54,229,255,.3)!important;
+  background:radial-gradient(ellipse at 50% 55%,rgba(13,93,164,.23),rgba(3,10,23,.95) 72%)!important;
+  box-shadow:inset 0 0 40px rgba(54,229,255,.08),0 0 28px rgba(54,229,255,.08)!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-image {
+  inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;
+  object-fit:contain!important;padding:8px!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-rack {
+  width:clamp(125px,17%,205px)!important;height:auto!important;max-width:25%!important;
+  right:1.5%!important;bottom:2%!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-footer {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:12px!important;align-items:stretch!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-location {
+  display:grid!important;grid-template-columns:42px 34px minmax(140px,.8fr) minmax(240px,1.5fr)!important;
+  align-items:center!important;gap:13px!important;width:100%!important;min-width:0!important;
+  padding:13px!important;border:1px solid rgba(54,229,255,.27)!important;border-radius:17px!important;
+  background:linear-gradient(110deg,rgba(8,29,52,.97),rgba(15,13,41,.96))!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-flag { font-size:34px!important;line-height:1!important; }
+.amin-dashboard-hero>.bo-t-world .bo-world-location-icon { width:34px!important;height:34px!important; }
+.amin-dashboard-hero>.bo-t-world .bo-world-location-copy small { font-size:9px!important;letter-spacing:.13em!important; }
+.amin-dashboard-hero>.bo-t-world .bo-world-location-copy strong {
+  max-width:none!important;white-space:normal!important;font-size:clamp(16px,1.5vw,22px)!important;font-weight:950!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-location-copy em { font-size:10px!important;overflow-wrap:anywhere; }
+.amin-dashboard-hero>.bo-t-world .bo-country-landmark {
+  display:block!important;width:100%!important;height:166px!important;min-height:166px!important;
+  margin:0!important;overflow:hidden!important;border-radius:13px!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-country-landmark img {
+  display:block!important;width:100%!important;height:166px!important;min-height:166px!important;
+  object-fit:cover!important;object-position:center!important;
+}
+.amin-dashboard-hero>.bo-t-world .bo-world-legend { justify-self:start!important;font-size:10px!important; }
+
+/* The side rail becomes a real branded navigation column, not a narrow icon strip. */
+.bo-shell .bo-rail,.bo-shell .bo-rail.bo-rail--collapsed {
+  width:108px!important;min-width:108px!important;max-width:108px!important;flex:0 0 108px!important;
+  padding:12px 7px!important;gap:12px!important;
+  background:linear-gradient(180deg,#040a18 0%,#09162d 52%,#10091e 100%)!important;
+  border-left:1px solid rgba(54,229,255,.42)!important;
+  box-shadow:-12px 0 34px rgba(0,0,0,.22),inset 1px 0 rgba(54,229,255,.08)!important;
+}
+.bo-shell .bo-rail-brand {
+  min-height:150px!important;padding:5px 2px 12px!important;overflow:visible!important;
+}
+.bo-shell .bo-rail-brand>a {
+  min-height:132px!important;width:100%!important;display:flex!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:0!important;overflow:visible!important;border:1px solid rgba(54,229,255,.22)!important;
+  border-radius:17px!important;background:radial-gradient(ellipse,rgba(54,229,255,.14),rgba(166,107,255,.05) 54%,transparent 76%)!important;
+}
+.bo-shell .bo-rail-brand .bo-rail-brand-crest {
+  width:112px!important;height:110px!important;max-height:110px!important;max-width:none!important;
+  object-fit:contain!important;transform:scale(1.2)!important;transform-origin:center!important;
+  filter:drop-shadow(0 0 13px rgba(54,231,255,.62)) drop-shadow(0 0 24px rgba(255,205,83,.32))!important;
+}
+.bo-shell .bo-rail-brand-name {
+  display:block!important;color:#f6fbff!important;font-size:14px!important;font-weight:1000!important;
+  line-height:1!important;letter-spacing:.22em!important;text-shadow:0 0 13px rgba(54,229,255,.58)!important;
+}
+.bo-shell .bo-rail-brand-caption {
+  display:block!important;margin-top:5px!important;color:#70cfe7!important;
+  font-size:7px!important;font-weight:900!important;letter-spacing:.2em!important;
+}
+.bo-shell .bo-rail-nav { display:flex!important;flex-direction:column!important;gap:7px!important; }
+.bo-shell .bo-rail-item,.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-item {
+  width:100%!important;min-width:0!important;min-height:70px!important;margin:0!important;
+  padding:9px 3px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:7px!important;
+  border:1px solid transparent!important;border-radius:13px!important;
+  color:#91aac6!important;text-align:center!important;font-size:9px!important;
+  background:rgba(8,19,39,.45)!important;
+}
+.bo-shell .bo-rail-item .anticon { font-size:21px!important; }
+.bo-shell .bo-rail-item span:not(.anticon),
+.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-item span:not(.anticon) {
+  display:block!important;max-width:100%!important;white-space:normal!important;
+  color:inherit!important;font-size:9px!important;line-height:1.2!important;
+}
+.bo-shell .bo-rail-item.is-active {
+  color:#effcff!important;border-color:rgba(54,229,255,.48)!important;
+  background:linear-gradient(145deg,rgba(54,229,255,.17),rgba(166,107,255,.14))!important;
+  box-shadow:0 0 20px rgba(54,229,255,.14),inset 0 0 18px rgba(54,229,255,.07)!important;
+}
+.bo-shell .bo-rail-foot { gap:8px!important;padding:9px 2px!important;border-top:1px solid rgba(75,163,211,.16)!important; }
+.bo-shell .bo-rail-collapse { width:42px!important;height:38px!important;border-radius:11px!important; }
+.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-brand { min-height:150px!important; }
+.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-brand .bo-rail-brand-crest { width:112px!important;height:110px!important;max-height:110px!important; }
+.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-brand-name,
+.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-brand-caption { display:block!important; }
+
+@media screen and (min-width:768px) and (max-width:1100px) {
+  .amin-dashboard-hero { grid-template-columns:minmax(230px,4fr) minmax(0,8fr)!important; }
+  .amin-dashboard-hero>.bo-t-ident,.amin-dashboard-hero>.bo-t-world { min-height:400px!important; }
+  .amin-server-specs .bo-spec { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+  .bo-shell .bo-rail,.bo-shell .bo-rail.bo-rail--collapsed {
+    width:92px!important;min-width:92px!important;max-width:92px!important;flex-basis:92px!important;
+  }
+}
+@media screen and (max-width:767px) {
+  .amin-dashboard-hero { grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"identity" "world"!important; }
+  .amin-dashboard-hero>.bo-t-ident { min-height:350px!important;padding:14px!important; }
+  .amin-dashboard-hero>.bo-t-ident .bo-ident-top {
+    grid-template-columns:34px 58px minmax(0,1fr)!important;gap:8px!important;padding:8px!important;
+  }
+  .amin-dashboard-hero>.bo-t-ident .amin-ident-brand-mark { width:58px!important;height:58px!important; }
+  .amin-dashboard-hero>.bo-t-ident .amin-ident-guardian { width:68%!important;height:62%!important; }
+  .amin-dashboard-hero>.bo-t-world { min-height:0!important;padding:14px!important; }
+  .amin-dashboard-hero>.bo-t-world .bo-world-stage { min-height:235px!important;height:clamp(235px,64vw,320px)!important; }
+  .amin-dashboard-hero>.bo-t-world .bo-world-location {
+    grid-template-columns:34px minmax(0,1fr)!important;gap:9px!important;padding:10px!important;
+  }
+  .amin-dashboard-hero>.bo-t-world .bo-world-flag { grid-column:1!important;grid-row:1!important;font-size:29px!important; }
+  .amin-dashboard-hero>.bo-t-world .bo-world-location-icon { display:none!important; }
+  .amin-dashboard-hero>.bo-t-world .bo-world-location-copy { grid-column:2!important;grid-row:1!important; }
+  .amin-dashboard-hero>.bo-t-world .bo-country-landmark {
+    grid-column:1/-1!important;height:205px!important;min-height:205px!important;margin-top:8px!important;
+  }
+  .amin-dashboard-hero>.bo-t-world .bo-country-landmark img { height:205px!important;min-height:205px!important; }
+  .amin-dashboard-layout>.amin-server-specs { padding:14px!important; }
+  .amin-server-specs .bo-spec { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important; }
+  .amin-server-specs .bo-spec-row { min-height:72px!important;padding:9px!important;grid-template-columns:28px minmax(0,1fr)!important;gap:7px!important; }
+  .amin-server-specs .bo-spec-ico { width:28px!important;height:28px!important; }
+  .amin-server-specs .bo-spec-key { font-size:8px!important; }
+  .amin-server-specs .bo-spec-val { font-size:11px!important; }
+  .amin-server-specs-head { align-items:flex-start!important; }
+  .amin-server-specs-state { font-size:7px!important;padding:6px 8px!important; }
+  .bo-shell .bo-rail,.bo-shell .bo-rail.bo-rail--collapsed {
+    width:84px!important;min-width:84px!important;max-width:84px!important;flex:0 0 84px!important;
+    padding:7px 4px!important;
+  }
+  .bo-shell .bo-main {
+    width:calc(100% - 84px)!important;max-width:calc(100% - 84px)!important;
+    min-width:0!important;margin-inline-end:84px!important;
+  }
+  .bo-shell .bo-rail-brand { min-height:112px!important;padding:3px!important; }
+  .bo-shell .bo-rail-brand>a { min-height:104px!important; }
+  .bo-shell .bo-rail-brand .bo-rail-brand-crest { width:82px!important;height:78px!important;max-height:78px!important; }
+  .bo-shell .bo-rail-brand-name { font-size:11px!important; }
+  .bo-shell .bo-rail-brand-caption { font-size:6px!important; }
+  .bo-shell .bo-rail-item,.bo-shell .bo-rail.bo-rail--collapsed .bo-rail-item { min-height:58px!important;padding:5px 2px!important;gap:5px!important; }
+  .bo-shell .bo-rail-item .anticon { font-size:18px!important; }
+  .bo-shell .bo-rail-item span:not(.anticon),
+  .bo-shell .bo-rail.bo-rail--collapsed .bo-rail-item span:not(.anticon) { font-size:7px!important; }
+}
+@media screen and (max-width:390px) {
+  .bo-shell .bo-rail,.bo-shell .bo-rail.bo-rail--collapsed { width:76px!important;min-width:76px!important;max-width:76px!important;flex-basis:76px!important; }
+  .bo-shell .bo-main { width:calc(100% - 76px)!important;max-width:calc(100% - 76px)!important;margin-inline-end:76px!important; }
+  .bo-shell .bo-rail-brand .bo-rail-brand-crest { width:74px!important;height:70px!important;max-height:70px!important; }
+  .amin-server-specs .bo-spec { grid-template-columns:minmax(0,1fr)!important; }
+}
