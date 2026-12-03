@@ -214,7 +214,7 @@ check("reduced-motion preference is respected",
 
 check("reference dashboard places verified server location beside four real live KPI cards",
   dashboard.includes('class="amin-dashboard-overview"') &&
-  dashboard.includes('class="amin-location-card"') &&
+  dashboard.includes('class="bo-tile amin-location-card"') &&
   dashboard.includes('class="amin-dashboard-metrics"') &&
   dashboard.includes('class="bo-tile amin-metric amin-metric--online"') &&
   dashboard.includes('class="bo-tile amin-metric amin-metric--users"') &&
@@ -224,16 +224,16 @@ check("reference dashboard places verified server location beside four real live
   dashboard.includes('userStats.online') && dashboard.includes('userStats.total') &&
   dashboard.includes('userStats.depleted') && dashboard.includes("ifaceRate('up')") &&
   dashboard.includes("ifaceRate('down')") &&
-  dashboard.indexOf('class="amin-location-card"') < dashboard.indexOf('class="amin-dashboard-metrics"'));
+  dashboard.indexOf('class="bo-tile amin-location-card"') < dashboard.indexOf('class="amin-dashboard-metrics"'));
 check("server landmark uses only country images bundled in the repository",
   dashboard.includes("localCountryAssets.includes(code)") &&
   dashboard.includes("'ae', 'br', 'cn', 'de', 'fi', 'jp', 'nl', 'ru', 'ua', 'us'") &&
   dashboard.includes("assets/img/countries/"));
 
 check("reference visual row places the world map beside the guardian and rack beneath the character",
-  dashboard.includes('class="amin-global-map"') &&
+  dashboard.includes('class="bo-tile amin-global-map"') &&
   dashboard.includes('assets/img/amin-world-map.png') &&
-  dashboard.includes('class="amin-character-rack"') &&
+  dashboard.includes('class="bo-tile amin-character-rack"') &&
   dashboard.includes('assets/img/amin-character.png') &&
   dashboard.includes('assets/img/amin-server-rack.png') &&
   dashboard.indexOf('class="amin-guardian-stage"') < dashboard.indexOf('class="amin-rack-stage"') &&
