@@ -132,7 +132,10 @@ check("subscription uses the dark AMIN Cyberstorm palette while preserving scan-
   subscription.includes("rgba(13,25,47,.97)") &&
   subscription.includes("linear-gradient(145deg,#040812 0%,#071226 52%,#09091b 100%)") &&
   subscription.includes("QR codes remain on a white field") &&
-  !subscription.includes("AMIN LIGHT CUSTOMER SUBSCRIPTION"));
+  !subscription.includes("AMIN LIGHT CUSTOMER SUBSCRIPTION") &&
+  !subscription.includes('id="amin-subscription-light-rgb"') &&
+  !subscription.includes("color-scheme:light") &&
+  !subscription.includes("linear-gradient(135deg,#f7fbff"));
 check("subscription wrapper and neon main/connection cards remain present",
   subscription.includes("subscription-page") && subscription.includes('class="subscription-card"') &&
   subscription.includes('class="subscription-connection-card"'));
