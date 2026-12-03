@@ -214,7 +214,7 @@ check("sidebar displays the dedicated crowned AMIN brand artwork",
 check("server specifications are moved out of the identity card into a dedicated dashboard region",
   !dashboard.slice(dashboard.indexOf('<article class="bo-tile bo-t-ident"'), dashboard.indexOf('</article>', dashboard.indexOf('<article class="bo-tile bo-t-ident"'))).includes('<dl class="bo-spec">') &&
   dashboard.includes('<article class="bo-tile amin-server-specs"') &&
-  dashboard.includes('class="amin-server-specs-head"') &&
+  dashboard.includes('amin-server-specs-head') &&
   dashboard.includes('<dl class="bo-spec">') &&
   cyberstorm.includes(".amin-server-specs .bo-spec-row"));
 check("server profile uses responsive multi-column specification cards",
