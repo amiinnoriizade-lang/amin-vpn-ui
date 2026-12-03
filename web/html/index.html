@@ -61,40 +61,46 @@
         </div>
         <div class="bo-world-legend" role="status" aria-live="polite"><span v-if="panelLoc.found && panelLoc.countryCode"><i class="bo-world-legend-green"></i> Verified server egress</span><span v-else><i class="bo-world-legend-cyan"></i> Waiting for verified location</span></div>
       </article>
-      <div class="amin-dashboard-metrics" aria-label="Live user and traffic statistics">
-        <article class="bo-tile amin-metric amin-metric--online" aria-label="Online users">
+      <article class="bo-tile amin-command-card" aria-label="AMIN live command center">
+        <div class="amin-command-head">
+          <div><span class="bo-world-kicker">AMIN COMMAND / LIVE TELEMETRY</span><h3 class="bo-tile-title">Live command center</h3></div>
+          <span class="bo-world-live"><i></i> LIVE DATA</span>
+        </div>
+        <div class="amin-dashboard-metrics" aria-label="Live user and traffic statistics">
+        <div class="amin-metric amin-metric--online" aria-label="Online users">
           <span class="amin-metric-icon"><a-icon type="user"></a-icon></span>
           <div class="amin-metric-copy">
             <span class="amin-metric-label">{{ i18n "online" }}</span>
             <strong class="amin-metric-value num" aria-live="polite">[[ userStats.online ]]</strong>
             <span class="amin-metric-foot">LIVE CONNECTIONS</span>
           </div>
-        </article>
-        <article class="bo-tile amin-metric amin-metric--users" aria-label="Total users">
+        </div>
+        <div class="amin-metric amin-metric--users" aria-label="Total users">
           <span class="amin-metric-icon"><a-icon type="team"></a-icon></span>
           <div class="amin-metric-copy">
             <span class="amin-metric-label">{{ i18n "pages.index.totalUsers" }}</span>
             <strong class="amin-metric-value num" aria-live="polite">[[ userStats.total ]]</strong>
             <span class="amin-metric-foot">DEPLETED: [[ userStats.depleted ]]</span>
           </div>
-        </article>
-        <article class="bo-tile amin-metric amin-metric--upload" aria-label="Live upload speed">
+        </div>
+        <div class="amin-metric amin-metric--upload" aria-label="Live upload speed">
           <span class="amin-metric-icon"><a-icon type="arrow-up"></a-icon></span>
           <div class="amin-metric-copy">
             <span class="amin-metric-label">{{ i18n "pages.index.upload" }}</span>
             <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('up')) ]]<small>/s</small></strong>
             <span class="amin-metric-foot">SENT: [[ SizeFormatter.sizeFormat(status.netTraffic.sent) ]]</span>
           </div>
-        </article>
-        <article class="bo-tile amin-metric amin-metric--download" aria-label="Live download speed">
+        </div>
+        <div class="amin-metric amin-metric--download" aria-label="Live download speed">
           <span class="amin-metric-icon"><a-icon type="arrow-down"></a-icon></span>
           <div class="amin-metric-copy">
             <span class="amin-metric-label">{{ i18n "pages.index.download" }}</span>
             <strong class="amin-metric-value num" aria-live="polite">[[ SizeFormatter.sizeFormat(ifaceRate('down')) ]]<small>/s</small></strong>
             <span class="amin-metric-foot">RECEIVED: [[ SizeFormatter.sizeFormat(status.netTraffic.recv) ]]</span>
           </div>
-        </article>
+        </div>
       </div>
+      </article>
     </section>
     <section class="amin-dashboard-visual" aria-label="Global network and AMIN server artwork">
       <article class="bo-tile amin-global-map" aria-label="AMIN global network map">
