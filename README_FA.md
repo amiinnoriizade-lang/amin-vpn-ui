@@ -86,7 +86,7 @@ curl -Ls https://raw.githubusercontent.com/amiinnoriizade-lang/amin-vpn-ui/refs/
 1. بستهٔ نصب AMIN-UI را روی سرور نود استخراج کنید؛ Agent باید روی همان سروری نصب شود که Xray روی آن اجرا می‌شود، نه روی سرور پنل.
 2. وارد پوشهٔ `node-agent` شوید و نصب را اجرا کنید:
    ```bash
-   cd amin-ui-v3.2.56-linux-amd64/node-agent
+   cd amin-ui-v3.2.57-linux-amd64/node-agent
    sudo ./install.sh
    ```
 3. نصب‌کننده مسیر پیکربندی و باینری Xray را در صورت وجود خودکار تشخیص می‌دهد؛ در غیر این صورت متغیرهای `AMIN_XRAY_CONFIG` و `AMIN_XRAY_BINARY` را قبل از اجرا تنظیم کنید.
