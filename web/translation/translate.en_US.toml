@@ -102,6 +102,7 @@
 "dashboard" = "Overview"
 "inbounds" = "Inbounds"
 "clients" = "Clients"
+"nodes" = "Nodes"
 "settings" = "Panel Settings"
 "xray" = "Xray Configs"
 "core" = "Core Settings"
