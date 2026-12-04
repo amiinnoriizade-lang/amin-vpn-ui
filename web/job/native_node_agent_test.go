@@ -274,3 +274,48 @@ func TestPreserveNodeClientSnapshotKeepsTrafficAndLastOnline(t *testing.T) {
   t.Fatalf("new client unexpectedly inherited old snapshot data: %#v", got[1])
  }
 }
+
+
+func TestProbeNodeAutoDetectsAminAgentBehindLegacyPanelMode(t *testing.T) {
+ const token = "test-node-token-with-sufficient-length"
+ server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+  if got := r.Header.Get("Authorization"); got != "Bearer "+token {
+   http.Error(w, "unauthorized", http.StatusUnauthorized)
+   return
+  }
+  switch r.URL.Path {
+  case "/panel/api/server/status":
+   http.NotFound(w, r)
+  case "/health":
+   _, _ = w.Write([]byte(`{"success":true,"obj":{"version":"0.2.1","uptimeSeconds":900}}`))
+  case "/api/v1/capabilities":
+   _, _ = w.Write([]byte(`{"success":true,"obj":{"xrayManagement":true}}`))
+  case "/api/v1/system":
+   _, _ = w.Write([]byte(`{"success":true,"obj":{"uptimeSeconds":900}}`))
+  default:
+   http.NotFound(w, r)
+  }
+ }))
+ defer server.Close()
+
+ host, portText, err := net.SplitHostPort(strings.TrimPrefix(server.URL, "http://"))
+ if err != nil { t.Fatal(err) }
+ var port int
+ if _, err := fmt.Sscanf(portText, "%d", &port); err != nil { t.Fatal(err) }
+ // This reproduces the stale database row: the SSH tunnel forwards to the
+ // Agent, but the row is still marked as a regular Sanaei panel.
+ node := model.Node{
+  Address: host, Port: port, Scheme: "http", ApiToken: token,
+  AgentMode: false, AllowPrivateAddress: true,
+ }
+ patch := probeNode(node)
+ if patch["status"] != "online" {
+  t.Fatalf("expected Agent tunnel to be detected as online, got status=%v error=%v", patch["status"], patch["last_error"])
+ }
+ if patch["agent_mode"] != true {
+  t.Fatalf("expected probe to persist Agent mode, got %#v", patch["agent_mode"])
+ }
+ if patch["agent_version"] != "0.2.1" {
+  t.Fatalf("expected detected Agent version 0.2.1, got %v", patch["agent_version"])
+ }
+}
