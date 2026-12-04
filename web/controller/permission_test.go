@@ -46,9 +46,8 @@ func runGuarded(t *testing.T, user *model.User, guard gin.HandlerFunc, ajax bool
 	if ajax {
 		req.Header.Set("X-Requested-With", "XMLHttpRequest")
 	} else {
-		// Browser page navigations explicitly ask for HTML; an empty Accept header
-		// is correctly treated as a data request by wantsHTML().
-		req.Header.Set("Accept", "text/html")
+		// Match a real browser page navigation; wantsHTML requires an HTML Accept header.
+		req.Header.Set("Accept", "text/html,application/xhtml+xml")
 	}
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)

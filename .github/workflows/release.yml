@@ -60,6 +60,18 @@ jobs:
           file build/out/vpn-ui-amd64
           install -m 0755 build/out/vpn-ui-amd64 ./vpn-ui-amd64
 
+      - name: Build AMIN Node Agent release binaries
+        working-directory: node-agent
+        run: |
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH="$arch" CGO_ENABLED=0 \
+              go build -trimpath -ldflags="-s -w" \
+              -o "dist/amin-node-agent-linux-$arch" ./cmd/amin-node-agent
+          done
+          test -s dist/amin-node-agent-linux-amd64
+          test -s dist/amin-node-agent-linux-arm64
+
       - name: Run Go unit tests
         run: |
           go test -count=1 ./...
@@ -93,6 +105,11 @@ jobs:
           mkdir -p "dist/${PKG}"
           install -m 0755 vpn-ui-amd64 "dist/${PKG}/vpn-ui-amd64"
           install -m 0755 deploy.sh "dist/${PKG}/deploy.sh"
+          mkdir -p "dist/${PKG}/node-agent"
+          install -m 0755 node-agent/dist/amin-node-agent-linux-amd64 "dist/${PKG}/node-agent/"
+          install -m 0755 node-agent/dist/amin-node-agent-linux-arm64 "dist/${PKG}/node-agent/"
+          install -m 0755 node-agent/install.sh "dist/${PKG}/node-agent/install.sh"
+          install -m 0644 node-agent/README.md "dist/${PKG}/node-agent/README.md"
           cat > "dist/${PKG}/install.sh" <<'INSTALL_EOF'
           #!/usr/bin/env bash
           set -euo pipefail

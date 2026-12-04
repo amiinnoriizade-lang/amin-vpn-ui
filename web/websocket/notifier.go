@@ -121,3 +121,11 @@ func BroadcastTrafficToUser(userId int, traffic any) {
 		hub.BroadcastToUser(userId, MessageTypeTraffic, traffic)
 	}
 }
+
+// BroadcastNodes publishes the current node status and metrics to connected panel clients.
+func BroadcastNodes(nodes any) {
+	hub := GetHub()
+	if hub != nil {
+		hub.Broadcast(MessageTypeNodes, nodes)
+	}
+}

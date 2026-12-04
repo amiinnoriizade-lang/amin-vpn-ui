@@ -21,6 +21,7 @@ MENU="/usr/bin/vpn-ui"
 DL_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
 # The panel keeps its SQLite DB next to the binary (exe dir). Backups go beside it.
 DB="$DEST_DIR/vpn-ui.db"
+NODE_TOKEN_KEY="$DEST_DIR/node-token.key"
 BACKUP_DIR="$DEST_DIR/backups"
 # Real-SSL (Let's Encrypt via acme.sh: Cloudflare DNS-01 or standalone HTTP-01).
 # DEPLOY_DOMAIN / DEPLOY_EMAIL preset these for a non-interactive issuance;
@@ -385,7 +386,10 @@ if [[ "$MODE" == "update" && -f "$DB" ]]; then
     for side in wal shm; do
         [[ -f "$DB-$side" ]] && cp -p "$DB-$side" "$backup-$side" || true
     done
-    ok "backed up DB -> $backup"
+    if [[ -f "$NODE_TOKEN_KEY" ]]; then
+        cp -p "$NODE_TOKEN_KEY" "$backup.node-token.key" || die "node token key backup failed — aborting before replacing the binary."
+    fi
+    ok "backed up DB and node token key -> $backup"
 fi
 
 chmod +x "$tmp"
