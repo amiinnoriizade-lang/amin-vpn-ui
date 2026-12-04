@@ -86,6 +86,21 @@ func probeNode(n model.Node) map[string]any {
  started:=time.Now()
  resp,err:=client.Do(req); if err!=nil{return fail(err)}; defer resp.Body.Close()
  patch["latency_ms"]=int(time.Since(started).Milliseconds())
+ if resp.StatusCode == http.StatusNotFound {
+  // A legacy node row may still be marked as a Sanaei panel even though its
+  // endpoint is an AMIN Agent behind a private SSH tunnel. In that case the
+  // panel-status route correctly returns 404, while the Agent's /health route
+  // is available on the same forwarded listener. Verify the complete
+  // authenticated Agent API before switching the stored mode; never infer it
+  // from a 404 alone.
+  agentNode := n
+  agentNode.AgentMode = true
+  agentPatch := probeNativeAgentNode(agentNode)
+  if agentPatch["status"] == "online" {
+   agentPatch["agent_mode"] = true
+   return agentPatch
+  }
+ }
  if resp.StatusCode!=http.StatusOK { return fail(fmt.Errorf("remote panel returned HTTP %d",resp.StatusCode)) }
  var envelope nodeStatusEnvelope
  if err=json.NewDecoder(io.LimitReader(resp.Body,1<<20)).Decode(&envelope); err!=nil{return fail(fmt.Errorf("decode status response: %w",err))}

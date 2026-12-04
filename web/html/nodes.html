@@ -30,6 +30,30 @@
   });
   document.addEventListener('DOMContentLoaded', function () {
     if (window.__aminNodesPendingFailure) revealFailure(window.__aminNodesPendingFailure);
+
+    // A missing/blocked script can leave #app hidden by v-cloak without
+    // dispatching a useful window error (for example, an inline script blocked
+    // by the browser's CSP). Never leave the operator with a silent dark page.
+    window.setTimeout(function () {
+      var app = document.getElementById('app');
+      if (!app || !app.hasAttribute('v-cloak')) return;
+      var missing = [];
+      if (typeof window.Vue === 'undefined') missing.push('Vue');
+      if (typeof window.axios === 'undefined') missing.push('Axios');
+      if (typeof window.HttpUtil === 'undefined') missing.push('HttpUtil');
+      var scripts = Array.prototype.slice.call(document.scripts)
+        .filter(function (script) { return script.src; })
+        .map(function (script) {
+          return { src: script.src, ready: script.readyState || 'loaded' };
+        });
+      var failed = scripts.filter(function (script) {
+        return script.ready === 'loading' || script.ready === 'uninitialized';
+      }).map(function (script) { return script.src; });
+      var detail = missing.length ? 'کتابخانه‌های در دسترس نیستند: ' + missing.join(', ') :
+        'کتابخانه‌ها بارگذاری شده‌اند اما Vue صفحه را راه‌اندازی نکرده است.';
+      if (failed.length) detail += ' فایل‌های در حال بارگذاری: ' + failed.join(', ');
+      revealFailure(detail + ' لطفاً خطاهای Console مرورگر بررسی شوند.');
+    }, 12000);
   });
 })();
 </script>
