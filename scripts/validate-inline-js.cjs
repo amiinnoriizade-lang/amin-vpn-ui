@@ -119,7 +119,7 @@ function extractInlineScripts(html) {
 
 // Regression: HTML parsers treat a script end tag with trailing attributes as
 // the end of the element too (even though those attributes are parse errors).
-const regression = extractInlineScripts("<script>const ok = true;</script\\t\\n bar>");
+const regression = extractInlineScripts("<script>const ok = true;</script" + String.fromCharCode(9, 10) + " bar>");
 if (regression.length !== 1 || regression[0].source !== "const ok = true;") {
   throw new Error("Script end-tag parsing regression");
 }
