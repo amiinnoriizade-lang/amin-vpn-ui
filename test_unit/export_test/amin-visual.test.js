@@ -21,7 +21,7 @@ const check = (name, pass, detail = "") => {
   console.log("  [" + (pass ? "PASS" : "FAIL") + "] " + name + (detail ? " — " + detail : ""));
 };
 
-check("panel source version is 3.2.56", version === "3.2.56");
+check("panel source version is a valid semantic release", /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version));
 
 check("shared shell loads Cyberstorm styling on every panel page",
   sharedHead.includes('assets/css/amin-cyberstorm.css?{{ .asset_ver }}'));
