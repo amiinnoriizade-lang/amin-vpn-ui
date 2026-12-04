@@ -11,6 +11,33 @@
 </style>
 
 {{ template "page/body_start" .}}
+<script>
+/* Keep the Nodes screen diagnosable if a page script or async request fails.
+   The shared shell uses v-cloak; without this guard a JS exception leaves
+   the entire application looking like a completely black/empty page. */
+(function () {
+  function revealFailure(message) {
+    var app = document.getElementById('app');
+    if (!app) return;
+    app.removeAttribute('v-cloak');
+    var old = document.getElementById('nodes-page-fatal-error');
+    if (old) return;
+    var box = document.createElement('div');
+    box.id = 'nodes-page-fatal-error';
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'margin:16px;padding:16px;border:1px solid #cf1322;border-radius:10px;background:#fff1f0;color:#a8071a;direction:rtl;font:14px/1.8 sans-serif;position:relative;z-index:9999';
+    box.textContent = 'خطا در بارگذاری صفحه نودها: ' + String(message || 'خطای جاوااسکریپت');
+    app.insertBefore(box, app.firstChild);
+  }
+  window.addEventListener('error', function (event) {
+    revealFailure(event.message || (event.target && event.target.src) || 'بارگذاری یکی از فایل‌های صفحه ناموفق بود');
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    var reason = event.reason;
+    revealFailure(reason && (reason.message || reason) || 'درخواست صفحه ناموفق بود');
+  });
+})();
+</script>
 {{ template "page/shell_start" . }}
 <a-spin :spinning="loading">
   <a-row :gutter="[16,16]">
@@ -302,32 +329,18 @@
 {{ template "page/body_scripts" . }}
 {{ template "component/aSidebar" . }}
 {{ template "component/aThemeSwitch" . }}
+
 <script>
-/* Keep the Nodes screen diagnosable if a page script or async request fails.
-   The shared shell uses v-cloak; without this guard a JS exception leaves
-   the entire application looking like a completely black/empty page. */
-(function () {
-  function revealFailure(message) {
-    var app = document.getElementById('app');
-    if (!app) return;
-    app.removeAttribute('v-cloak');
-    var old = document.getElementById('nodes-page-fatal-error');
-    if (old) return;
-    var box = document.createElement('div');
-    box.id = 'nodes-page-fatal-error';
-    box.setAttribute('role', 'alert');
-    box.style.cssText = 'margin:16px;padding:16px;border:1px solid #cf1322;border-radius:10px;background:#fff1f0;color:#a8071a;direction:rtl;font:14px/1.8 sans-serif;position:relative;z-index:9999';
-    box.textContent = 'خطا در بارگذاری صفحه نودها: ' + String(message || 'خطای جاوااسکریپت');
-    app.insertBefore(box, app.firstChild);
-  }
-  window.addEventListener('error', function (event) {
-    revealFailure(event.message || (event.target && event.target.src) || 'بارگذاری یکی از فایل‌های صفحه ناموفق بود');
-  });
-  window.addEventListener('unhandledrejection', function (event) {
-    var reason = event.reason;
-    revealFailure(reason && (reason.message || reason) || 'درخواست صفحه ناموفق بود');
-  });
-})();
+/* Fail visibly when a shared dependency did not load; otherwise v-cloak
+   would conceal the whole page and look like a black screen. */
+if (typeof Vue === 'undefined' || typeof HttpUtil === 'undefined' || typeof MediaQueryMixin === 'undefined') {
+  var missing = [];
+  if (typeof Vue === 'undefined') missing.push('Vue');
+  if (typeof HttpUtil === 'undefined') missing.push('HttpUtil');
+  if (typeof MediaQueryMixin === 'undefined') missing.push('MediaQueryMixin');
+  if (window.__aminNodesRevealFailure) window.__aminNodesRevealFailure('کتابخانه‌های ضروری بارگذاری نشدند: ' + missing.join(', '));
+  throw new Error('AMIN Nodes dependencies missing: ' + missing.join(', '));
+}
 </script>
 <script>
 const inboundColumns = [
