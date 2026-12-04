@@ -1,5 +1,38 @@
 {{ template "page/head_start" .}}
 {{ template "page/head_end" .}}
+<script>
+/* Install before body_start: its injected inline script can fail before the
+   body exists. Keep the error pending until #app has been parsed, then remove
+   v-cloak and render a visible diagnostic instead of a blank screen. */
+(function () {
+  function revealFailure(message) {
+    var app = document.getElementById('app');
+    if (!app) {
+      window.__aminNodesPendingFailure = String(message || 'خطای جاوااسکریپت');
+      return;
+    }
+    app.removeAttribute('v-cloak');
+    if (document.getElementById('nodes-page-fatal-error')) return;
+    var box = document.createElement('div');
+    box.id = 'nodes-page-fatal-error';
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'margin:16px;padding:16px;border:1px solid #cf1322;border-radius:10px;background:#fff1f0;color:#a8071a;direction:rtl;font:14px/1.8 sans-serif;position:relative;z-index:9999';
+    box.textContent = 'خطا در بارگذاری صفحه نودها: ' + String(message || 'خطای جاوااسکریپت');
+    app.insertBefore(box, app.firstChild);
+  }
+  window.__aminNodesRevealFailure = revealFailure;
+  window.addEventListener('error', function (event) {
+    revealFailure(event.message || (event.target && event.target.src) || 'بارگذاری یکی از فایل‌های صفحه ناموفق بود');
+  }, true);
+  window.addEventListener('unhandledrejection', function (event) {
+    var reason = event.reason;
+    revealFailure(reason && (reason.message || reason) || 'درخواست صفحه ناموفق بود');
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.__aminNodesPendingFailure) revealFailure(window.__aminNodesPendingFailure);
+  });
+})();
+</script>
 <style>
 .amin-agent-road-banner{position:relative;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:13px 14px 8px;border:1px solid rgba(98,220,211,.28);border-radius:15px;background:linear-gradient(115deg,#102b43,#183b58 55%,#332c62);box-shadow:0 9px 24px rgba(0,0,0,.2)}
 .amin-agent-road-copy{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;color:#f5fbff;line-height:1.55}
@@ -11,33 +44,6 @@
 </style>
 
 {{ template "page/body_start" .}}
-<script>
-/* Keep the Nodes screen diagnosable if a page script or async request fails.
-   The shared shell uses v-cloak; without this guard a JS exception leaves
-   the entire application looking like a completely black/empty page. */
-(function () {
-  function revealFailure(message) {
-    var app = document.getElementById('app');
-    if (!app) return;
-    app.removeAttribute('v-cloak');
-    var old = document.getElementById('nodes-page-fatal-error');
-    if (old) return;
-    var box = document.createElement('div');
-    box.id = 'nodes-page-fatal-error';
-    box.setAttribute('role', 'alert');
-    box.style.cssText = 'margin:16px;padding:16px;border:1px solid #cf1322;border-radius:10px;background:#fff1f0;color:#a8071a;direction:rtl;font:14px/1.8 sans-serif;position:relative;z-index:9999';
-    box.textContent = 'خطا در بارگذاری صفحه نودها: ' + String(message || 'خطای جاوااسکریپت');
-    app.insertBefore(box, app.firstChild);
-  }
-  window.addEventListener('error', function (event) {
-    revealFailure(event.message || (event.target && event.target.src) || 'بارگذاری یکی از فایل‌های صفحه ناموفق بود');
-  });
-  window.addEventListener('unhandledrejection', function (event) {
-    var reason = event.reason;
-    revealFailure(reason && (reason.message || reason) || 'درخواست صفحه ناموفق بود');
-  });
-})();
-</script>
 {{ template "page/shell_start" . }}
 <a-spin :spinning="loading">
   <a-row :gutter="[16,16]">
