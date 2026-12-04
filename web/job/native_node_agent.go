@@ -362,3 +362,12 @@ func probeNativeAgentNode(n model.Node) map[string]any {
  if caps.XrayManagement { patch["xray_state"]="managed" } else { patch["xray_state"]="unavailable" }
  return patch
 }
+
+
+// SyncNativeAgentNodeNow refreshes the panel snapshots directly from a live
+// AMIN Agent. It is used by the Nodes page's explicit refresh action as well
+// as by the periodic traffic synchronization job.
+func SyncNativeAgentNodeNow(n model.Node) error {
+	_, _, _, _, err := syncNativeAgentNode(n, time.Now().UnixMilli(), nil)
+	return err
+}
