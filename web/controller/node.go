@@ -517,6 +517,12 @@ func (a *NodeController) snapshot(c *gin.Context) {
    c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"همگام‌سازی Inboundهای Xray از طریق SSH ناموفق بود: "+syncErr.Error()})
    return
   }
+ } else if node.AgentMode {
+  if syncErr:=job.SyncNativeAgentNodeNow(node); syncErr!=nil {
+   _=nodeDB().Model(&model.Node{}).Where("id = ?",id).Update("last_sync_error",syncErr.Error()).Error
+   c.JSON(http.StatusBadGateway,gin.H{"success":false,"msg":"همگام‌سازی زنده Inboundهای AMIN Agent ناموفق بود: "+syncErr.Error()})
+   return
+  }
  }
  var inbounds []model.NodeInboundSnapshot
  if err = nodeDB().Where("node_id = ?", id).Order("remote_id asc").Find(&inbounds).Error; err != nil {
