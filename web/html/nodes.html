@@ -303,6 +303,33 @@
 {{ template "component/aSidebar" . }}
 {{ template "component/aThemeSwitch" . }}
 <script>
+/* Keep the Nodes screen diagnosable if a page script or async request fails.
+   The shared shell uses v-cloak; without this guard a JS exception leaves
+   the entire application looking like a completely black/empty page. */
+(function () {
+  function revealFailure(message) {
+    var app = document.getElementById('app');
+    if (!app) return;
+    app.removeAttribute('v-cloak');
+    var old = document.getElementById('nodes-page-fatal-error');
+    if (old) return;
+    var box = document.createElement('div');
+    box.id = 'nodes-page-fatal-error';
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'margin:16px;padding:16px;border:1px solid #cf1322;border-radius:10px;background:#fff1f0;color:#a8071a;direction:rtl;font:14px/1.8 sans-serif;position:relative;z-index:9999';
+    box.textContent = 'خطا در بارگذاری صفحه نودها: ' + String(message || 'خطای جاوااسکریپت');
+    app.insertBefore(box, app.firstChild);
+  }
+  window.addEventListener('error', function (event) {
+    revealFailure(event.message || (event.target && event.target.src) || 'بارگذاری یکی از فایل‌های صفحه ناموفق بود');
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    var reason = event.reason;
+    revealFailure(reason && (reason.message || reason) || 'درخواست صفحه ناموفق بود');
+  });
+})();
+</script>
+<script>
 const inboundColumns = [
  {title:'Inbound / Tag',key:'tag',scopedSlots:{customRender:'inboundTag'},width:230},
  {title:'Protocol',dataIndex:'protocol',width:100},
@@ -333,7 +360,7 @@ const app = new Vue({
   selectableInbounds(){return (this.nodeSnapshot.inbounds||[]).filter(ib=>ib.enable!==false&&(this.selectedNode&&this.selectedNode.sshMode?String(ib.protocol||'').toLowerCase()==='vless':['vless','vmess','trojan'].includes(String(ib.protocol||'').toLowerCase())));}
  },
  methods:{
-  async loadNodes(){this.loading=true;const r=await HttpUtil.get('/panel/api/nodes/list');this.loading=false;if(r&&r.success)this.nodes=r.obj||[];},
+  async loadNodes(){this.loading=true;try{const r=await HttpUtil.get('/panel/api/nodes/list');if(r&&r.success){this.nodes=Array.isArray(r.obj)?r.obj:[];}else{this.$message.warning((r&&r.msg)||'دریافت فهرست نودها ناموفق بود');}}catch(e){this.$message.error((e&&e.message)||'ارتباط با API نودها برقرار نشد');}finally{this.loading=false;}},
   statusColor(n){return n.status==='online'?'green':n.status==='offline'?'red':'orange';},
   statusText(n){return n.status==='online'?'آنلاین':n.status==='offline'?'آفلاین':'نامشخص';},
   formatRate(v){v=Number(v||0);if(v<1024)return v+' B/s';if(v<1048576)return (v/1024).toFixed(1)+' KB/s';return (v/1048576).toFixed(2)+' MB/s';},
