@@ -381,6 +381,15 @@ const nodeColumns = [
  {title:'عملیات',key:'actions',scopedSlots:{customRender:'nodeActions'},width:170,align:'center'}
 ];
 function emptyNode(){return {sshMode:false,sshUsername:'root',sshPort:22,sshPrivateKey:'',agentMode:false,name:'',remark:'',scheme:'https',address:'',publicAddress:'',port:2053,basePath:'',apiToken:'',enable:true,allowPrivateAddress:false,tlsVerifyMode:'system',pinnedCertSha256:'',inboundSyncMode:'all',inboundTags:'',outboundTag:'',guid:'',parentGuid:'',transitive:false};}
+/* Vue catches many component/lifecycle failures internally, so window.onerror
+   alone does not see them. Forward those failures to the same visible page
+   diagnostic instead of leaving v-cloak over an apparently empty screen. */
+Vue.config.errorHandler = function (error, vm, info) {
+  var detail = error && error.message ? error.message : String(error || 'خطای Vue');
+  if (info) detail += ' (' + info + ')';
+  if (window.__aminNodesRevealFailure) window.__aminNodesRevealFailure(detail);
+  if (window.console && console.error) console.error('[AMIN Nodes Vue error]', error, info);
+};
 const app = new Vue({
  delimiters:['[[',']]'], mixins:[MediaQueryMixin], el:'#app',
  data:{themeSwitcher,pageTitle:'Nodes',pageClass:'',loading:false,saving:false,probingId:null,nodes:[],columns:nodeColumns,modalVisible:false,editing:false,editingId:null,form:emptyNode(),selectedNode:null,nodeSnapshot:{inbounds:[],clients:[]},snapshotLoading:false,clientModalVisible:false,clientSaving:false,clientError:'',credentialModalVisible:false,createdEmail:'',createdCredential:'',createdLink:'',configError:'',configLoading:false,expiryModalVisible:false,expirySaving:false,expiryForm:{email:'',days:0,expiryTime:0},clientForm:{mode:'existing',inboundId:null,port:2053,email:'',flow:'',protocol:'vless',days:0,totalGB:0}},
