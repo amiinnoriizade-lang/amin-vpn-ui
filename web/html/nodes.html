@@ -1,28 +1,28 @@
 {{ template "page/head_start" .}}
 {{ template "page/head_end" .}}
 <script>
-/* Install before body_start: its injected inline script can fail before the
-   body exists. Keep the error pending until #app has been parsed, then remove
-   v-cloak and render a visible diagnostic instead of a blank screen. */
+/* AMIN Nodes hard-fail watchdog: always show a visible error if the Vue page
+   never mounts, even if another script already removed v-cloak. */
 (function () {
   function revealFailure(message) {
     var app = document.getElementById('app');
-    if (!app) {
+    var target = app || document.body || document.documentElement;
+    if (!target) {
       window.__aminNodesPendingFailure = String(message || 'خطای جاوااسکریپت');
       return;
     }
-    app.removeAttribute('v-cloak');
     if (document.getElementById('nodes-page-fatal-error')) return;
+    if (app) app.removeAttribute('v-cloak');
     var box = document.createElement('div');
     box.id = 'nodes-page-fatal-error';
     box.setAttribute('role', 'alert');
-    box.style.cssText = 'margin:16px;padding:16px;border:1px solid #cf1322;border-radius:10px;background:#fff1f0;color:#a8071a;direction:rtl;font:14px/1.8 sans-serif;position:relative;z-index:9999';
-    box.textContent = 'خطا در بارگذاری صفحه نودها: ' + String(message || 'خطای جاوااسکریپت');
-    app.insertBefore(box, app.firstChild);
+    box.style.cssText = 'display:block!important;position:fixed;inset:12px;z-index:2147483647;overflow:auto;padding:20px;border:2px solid #ff334f;border-radius:12px;background:#fff1f0;color:#7a0010;direction:rtl;font: bold 16px/2 sans-serif;box-shadow:0 0 0 9999px #080b14';
+    box.textContent = 'خطا در باز شدن صفحه نودها: ' + String(message || 'Vue اجرا نشد') + ' — لطفاً گزارش را برای پشتیبانی ارسال کنید.';
+    target.insertBefore(box, target.firstChild);
   }
   window.__aminNodesRevealFailure = revealFailure;
   window.addEventListener('error', function (event) {
-    revealFailure(event.message || (event.target && event.target.src) || 'بارگذاری یکی از فایل‌های صفحه ناموفق بود');
+    revealFailure(event.message || (event.target && event.target.src) || 'خطا در اجرای JavaScript یا بارگذاری فایل صفحه');
   }, true);
   window.addEventListener('unhandledrejection', function (event) {
     var reason = event.reason;
@@ -30,30 +30,15 @@
   });
   document.addEventListener('DOMContentLoaded', function () {
     if (window.__aminNodesPendingFailure) revealFailure(window.__aminNodesPendingFailure);
-
-    // A missing/blocked script can leave #app hidden by v-cloak without
-    // dispatching a useful window error (for example, an inline script blocked
-    // by the browser's CSP). Never leave the operator with a silent dark page.
     window.setTimeout(function () {
-      var app = document.getElementById('app');
-      if (!app || !app.hasAttribute('v-cloak')) return;
+      if (window.__aminNodesVueReady === true) return;
       var missing = [];
       if (typeof window.Vue === 'undefined') missing.push('Vue');
       if (typeof window.axios === 'undefined') missing.push('Axios');
       if (typeof window.HttpUtil === 'undefined') missing.push('HttpUtil');
-      var scripts = Array.prototype.slice.call(document.scripts)
-        .filter(function (script) { return script.src; })
-        .map(function (script) {
-          return { src: script.src, ready: script.readyState || 'loaded' };
-        });
-      var failed = scripts.filter(function (script) {
-        return script.ready === 'loading' || script.ready === 'uninitialized';
-      }).map(function (script) { return script.src; });
-      var detail = missing.length ? 'کتابخانه‌های در دسترس نیستند: ' + missing.join(', ') :
-        'کتابخانه‌ها بارگذاری شده‌اند اما Vue صفحه را راه‌اندازی نکرده است.';
-      if (failed.length) detail += ' فایل‌های در حال بارگذاری: ' + failed.join(', ');
-      revealFailure(detail + ' لطفاً خطاهای Console مرورگر بررسی شوند.');
-    }, 12000);
+      revealFailure(missing.length ? 'کتابخانه‌های ضروری بارگذاری نشدند: ' + missing.join(', ') :
+        'اسکریپت صفحه اجرا شد اما نمونه Vue ساخته نشد؛ احتمال خطای نحوی یا وابستگی ناسازگار وجود دارد.');
+    }, 8000);
   });
 })();
 </script>
@@ -483,5 +468,6 @@ const app = new Vue({
  },
  mounted(){this.loadNodes();if(window.wsClient){window.wsClient.on('nodes',()=>this.loadNodes());}}
 });
+window.__aminNodesVueReady = true;
 </script>
 {{ template "page/body_end" . }}
